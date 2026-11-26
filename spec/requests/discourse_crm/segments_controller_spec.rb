@@ -150,6 +150,37 @@ RSpec.describe DiscourseCrm::SegmentsController do
       )
     end
 
+    context "with a Salesforce pull" do
+      include_context "with salesforce spec helper"
+
+      it "labels Salesforce fields with the names stored by the pull, keeping them when Salesforce fails" do
+        SiteSetting.enable_guided_sync_configuration = true
+        pull = Fabricate(:salesforce_pull_configuration)
+        stub_request(:get, "#{api_path}/Contact/describe").to_return(
+          body: {
+            fields: [
+              { name: "Title", label: "Job Title", type: "string", custom: false },
+              { name: "Name", label: "Full Name", type: "string", custom: false },
+            ],
+          }.to_json,
+        )
+        pull.refresh_property_metadata!(refresh: true)
+
+        # A malformed signing key keeps the stored labels instead of failing the pull.
+        Salesforce::Api.any_instance.unstub(:jwt_assertion)
+        Discourse.redis.del(Salesforce::Api::ACCESS_TOKEN_KEY)
+        pull.refresh_property_metadata!(refresh: true)
+
+        get "/salesforce/admin/guided-sync/segments.json"
+
+        expect(response.status).to eq(200)
+        expect(response.parsed_body["properties"].map { |item| item["label"] }).to include(
+          "Job Title",
+          "Full Name",
+        )
+      end
+    end
+
     it "is hidden from non-admins and while the feature is off" do
       sign_in(user)
       get "/salesforce/admin/guided-sync/segments.json"

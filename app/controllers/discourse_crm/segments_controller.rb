@@ -9,7 +9,7 @@ module DiscourseCrm
     before_action :ensure_segments_enabled
 
     def index
-      configurations = SyncConfiguration.active.inbound.order(:id).to_a
+      configurations = SyncConfiguration.active.user_pulls.order(:id).to_a
       render json: {
                segments:
                  serialize_data(

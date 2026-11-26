@@ -269,13 +269,14 @@ RSpec.describe Jobs::SyncSalesforceUser do
     expect(update).to have_been_requested.once
   end
 
-  it "sends a mapped custom field and syncs on change only when its value changed" do
+  it "sends a mapped user field and syncs on change only when its value changed" do
+    tier = Fabricate(:user_field, name: "Tier")
     configuration.update!(
       mappings:
         configuration.mappings +
           [
             {
-              "source" => "custom_field:account_tier",
+              "source" => "user_field_#{tier.id}",
               "destination" => "Tier__c",
               "policy" => "overwrite",
             },
@@ -283,7 +284,7 @@ RSpec.describe Jobs::SyncSalesforceUser do
     )
     fields << { name: "Tier__c", type: "string", createable: true, updateable: true }
     stub_request(:get, "#{api_path}/Lead/describe").to_return(body: { fields: fields }.to_json)
-    user.custom_fields["account_tier"] = "gold"
+    user.custom_fields["user_field_#{tier.id}"] = "gold"
     user.save_custom_fields
     record = {
       Id: "lead123",
@@ -304,7 +305,7 @@ RSpec.describe Jobs::SyncSalesforceUser do
     run_sync("change")
     expect(a_request(:get, "#{api_path}/Lead/lead123")).not_to have_been_made
 
-    user.custom_fields["account_tier"] = "silver"
+    user.custom_fields["user_field_#{tier.id}"] = "silver"
     user.save_custom_fields
     update =
       stub_request(:patch, "#{api_path}/Lead/lead123").with(body: { Tier__c: "silver" }).to_return(

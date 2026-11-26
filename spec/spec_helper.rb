@@ -33,6 +33,10 @@ RSpec.shared_context "with salesforce spec helper" do
     "#{instance_url}services/data/v49.0/query/"
   end
 
+  def query_all_path
+    "#{instance_url}services/data/v49.0/queryAll/"
+  end
+
   def stub_salesforce_converted_lead_lookup(email, records: [])
     stub_request(:get, query_path).with(
       query: {

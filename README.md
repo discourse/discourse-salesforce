@@ -111,7 +111,7 @@ the action is **Save configuration**.
 
 `DiscourseCrm::ConfigurationScheduler` dispatches through each provider’s flow definition.
 Salesforce pushes use `Jobs::SyncSalesforceUser`; HubSpot pushes use
-`Jobs::Hubspot::PushUser`, and pulls use `Jobs::Hubspot::SyncUser`. Salesforce reuses its API client,
+`Jobs::Hubspot::PushUser`, and pulls of either CRM use `Jobs::DiscourseCrm::PullUser`. Salesforce reuses its API client,
 Person email lookup, and Lead/Contact definitions. It does not change legacy global sync settings or case jobs.
 There is no Workflows dependency. The group picker uses the optional core `DMultiSelect`
 footer slot for group creation. Sync posts is Coming soon.
@@ -155,7 +155,7 @@ to `LeadSource`. Static values must contain 1–1,000 characters and use the sam
 keep/overwrite rules as other mappings. Choose Discourse under **Keep value from**
 to replace an existing Salesforce value.
 
-User custom fields that have a value for at least one user are listed under **Custom fields**. Values are sent as text: lists are joined and other non-text values are sent as JSON.
+Admin user fields are listed under **User fields**. Other user custom fields are never offered, since they can hold data Discourse keeps private.
 
 When Salesforce confirms a linked Lead was deleted (and not converted), sync matches
 by email again and creates a replacement if no active match exists. Missing or
@@ -201,7 +201,7 @@ together. Batch and single-user jobs use the same value conversion.
 Bio and Website are optional text sources from UserProfile. Bio uses the stored raw text
 (including Markdown), not rendered HTML. Blank profile values do not clear Salesforce fields.
 Selected profile columns are loaded once per batch. The Discourse source picker supports
-search by label and groups sources into User details, Activity, Custom fields, and Custom values.
+search by label and groups sources into User details, Activity, User fields, and Custom values.
 
 Sync configurations can select multiple groups. Membership uses the union of those groups;
 backfill and scheduled batches deduplicate users before paging. A user remains eligible until
@@ -295,12 +295,18 @@ supplies `key`, `account`, `enabled?`, `credentials?`, `flows`, and `flow(direct
 The account identifies the remote connection; active configurations must match the current
 account. `flow` returns the matching definition, or `nil` for an unsupported combination.
 
-Each flow supplies `direction`, `kind`, `objects`, `requires_groups?`, and
-`validate_mappings!(configuration)`, plus `configuration_job` and `user_job` classes.
+Each flow supplies `direction`, `kind`, `objects`, `group_scope` (`:required`, `:optional`
+or `:none`), and `validate_mappings!(configuration)`, plus `configuration_job` and
+`user_job` classes (`user_job` is `nil` when user changes start no pull).
 Outbound user flows also supply `batch_job`. Configuration jobs receive `configuration_id`
 and `reason`; user jobs additionally receive `user_id`, and batch jobs receive `user_ids`.
 The shared outbound configuration job pages eligible group members and dispatches batches.
 Inbound flows own their configuration jobs because their remote pagination differs.
+Inbound user flows also supply `pull_fields`, an `importer` that turns API records into
+`DiscourseCrm::RecordImport` entries, and `stops_pull?(error)` for errors a retry cannot fix.
+They may define `source_fields` when one mapping source reads several CRM fields,
+`records_removed(configuration)` to clean up data that depended on removed records, and
+`removed(configuration)` to clean up when a configuration is deleted.
 Execution must recheck configuration availability, connection identity, and user eligibility.
 Provider dispatch behavior is covered by `spec/models/discourse_crm/provider_contract_spec.rb`.
 

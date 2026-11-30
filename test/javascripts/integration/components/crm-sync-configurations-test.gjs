@@ -162,7 +162,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     );
     await click("[data-test-sync-users]");
     await selectSyncGroups("customers");
-    await click("[data-test-save]");
+    await click("#crm-editor-save");
     assert
       .dom('[data-test-configuration="saved"]')
       .includesText(
@@ -178,7 +178,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     assert
       .dom(".d-page-subheader__title")
       .hasText("Send members of partners as leads");
-    await click("[data-test-save]");
+    await click("#crm-editor-save");
     assert
       .dom('[data-test-configuration="saved"]')
       .includesText("Send members of partners as leads");
@@ -186,7 +186,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     await click("[data-test-edit-name]");
     await fillIn('[data-name="name"] input', "Updated user export");
     await click('.sync-configuration-heading__form button[type="submit"]');
-    await click("[data-test-save]");
+    await click("#crm-editor-save");
     assert
       .dom('[data-test-configuration="saved"]')
       .includesText("Updated user export", "shows the updated configuration");
@@ -234,7 +234,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       .dom('[data-name="group_ids"]')
       .includesText("partners", "loads the Lead group");
     await selectSyncGroups("community-members");
-    await click("[data-test-configurations-back]");
+    await click(".d-floating-control-bar .btn-default");
     await click(".dialog-footer .btn-danger");
     await click('[data-test-configuration="contact"] button');
     assert
@@ -246,7 +246,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     assert
       .dom('[data-name="schedule"] .form-kit__control-menu-trigger')
       .hasText("weekly", "preserves the independent Contact schedule");
-    await click("[data-test-configurations-back]");
+    await click(".d-floating-control-bar .btn-default");
     await click(".dialog-footer .btn-danger");
     await click("[data-test-sync-users]");
     assert
@@ -258,7 +258,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
         "Send users as leads",
         "provides a default configuration name"
       );
-    await click("[data-test-configurations-back]");
+    await click(".d-floating-control-bar .btn-default");
     await click(".dialog-footer .btn-danger");
     assert
       .dom("[data-test-sync-posts]")
@@ -311,7 +311,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     await fillIn(selector, "New configuration name");
     assert.dom(selector).isFocused();
     assert.dom(selector).hasValue("New configuration name");
-    await click("[data-test-configurations-back]");
+    await click(".d-floating-control-bar .btn-default");
     await click(".dialog-footer .btn-danger");
   });
 
@@ -352,7 +352,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     assert
       .dom('[data-name="target"] .form-kit__control-menu-trigger')
       .hasText("Salesforce - Contacts");
-    await click("[data-test-configurations-back]");
+    await click(".d-floating-control-bar .btn-default");
     await click(".dialog-footer .btn-danger");
     assert.true(closed, "clears the deep link when closing the editor");
     assert.dom('[data-test-configuration="lead"]').exists();
@@ -507,7 +507,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
         "Pull Salesforce leads",
         "starts with the first object that has no pull"
       );
-    await click("[data-test-configurations-back]");
+    await click(".d-floating-control-bar .btn-default");
     await click(".dialog-footer .btn-danger");
 
     this.records = this.pullTargets.map((target) => ({

@@ -218,7 +218,7 @@ module(
 
       await formKit().field("backfill").toggle();
       await formKit().field("schedule").select("weekly");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
 
       assert.deepEqual(
         this.saved,
@@ -344,7 +344,7 @@ module(
           "Don’t copy",
           "clears a Discourse field that no longer accepts the CRM field"
         );
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
 
       assert.deepEqual(
         this.saved.mappings,
@@ -409,7 +409,7 @@ module(
       assert
         .dom('[data-name="pull_mappings.0.policy"]')
         .includesText("Keep Discourse value", "shows the saved policy");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(this.saved, null, "does not save");
       assert
         .dom('[data-name="pull_mappings.1.source"] .form-kit__errors')
@@ -443,14 +443,14 @@ module(
       assert
         .dom(".crm-pull-configuration .form-kit__alert")
         .includesText("HubSpot denied access.", "shows the error");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(this.saved, null, "does not save unchecked fields");
 
       await click("[data-test-refresh-pull-fields]");
       assert
         .dom('[data-name="pull_mappings.0.source"]')
         .exists("shows the rows once the fields load");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(
         this.saved.mappings.length,
         2,

@@ -62,7 +62,7 @@ module PageObjects
       end
 
       def save
-        find("[data-test-save]").click
+        find("#crm-editor-save").click
         self
       end
 

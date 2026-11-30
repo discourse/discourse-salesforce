@@ -4,7 +4,9 @@ import {
   find,
   findAll,
   render,
+  settled,
   triggerKeyEvent,
+  waitUntil,
 } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import ModalContainer from "discourse/components/modal-container";
@@ -120,7 +122,7 @@ module(
       assert
         .dom('[data-name="mappings.0.destination"]')
         .includesText("First name");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(saved.length, 1, "saves the HubSpot guide");
       assert.strictEqual(saved[0].provider, "hubspot", "persists the provider");
       assert.strictEqual(saved[0].object, "contact", "persists the object");
@@ -273,7 +275,7 @@ module(
       );
 
       await selectSyncGroups("customers");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
 
       assert
         .dom('[data-name="mappings.1.destination"] .form-kit__errors')
@@ -327,7 +329,7 @@ module(
           "Send members of partners as contacts",
           "confirming the default keeps it automatic"
         );
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(saved.name, "Send members of partners as contacts");
     });
 
@@ -358,7 +360,7 @@ module(
         </template>
       );
       assert.dom(".d-page-subheader__title").hasText(this.record.name);
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(saved.name.length, 60);
       assert.strictEqual(saved.name, this.record.name);
       await selectSyncGroups();
@@ -484,12 +486,50 @@ module(
         </template>
       );
       await selectSyncGroups("customers");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.deepEqual(
         saved.map((configuration) => configuration.group_ids),
         [[2]],
         "saves the selected empty group"
       );
+    });
+
+    test("implicit submission disables discard while the save is pending", async function (assert) {
+      const pending = Promise.withResolvers();
+      let saves = 0;
+      this.save = () => {
+        saves++;
+        return pending.promise;
+      };
+      this.cancel = () => {};
+      await render(
+        <template>
+          <CrmOutboundSyncConfiguration
+            @targets={{this.targets}}
+            @groups={{this.groups}}
+            @onSave={{this.save}}
+            @onCancel={{this.cancel}}
+          />
+        </template>
+      );
+      await selectSyncGroups("customers");
+
+      const submit = find(
+        ".salesforce-sync-configuration__form input[type=submit]"
+      );
+      submit.click();
+      try {
+        await waitUntil(() => saves === 1);
+        assert.dom(".d-floating-control-bar .btn-default").isDisabled();
+        assert.dom("#crm-editor-save").isDisabled();
+        submit.click();
+      } finally {
+        pending.resolve(true);
+        await settled();
+      }
+
+      assert.strictEqual(saves, 1);
+      assert.dom(".d-floating-control-bar .btn-default").isEnabled();
     });
 
     test("Cancel confirms before discarding configuration changes", async function (assert) {
@@ -505,7 +545,7 @@ module(
         </template>
       );
       await selectSyncGroups("customers");
-      await click("[data-test-configurations-back]");
+      await click(".d-floating-control-bar .btn-default");
       assert.strictEqual(canceled, 0, "does not cancel immediately");
       assert
         .dom(".dialog-body")
@@ -522,7 +562,7 @@ module(
       assert
         .dom('[data-name="group_ids"]')
         .includesText("customers", "retains edited values");
-      await click("[data-test-configurations-back]");
+      await click(".d-floating-control-bar .btn-default");
       await click(".dialog-footer .btn-danger");
       assert.strictEqual(canceled, 1, "only discards after confirmation");
     });
@@ -543,12 +583,12 @@ module(
         </template>
       );
       assert
-        .dom("[data-test-save]")
+        .dom("#crm-editor-save")
         .isEnabled("lets the administrator submit for validation");
       assert
         .dom(".form-kit__errors-summary")
         .doesNotExist("does not validate on entry");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .includesText("Discourse groups", "identifies the required group");
@@ -559,13 +599,13 @@ module(
       );
       await selectSyncGroups("customers");
       await click("[data-test-add-mapping]");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .includesText("CRM field", "identifies the unfinished row");
       assert.strictEqual(saved, undefined, "does not save unfinished mappings");
       await click("[data-test-remove-mapping='7']");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.deepEqual(saved.group_ids, [2], "saves the valid configuration");
     });
 
@@ -581,11 +621,11 @@ module(
         </template>
       );
       await click("[data-test-add-mapping]");
-      assert.dom("[data-test-save]").isEnabled("keeps Save available");
+      assert.dom("#crm-editor-save").isEnabled("keeps Save available");
       assert
         .dom(".form-kit__errors-summary")
         .doesNotExist("does not show an immediate error");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .exists("shows errors after submission");
@@ -606,12 +646,12 @@ module(
       assert
         .dom(".form-kit__errors-summary")
         .doesNotExist("does not warn while editing");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .includesText("Map Company before saving.");
       await click("[data-test-remove-mapping='2']");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .includesText("Map LastName before saving.");
@@ -710,7 +750,7 @@ module(
       await click("[data-test-add-mapping]");
       await formKit().field("mappings.4.source").select("posts_read30");
       await formKit().field("mappings.4.destination").select("Posts_Read__c");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(saved.length, 1, "saves a compatible numeric mapping");
       assert.propContains(saved[0].mappings[4], {
         source: "posts_read30",
@@ -721,7 +761,7 @@ module(
       assert
         .dom('[data-name="mappings.4.source"]')
         .includesText("Job title", "labels configured fields");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .includesText("Job title (text) cannot map to Posts_Read__c (number)");
@@ -731,7 +771,7 @@ module(
         "blocks an incompatible custom-field mapping"
       );
       await formKit().field("mappings.4.destination").select("Role__c");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(
         saved.length,
         2,
@@ -764,7 +804,7 @@ module(
       await formKit().field("mappings.4.source").select("static");
       await formKit().field("mappings.4.destination").select("LeadSource");
       await formKit().field("mappings.4.value").fillIn("");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.dom(".form-kit__errors-summary").exists("requires a static value");
       assert.strictEqual(saved.length, 0, "does not submit blank static text");
       await formKit().field("mappings.4.value").fillIn("Discourse");
@@ -772,7 +812,7 @@ module(
       assert
         .dom('[data-name="mappings.4.value"] input')
         .hasValue("Discourse", "retains static text after changing ownership");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(saved.length, 1);
       assert.propContains(saved[0].mappings[4], {
         source: "static",
@@ -820,7 +860,7 @@ module(
       assert
         .dom('[data-name="mappings.3.value"]')
         .doesNotExist("hides static text when remapped");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(saved.length, 1, "submits the custom Company mapping");
       assert.propContains(saved[0].mappings[3], {
         source: "user_field_42",
@@ -851,11 +891,11 @@ module(
           />
         </template>
       );
-      assert.dom("[data-test-save]").hasText("Save and send");
+      assert.dom("#crm-editor-save").hasText("Save and send");
       await click('[data-name="backfill"] input');
-      assert.dom("[data-test-save]").hasText("Save configuration");
+      assert.dom("#crm-editor-save").hasText("Save configuration");
       await click('[data-name="backfill"] input');
-      assert.dom("[data-test-save]").hasText("Save and send");
+      assert.dom("#crm-editor-save").hasText("Save and send");
       await selectSyncGroups("unknown");
       assert
         .dom('[data-name="backfill"]')
@@ -902,7 +942,7 @@ module(
       );
       await selectSyncGroups("customers");
       await formKit().field("target").select("salesforce:Contact");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(
         saved.length,
         1,
@@ -935,7 +975,7 @@ module(
           />
         </template>
       );
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .includesText(
@@ -973,7 +1013,7 @@ module(
       ]);
       await formKit().field("target").select("salesforce:Contact");
       assert.dom(".salesforce-sync-configuration").includesText("502");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .exists("prevents saving invalid data");
@@ -990,7 +1030,7 @@ module(
       await click("[data-test-refresh-fields]");
       assert.strictEqual(this.requestedObject, "Contact");
       assert.dom(".salesforce-sync-configuration").doesNotIncludeText("502");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .exists("prevents saving invalid data");
@@ -1015,7 +1055,7 @@ module(
       assert
         .dom(".salesforce-sync-configuration")
         .includesText(message, "explains how to resolve the connection error");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .exists("prevents saving invalid data");
@@ -1044,14 +1084,14 @@ module(
       assert
         .dom('[data-test-mapping="3"]')
         .includesText("This destination moved");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .exists("prevents saving invalid data");
 
       await formKit().field("mappings.3.destination").select("Company");
       await formKit().field("mappings.2.destination").select("Description");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert.strictEqual(
         saved.length,
         1,
@@ -1063,11 +1103,11 @@ module(
       );
 
       await formKit().field("mappings.3.destination").select("Last_Seen__c");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .includesText("Static text (text) cannot map to Last_Seen__c (date)");
-      await click("[data-test-save]");
+      await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .exists("prevents saving invalid data");

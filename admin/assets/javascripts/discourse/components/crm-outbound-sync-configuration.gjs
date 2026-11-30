@@ -13,6 +13,7 @@ import DButton from "discourse/ui-kit/d-button";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
+import CrmEditorSaveBar from "discourse/plugins/discourse-salesforce/discourse/components/crm-editor-save-bar";
 import CrmFieldMenu from "discourse/plugins/discourse-salesforce/discourse/components/crm-field-menu";
 import CrmGroupSelect from "discourse/plugins/discourse-salesforce/discourse/components/crm-group-select";
 import CrmSourceMenu from "discourse/plugins/discourse-salesforce/discourse/components/crm-source-menu";
@@ -38,7 +39,6 @@ function truncateName(value, limit) {
 
 export default class CrmOutboundSyncConfiguration extends Component {
   @service a11y;
-  @service dialog;
 
   @tracked configuration = structuredClone(
     this.args.record || createSyncConfiguration(this.args.targets?.[0])
@@ -47,7 +47,6 @@ export default class CrmOutboundSyncConfiguration extends Component {
   @tracked hasCustomName = Boolean(
     this.configuration.name && this.configuration.name !== this.defaultTitle
   );
-  @tracked saving = false;
   @tracked crmFields = [];
   @tracked customSources = [];
   @tracked fieldsTarget;
@@ -307,41 +306,29 @@ export default class CrmOutboundSyncConfiguration extends Component {
   }
 
   @action
-  async save() {
-    if (this.saving || !this.args.onSave) {
-      return;
-    }
-    this.saving = true;
-    try {
-      const result = await this.args.onSave({
-        ...this.configuration,
-        name: this.title,
-      });
-      if (result === true) {
-        this.a11y.announce(i18n(`${PREFIX}.save_success`));
-      } else if (result?.mappingError) {
-        const { index, message } = result.mappingError;
-        this.#savedMappingErrorPath = `mappings.${index}.destination`;
-        this.#form.addError(this.#savedMappingErrorPath, {
-          title: i18n(`${PREFIX}.salesforce_field`),
-          message,
-        });
-      }
-    } finally {
-      this.saving = false;
-    }
+  submitForm() {
+    return this.#form.submit();
   }
 
   @action
-  cancelSetup() {
-    this.dialog.confirm({
-      title: i18n(`${PREFIX}.cancel_title`),
-      message: i18n(`${PREFIX}.cancel_message`),
-      confirmButtonLabel: `${PREFIX}.discard_changes`,
-      confirmButtonClass: "btn-danger",
-      cancelButtonLabel: `${PREFIX}.keep_editing`,
-      didConfirm: () => this.args.onCancel(),
+  async save() {
+    if (!this.args.onSave) {
+      return;
+    }
+    const result = await this.args.onSave({
+      ...this.configuration,
+      name: this.title,
     });
+    if (result === true) {
+      this.a11y.announce(i18n(`${PREFIX}.save_success`));
+    } else if (result?.mappingError) {
+      const { index, message } = result.mappingError;
+      this.#savedMappingErrorPath = `mappings.${index}.destination`;
+      this.#form.addError(this.#savedMappingErrorPath, {
+        title: i18n(`${PREFIX}.salesforce_field`),
+        message,
+      });
+    }
   }
 
   @action
@@ -806,22 +793,13 @@ export default class CrmOutboundSyncConfiguration extends Component {
           </DConditionalLoadingSpinner>
 
         </section>
-        <form.Actions class="salesforce-sync-configuration__footer">
-          {{#if @onCancel}}
-            <DButton
-              class="btn-flat"
-              data-test-configurations-back
-              @action={{this.cancelSetup}}
-              @disabled={{this.saving}}
-              @label="salesforce.guided_sync.cancel_setup"
-            />
-          {{/if}}
-          <form.Submit
-            data-test-save
-            @disabled={{this.saving}}
-            @label={{this.submitLabel}}
-          />
-        </form.Actions>
+        <CrmEditorSaveBar
+          @submitButton={{form.Submit}}
+          @title={{this.title}}
+          @submitLabel={{this.submitLabel}}
+          @onSubmit={{this.submitForm}}
+          @onDiscard={{@onCancel}}
+        />
       </Form>
 
     </div>

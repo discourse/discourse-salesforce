@@ -97,7 +97,7 @@ RSpec.describe "Define CRM segments" do
   it "lets an admin define a segment, see who it matches and pick a group for it" do
     segments_page.visit.define_segment
 
-    expect(segments_page).to have_configuration(configuration)
+    expect(segments_page).to have_no_configuration_selector
 
     segments_page
       .choose_match("any")
@@ -107,7 +107,10 @@ RSpec.describe "Define CRM segments" do
     expect(segments_page).to have_preview("Matches 1 of 2 users with CRM data")
     expect(segments_page).to have_preview("ada")
 
-    segments_page.choose_group(group).save
+    expect(segments_page).to have_no_removal_option
+    segments_page.choose_group(group).enable_removal.clear_group
+    expect(segments_page).to have_no_removal_option
+    segments_page.choose_group(group).submit_with_enter
 
     expect(segments_page).to have_segment("New segment", group: group, status: "pending")
 
@@ -125,6 +128,15 @@ RSpec.describe "Define CRM segments" do
     expect(segments_page).to have_condition_value(0, "enterprise")
     expect(segments_page).to have_match("any")
     expect(segments_page).to have_group(group)
+    expect(segments_page).to have_removal_disabled
+  end
+
+  it "shows the pull selector when multiple user pulls are available" do
+    SiteSetting.salesforce_instance_url = "https://example.salesforce.com"
+    salesforce = Fabricate(:salesforce_pull_configuration)
+    segments_page.visit.define_segment
+
+    expect(page).to have_select("configuration_id", options: [configuration.name, salesforce.name])
   end
 
   it "lets an admin edit a segment's removal and flair settings" do

@@ -14,8 +14,8 @@ module PageObjects
         has_css?("[data-test-define-segment][disabled]")
       end
 
-      def has_configuration?(configuration)
-        form.field("configuration_id").has_value?(configuration.id.to_s)
+      def has_no_configuration_selector?
+        has_no_css?('[data-name="configuration_id"]')
       end
 
       def choose_property(index, property_id)
@@ -28,6 +28,11 @@ module PageObjects
 
       def fill_value(index, value)
         form.collection_field("conditions", index, "value").fill_in(value)
+        self
+      end
+
+      def submit_with_enter
+        find('input[name="conditions.0.value"]').send_keys(:enter)
         self
       end
 
@@ -57,9 +62,22 @@ module PageObjects
         has_css?('[data-name="group_id"] .d-multi-select-trigger__selected-item', text: group.name)
       end
 
+      def clear_group
+        find('[data-name="group_id"] .d-multi-select-trigger__selected-item').click
+        self
+      end
+
+      def has_no_removal_option?
+        has_no_css?('[data-name="remove_unmatched"]')
+      end
+
       def enable_removal
         form.field("remove_unmatched").check
         self
+      end
+
+      def has_removal_disabled?
+        form.field("remove_unmatched").unchecked?
       end
 
       def has_removal_enabled?
@@ -116,11 +134,6 @@ module PageObjects
 
       def has_condition_value?(index, value)
         form.collection_field("conditions", index, "value").has_value?(value)
-      end
-
-      def save
-        find("[data-test-save]").click
-        self
       end
 
       def has_segment?(name, configuration: nil, group: nil, status: nil, flair: nil)

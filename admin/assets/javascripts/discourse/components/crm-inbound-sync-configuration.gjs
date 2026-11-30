@@ -6,8 +6,8 @@ import { service } from "@ember/service";
 import Form from "discourse/components/form";
 import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
-import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import CrmEditorSaveBar from "discourse/plugins/discourse-salesforce/discourse/components/crm-editor-save-bar";
 import CrmPullMappings from "discourse/plugins/discourse-salesforce/discourse/components/crm-pull-mappings";
 import SyncConfigurationHeading from "discourse/plugins/discourse-salesforce/discourse/components/sync-configuration-heading";
 import {
@@ -44,7 +44,6 @@ function formConfiguration(record) {
 // Pulls one CRM object into Discourse.
 export default class CrmInboundSyncConfiguration extends Component {
   @service a11y;
-  @service dialog;
 
   @tracked
   configuration = formConfiguration(
@@ -55,7 +54,6 @@ export default class CrmInboundSyncConfiguration extends Component {
   );
   @tracked fields = emptyList();
   @tracked destinations = [];
-  @tracked saving = false;
   @tracked
   hasCustomName = Boolean(
     this.configuration.name && this.configuration.name !== this.defaultTitle
@@ -235,38 +233,26 @@ export default class CrmInboundSyncConfiguration extends Component {
   }
 
   @action
-  async save() {
-    if (this.saving || !this.args.onSave) {
-      return;
-    }
-    this.saving = true;
-    try {
-      const result = await this.args.onSave(this.#payload());
-      if (result === true) {
-        this.a11y.announce(i18n("salesforce.guided_sync.save_success"));
-      } else if (result?.mappingError) {
-        const { index, message } = result.mappingError;
-        this.#savedMappingErrorPath = `pull_mappings.${index}.destination`;
-        this.#form.addError(this.#savedMappingErrorPath, {
-          title: i18n("salesforce.guided_sync.discourse_field"),
-          message,
-        });
-      }
-    } finally {
-      this.saving = false;
-    }
+  submitForm() {
+    return this.#form.submit();
   }
 
   @action
-  cancelSetup() {
-    this.dialog.confirm({
-      title: i18n("salesforce.guided_sync.cancel_title"),
-      message: i18n("salesforce.guided_sync.cancel_message"),
-      confirmButtonLabel: "salesforce.guided_sync.discard_changes",
-      confirmButtonClass: "btn-danger",
-      cancelButtonLabel: "salesforce.guided_sync.keep_editing",
-      didConfirm: () => this.args.onCancel(),
-    });
+  async save() {
+    if (!this.args.onSave) {
+      return;
+    }
+    const result = await this.args.onSave(this.#payload());
+    if (result === true) {
+      this.a11y.announce(i18n("salesforce.guided_sync.save_success"));
+    } else if (result?.mappingError) {
+      const { index, message } = result.mappingError;
+      this.#savedMappingErrorPath = `pull_mappings.${index}.destination`;
+      this.#form.addError(this.#savedMappingErrorPath, {
+        title: i18n("salesforce.guided_sync.discourse_field"),
+        message,
+      });
+    }
   }
 
   @action
@@ -439,22 +425,13 @@ export default class CrmInboundSyncConfiguration extends Component {
             @storeOnly={{this.target.storeOnly}}
           />
         </section>
-        <form.Actions class="crm-pull-configuration__footer">
-          {{#if @onCancel}}
-            <DButton
-              class="btn-flat"
-              data-test-configurations-back
-              @action={{this.cancelSetup}}
-              @disabled={{this.saving}}
-              @label="salesforce.guided_sync.cancel_setup"
-            />
-          {{/if}}
-          <form.Submit
-            data-test-save
-            @disabled={{this.saving}}
-            @label={{this.submitLabel}}
-          />
-        </form.Actions>
+        <CrmEditorSaveBar
+          @submitButton={{form.Submit}}
+          @title={{this.title}}
+          @submitLabel={{this.submitLabel}}
+          @onSubmit={{this.submitForm}}
+          @onDiscard={{@onCancel}}
+        />
       </Form>
     </div>
   </template>

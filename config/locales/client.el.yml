@@ -37,6 +37,9 @@ el:
           contact: "Επικοινωνία"
       guided_sync:
         all_users: "Όλοι οι χρήστες"
+        pull:
+          destination_groups:
+            custom: "Πεδία χρήστη"
         discard_changes: "Απόρριψη αλλαγών"
         keep_editing: "Συνέχιση επεξεργασίας"
         cancel_setup: "Ακύρωση"
@@ -49,6 +52,9 @@ el:
           preview_more: "και %{count} ακόμα"
           group: "Ομάδα"
           no_group: "Κανένα"
+          flair_everyone: "Όλοι"
+          flair_preview: "Προεπισκόπηση"
+          no_flair: "Ανενεργό"
           columns:
             conditions: "Συνθήκες"
             group: "Ομάδα"
@@ -60,6 +66,7 @@ el:
         retry_fields: "Επανάληψη"
         source_groups:
           activity: "Δραστηριότητα"
+          custom: "Πεδία χρήστη"
         sources:
           bio: "Βιογραφικό"
           website: "Website"

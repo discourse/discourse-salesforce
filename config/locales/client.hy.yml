@@ -39,6 +39,8 @@ hy:
             contact: "Կապ"
           group: "Խմբավորել"
           no_group: "Ոչ մի"
+          flair_everyone: "Բոլորը"
+          flair_preview: "Նախադիտում"
           columns:
             group: "Խմբավորել"
             members: "Անդամներ"

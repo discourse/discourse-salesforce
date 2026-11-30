@@ -31,6 +31,9 @@ cs:
           skipped: "Přeskočené"
       guided_sync:
         all_users: "Všichni uživatelé"
+        pull:
+          destination_groups:
+            custom: "Uživatelská pole"
         discard_changes: "Zahodit změny"
         keep_editing: "Pokračovat v úpravách"
         cancel_setup: "Zrušit"
@@ -39,6 +42,10 @@ cs:
           preview_more: "%{count} navíc"
           group: "Skupina"
           no_group: "Žádný"
+          flair_title: "Flair"
+          flair_everyone: "Všichni"
+          flair_preview: "Náhled"
+          no_flair: "Vypnuto"
           columns:
             group: "Skupina"
             members: "Členové"
@@ -49,6 +56,7 @@ cs:
         retry_fields: "Zkuste znovu"
         source_groups:
           activity: "Aktivita"
+          custom: "Uživatelská pole"
         sources:
           bio: "O uživateli"
           website: "Webová stránka"

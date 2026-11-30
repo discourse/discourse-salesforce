@@ -36,6 +36,8 @@ et:
             contact: "Kontakt"
           group: "Rühm"
           no_group: "Pole"
+          flair_everyone: "Kõik"
+          flair_preview: "Eelvaade"
           columns:
             group: "Rühm"
             members: "Liikmed"

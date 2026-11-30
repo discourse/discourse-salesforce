@@ -5,6 +5,11 @@
 # https://translate.discourse.org/
 
 ja:
+  discourse_crm:
+    destinations:
+      name: "名前"
+      bio: "略歴"
+      website: "ウェブサイト"
   site_settings:
     salesforce_enabled: 'discourse-salesforce プラグインを有効にする'
     salesforce_login_enabled: 'Salesforc ソーシャルログインを有効化'

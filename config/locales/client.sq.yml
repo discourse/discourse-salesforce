@@ -33,6 +33,9 @@ sq:
           value: "Vlera"
           group: "Grupi"
           no_group: "Asnjë"
+          flair_title: "Shtrirje"
+          flair_everyone: "Të gjithë"
+          flair_preview: "Parashikimi"
           columns:
             group: "Grupi"
             members: "Anëtarë"

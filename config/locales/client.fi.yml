@@ -18,6 +18,8 @@ fi:
         objects_lead: "Liidi"
       crm_records:
         provider: "Palveluntarjoaja"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operations:
           update: "Päivitä"
@@ -48,6 +50,9 @@ fi:
       title: Salesforce
       guided_sync:
         all_users: "Kaikki käyttäjät"
+        pull:
+          destination_groups:
+            custom: "Käyttäjäkentät"
         discard_changes: "Hylkää muutokset"
         keep_editing: "Jatka muokkaamista"
         cancel_setup: "Peruuta"
@@ -60,6 +65,10 @@ fi:
           preview_more: "ja %{count} muuta"
           group: "Ryhmä"
           no_group: "Ei valittu"
+          flair_title: "Flairi"
+          flair_everyone: "Kaikki"
+          flair_preview: "Esikatselu"
+          no_flair: "Pois käytöstä"
           columns:
             group: "Ryhmä"
             members: "Jäsenet"
@@ -70,6 +79,7 @@ fi:
         retry_fields: "Yritä uudelleen"
         source_groups:
           activity: "Toiminta"
+          custom: "Käyttäjäkentät"
         sources:
           bio: "Käyttäjätiedot"
           website: "Verkkosivusto"

@@ -5,6 +5,11 @@
 # https://translate.discourse.org/
 
 fi:
+  discourse_crm:
+    destinations:
+      name: "Nimi"
+      bio: "Käyttäjätiedot"
+      website: "Verkkosivusto"
   site_settings:
     salesforce_enabled: 'Ota discourse-salesforce-lisäosa käyttöön'
     salesforce_login_enabled: 'Ota Salesforcen yhteisökirjautuminen käyttöön'

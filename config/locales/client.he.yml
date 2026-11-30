@@ -16,6 +16,9 @@ he:
         objects: "עצמים"
         objects_contact: "איש/אשת קשר"
         objects_lead: "ליד"
+      crm_records:
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operations:
           update: "עדכון"
@@ -47,6 +50,9 @@ he:
       guided_sync:
         crm_object: "עצם CRM"
         all_users: "כל המשתמשים"
+        pull:
+          destination_groups:
+            custom: "שדות משתמש"
         discard_changes: "התעלמות מהשינויים"
         keep_editing: "להמשיך לערוך"
         cancel_setup: "ביטול"
@@ -58,6 +64,9 @@ he:
           preview_more: "ו־%{count} נוספות"
           group: "קבוצה"
           no_group: "ללא"
+          flair_title: "סמלון"
+          flair_everyone: "כולם"
+          flair_preview: "תצוגה מקדימה"
           columns:
             conditions: "תנאים"
             group: "קבוצה"
@@ -68,6 +77,7 @@ he:
         overwrite: "Discourse"
         source_groups:
           activity: "פעילות"
+          custom: "שדות משתמש"
         sources:
           bio: "קורות חיים"
           website: "אתר"

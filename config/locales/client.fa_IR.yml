@@ -10,6 +10,9 @@ fa_IR:
       salesforce_person_linked:
         objects: "اشیا"
         objects_contact: "تماس"
+      crm_records:
+        providers:
+          salesforce: "سلزفورس"
       salesforce_record:
         operations:
           update: "به روز رسانی"
@@ -37,6 +40,9 @@ fa_IR:
       title: سلزفورس
       guided_sync:
         all_users: "همه کاربران"
+        pull:
+          destination_groups:
+            custom: "فیلدهای کاربر"
         keep_editing: "ادامه ویرایش"
         cancel_setup: "انصراف"
         segments:
@@ -45,6 +51,9 @@ fa_IR:
             contact: "تماس"
           group: "گروه"
           no_group: "هیچ کدام"
+          flair_title: "نماد"
+          flair_everyone: "همه"
+          flair_preview: "پیش‌نمایش"
           columns:
             group: "گروه"
             members: "اعضاء"
@@ -54,6 +63,7 @@ fa_IR:
         overwrite: "Discourse"
         source_groups:
           activity: "فعالیت"
+          custom: "فیلدهای کاربر"
         sources:
           bio: "بیوگرافی"
           website: "وب‌سایت"

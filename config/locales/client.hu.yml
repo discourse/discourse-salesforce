@@ -36,6 +36,9 @@ hu:
           contact: "Kapcsolat"
       guided_sync:
         all_users: "Minden felhasználó"
+        pull:
+          destination_groups:
+            custom: "Felhasználói mezők"
         discard_changes: "Változások elvetése"
         keep_editing: "Szerkesztés tovább"
         cancel_setup: "Mégse"
@@ -46,6 +49,10 @@ hu:
           preview_more: "és még további %{count}"
           group: "Csoport"
           no_group: "Egyik sem"
+          flair_title: "Színesítő"
+          flair_everyone: "Mindenki"
+          flair_preview: "Előnézet"
+          no_flair: "Ki"
           columns:
             conditions: "Feltételek"
             group: "Csoport"
@@ -57,6 +64,7 @@ hu:
         retry_fields: "Újra"
         source_groups:
           activity: "Tevékenység"
+          custom: "Felhasználói mezők"
         sources:
           bio: "Életrajz"
           website: "Weboldal"

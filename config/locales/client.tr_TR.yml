@@ -18,6 +18,8 @@ tr_TR:
         objects_lead: "Potansiyel Müşteri"
       crm_records:
         provider: "Sağlayıcı"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operations:
           update: "Güncelle"
@@ -48,6 +50,9 @@ tr_TR:
       title: Salesforce
       guided_sync:
         all_users: "Tüm kullanıcılar"
+        pull:
+          destination_groups:
+            custom: "Kullanıcı alanları"
         discard_changes: "Değişiklikleri sil"
         keep_editing: "Düzenlemeye devam et"
         cancel_setup: "İptal et"
@@ -60,6 +65,10 @@ tr_TR:
           preview_more: "ve %{count} tane daha"
           group: "Grup"
           no_group: "Hiçbiri"
+          flair_title: "Yetenek"
+          flair_everyone: "Herkes"
+          flair_preview: "Ön izle"
+          no_flair: "Kapalı"
           columns:
             conditions: "Koşullar"
             group: "Grup"
@@ -71,6 +80,7 @@ tr_TR:
         retry_fields: "Tekrar Dene"
         source_groups:
           activity: "Etkinlik"
+          custom: "Kullanıcı alanları"
         sources:
           bio: "Biyo"
           website: "Web sitesi"

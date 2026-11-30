@@ -5,6 +5,11 @@
 # https://translate.discourse.org/
 
 it:
+  discourse_crm:
+    destinations:
+      name: "Nome"
+      bio: "Biografia"
+      website: "Sito web"
   site_settings:
     salesforce_enabled: 'Abilita il plugin discourse-salesforce'
     salesforce_login_enabled: 'Abilita l''accesso social di Salesforce'

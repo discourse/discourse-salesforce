@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 et:
+  discourse_crm:
+    destinations:
+      name: "Nimi"
+      bio: "Bio"
+      website: "Veebileht"

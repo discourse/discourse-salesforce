@@ -5,5 +5,10 @@
 # https://translate.discourse.org/
 
 fa_IR:
+  discourse_crm:
+    destinations:
+      name: "نام"
+      bio: "بیوگرافی"
+      website: "وب‌سایت"
   site_settings:
     salesforce_authorization_server_url: "نشانی اینترنتی سرور مجوز Salesforce"

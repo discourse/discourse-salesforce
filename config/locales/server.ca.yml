@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 ca:
+  discourse_crm:
+    destinations:
+      name: "Nom"
+      bio: "Biografia"
+      website: "Lloc web"

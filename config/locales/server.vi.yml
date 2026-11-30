@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 vi:
+  discourse_crm:
+    destinations:
+      name: "Tên"
+      bio: "Tiểu sử"
+      website: "Trang web"

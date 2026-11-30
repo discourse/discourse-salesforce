@@ -5,6 +5,11 @@
 # https://translate.discourse.org/
 
 ar:
+  discourse_crm:
+    destinations:
+      name: "الاسم"
+      bio: "النبذة التعريفية"
+      website: "الموقع الإلكتروني"
   site_settings:
     salesforce_enabled: 'تفعيل المكوِّن الإضافي discourse-salesforce'
     salesforce_login_enabled: 'تفعيل تسجيل الدخول من خلال Salesforce'

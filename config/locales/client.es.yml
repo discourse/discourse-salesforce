@@ -18,6 +18,8 @@ es:
         objects_lead: "Cliente potencial"
       crm_records:
         provider: "Proveedor"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operations:
           update: "Actualizar"
@@ -48,6 +50,9 @@ es:
       title: Salesforce
       guided_sync:
         all_users: "Todos los usuarios"
+        pull:
+          destination_groups:
+            custom: "Campos de usuario"
         discard_changes: "Descartar cambios"
         keep_editing: "Seguir editando"
         cancel_setup: "Cancelar"
@@ -60,6 +65,10 @@ es:
           preview_more: "y %{count} más"
           group: "Grupo"
           no_group: "Ninguna"
+          flair_title: "Icono"
+          flair_everyone: "Todos"
+          flair_preview: "Vista previa"
+          no_flair: "Desactivado"
           columns:
             conditions: "Condiciones"
             group: "Grupo"
@@ -71,6 +80,7 @@ es:
         retry_fields: "Reintentar"
         source_groups:
           activity: "Actividad"
+          custom: "Campos de usuario"
         sources:
           bio: "Biografía"
           website: "Página web"

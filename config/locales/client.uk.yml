@@ -38,6 +38,9 @@ uk:
           imported: "%{object} імпортовано"
       guided_sync:
         all_users: "Всі користувачі"
+        pull:
+          destination_groups:
+            custom: "Поля користувача"
         discard_changes: "Скасувати зміни"
         keep_editing: "Продовжити редагування"
         cancel_setup: "Скасувати"
@@ -50,6 +53,10 @@ uk:
           preview_more: "і більше %{count}"
           group: "Група"
           no_group: "Немає"
+          flair_title: "Флаєр"
+          flair_everyone: "Усі"
+          flair_preview: "Попередній перегляд"
+          no_flair: "Вимк."
           columns:
             conditions: "Умови"
             group: "Група"
@@ -62,6 +69,7 @@ uk:
         retry_fields: "Повторити спробу"
         source_groups:
           activity: "Активність"
+          custom: "Поля користувача"
         sources:
           bio: "Біографія"
           website: "Вебсайт"

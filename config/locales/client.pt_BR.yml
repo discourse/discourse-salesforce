@@ -18,6 +18,8 @@ pt_BR:
         objects_lead: "Lead"
       crm_records:
         provider: "Provedor"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operations:
           update: "Atualizar"
@@ -48,6 +50,9 @@ pt_BR:
       title: Salesforce
       guided_sync:
         all_users: "Todos(as) os(as) usuários(as)"
+        pull:
+          destination_groups:
+            custom: "Campos de usuário(a)"
         discard_changes: "Descartar alterações"
         keep_editing: "Continuar editando"
         cancel_setup: "Cancelar"
@@ -60,6 +65,10 @@ pt_BR:
           preview_more: "e mais %{count}"
           group: "Grupo"
           no_group: "Nenhum"
+          flair_title: "Estilo"
+          flair_everyone: "Todos(as)"
+          flair_preview: "Pré-visualizar"
+          no_flair: "Desligado"
           columns:
             conditions: "Condições"
             group: "Grupo"
@@ -71,6 +80,7 @@ pt_BR:
         retry_fields: "Tentar novamente"
         source_groups:
           activity: "Atividade"
+          custom: "Campos de usuário(a)"
         sources:
           bio: "Bio"
           website: "Site"

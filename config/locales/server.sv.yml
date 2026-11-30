@@ -5,14 +5,156 @@
 # https://translate.discourse.org/
 
 sv:
+  discourse_crm:
+    sync_activity:
+      errors:
+        malformed_id: "Ogiltigt post-ID för Salesforce"
+        provider_code: "CRM-systemet returnerade %{code}."
+        locked_record: "Salesforce kunde inte låsa posten eftersom den användes."
+        unavailable_object: "Salesforce kunde inte komma åt det begärda objektet. Kontrollera objekttypen och integrationsanvändarens behörigheter."
+        duplicate_detected: "Salesforce stoppade synkroniseringen eftersom en dubblettregel hittade en möjlig matchande post. Granska de matchande posterna och dubblettreglerna i Salesforce."
+        duplicate_value: "Värdet måste vara unikt, men används redan av en annan CRM-post."
+        validation_rule: "En valideringsregel i Salesforce avvisade posten. Granska valideringsreglerna för det här CRM-objektet."
+        field_not_writable: "Det går inte att skriva till ett mappat Salesforce-fält. Kontrollera fältets behörigheter och om det är skrivskyddat."
+        value_too_long: "Ett mappat värde överskrider CRM-fältets maxlängd."
+        invalid_email: "Ogiltig e-postadress"
+        invalid_number: "Ett mappat värde är inte ett giltigt tal."
+        invalid_date: "Ett mappat värde är inte ett giltigt datum."
+        invalid_option_property: "Ogiltigt alternativ för %{property}. Kontrollera mappningen eller källvärdet."
+        invalid_option: "Ett mappat värde är inte ett av CRM-egenskapens tillåtna alternativ."
+        missing_property: "En mappad egenskap finns inte i CRM-systemet."
+        required_property: "En obligatorisk CRM-egenskap saknas."
+        read_only: "En mappad CRM-egenskap är skrivskyddad."
+        validation: "CRM-systemet avvisade ett eller flera mappade värden. Kontrollera obligatoriska fält, fälttyper och tillåtna alternativ."
+        missing_contact: "Den länkade kontakten är inte tillgänglig. Återställ den eller skapa en ersättning i CRM-systemet och försök igen."
+        authentication: "CRM-systemet avvisade autentiseringsuppgifterna. Kontrollera integreringsuppgifterna i inställningarna."
+        rate_limit: "Gränsen för CRM-anrop har nåtts."
+        quota: "Den dagliga kvoten för CRM API-anrop är förbrukad. Vänta tills kvoten återställs innan du försöker igen."
+        ambiguous: "Flera CRM-poster matchar användarens e-postadress. Åtgärda dubbletterna innan du försöker igen."
+        conversion: "Den konverterade Lead-posten kunde inte kopplas till kontakten. Kontrollera befintliga CRM-kopplingar."
+        configuration: "Synkroniseringskonfigurationen är ogiltig eller så har anslutningen ändrats. Granska konfigurationen och spara den."
+        timeout: "Tidsgränsen för CRM-anropet gick ut innan resultatet kunde bekräftas."
+        connection: "Det gick inte att ansluta till CRM-systemet."
+        permissions: "CRM-systemet nekade åtkomst. Kontrollera integrationens behörigheter för objekt och fält."
+        not_found: "Den begärda CRM-posten eller slutpunkten hittades inte."
+        temporary: "CRM-systemet returnerade ett serverfel."
+        salesforce_unconfirmed: "Salesforce bekräftade inte vilken post som sparades. Kontrollera den senare raden för användarens enskilda försök."
+        hubspot_unconfirmed: "HubSpot bekräftade inte synkroniseringsresultatet och ingen specifik orsak registrerades. Kontrollera senare försök för att se om ett nytt försök lyckades."
+        contact_search_limit: "Kontaktsökningen nådde HubSpots resultatgräns. Synkroniseringen kunde inte fortsätta från en senare ändringstid."
+        batch_rejected: "HubSpot avvisade gruppförfrågan utan att ange ett specifikt fel för den här kontakten."
+        unexpected_company: "HubSpot returnerade ett företag som inte matchade något av de begärda företags-ID-numren."
+        conflicting_company_ids: "HubSpot returnerade två företag med samma begärda företags-ID."
+        incomplete_company_batch_read: "HubSpot returnerade inte alla företagsuppgifter, så det gick inte att slutföra företagssökningen."
+        batch_read: "HubSpot returnerade ett ofullständigt eller oväntat svar när kontakter lästes in. Synkroniseringen kunde inte fortsätta."
+        batch_write: "HubSpot bekräftade inte att gruppuppdateringen slutförts. Vissa kontakter kan ha sparats. Kontrollera senare försök för resultatet av enskilda omförsök."
+        batch_unconfirmed: "HubSpot bekräftade inte att kontakten ingick i gruppresultatet. Kontrollera senare försök för resultatet av det enskilda försöket."
+        unknown: "Synkroniseringen misslyckades, men ingen specifik orsak registrerades. Kontrollera senare försök för att se om ett nytt försök lyckades."
+        invalid_destination: "Discourse avvisade ett eller flera hämtade värden. Kontrollera de Discourse-fält som har valts och vilka värden de tillåter."
+        invalid_destination_fields: "Discourse avvisade det hämtade värdet för %{fields}. Kontrollera att värdena är tillåtna och ryms i fälten."
+    destinations:
+      name: "Namn"
+      bio: "Bio"
+      website: "Webbplats"
+    mapping_errors:
+      overridden_on_login: "%{field} skrivs över av inloggningstjänsten varje gång användaren loggar in och kan därför inte fyllas från CRM."
+      duplicate_destination: "%{field} skrivs redan över av synkroniseringen ”%{configuration}”. Två hämtningar kan dela ett Discourse-fält bara om minst en av dem behåller det befintliga värdet."
+      loop: "De här mappningarna skulle skapa en cirkel där värden kopieras tillbaka till ursprungsfältet: %{path}. Ta bort en mappning eller ställ in en så att det befintliga värdet behålls."
   site_settings:
+    salesforce_leads_enabled: "Aktivera sökning efter Lead-poster i Salesforce, skapande och synkronisering vid konvertering, flödesposter och borttagning av kopplingar. Inaktivera funktionen om integrationsanvändaren saknar åtkomst till Leads i Salesforce. Kontaktfunktionerna fortsätter att fungera och befintliga Lead-kopplingar behålls."
+    enable_guided_sync_configuration: "Skicka Discourse-användardata till Salesforce eller HubSpot med anpassade fältkopplingar, gruppmedlemskap och ett uppdateringsschema."
+    crm_segments_enabled: "Låt administratörer definiera användarsegment utifrån importerade CRM-data och hålla Discourse-grupper synkroniserade med segmenten. Kräver en CRM-import konfigurerad via {{setting:enable_guided_sync_configuration}}."
+    crm_sync_activity_retention_days: "Antal dagar som CRM-synkroniseringsaktivitet ska sparas. Ange 0 om hela historiken ska behållas."
     salesforce_enabled: 'Aktivera insticksprogrammet Discourse-salesforce'
     salesforce_login_enabled: 'Aktivera social inloggning med Salesforce'
+    salesforce_consumer_key: "Consumer Key för den anslutna Salesforce-appen"
     salesforce_client_secret: "Salesforce-anslutna appens klienthemlighet"
+    salesforce_server_key_contents: "Innehållet i filen server.key som innehåller den anslutna Salesforce-appens privata RSA-nyckel"
+    salesforce_authorization_server_url: "Webbadress till Salesforces auktoriseringsserver"
     salesforce_username: "Salesforce-kontots användarnamn"
+    salesforce_contact_auto_create_on_signup: "Skapa automatiskt en Salesforce-kontakt för nya användare om ingen kontakt eller Lead matchar deras e-postadress. Kontakten skapas när användarens e-postadress har bekräftats."
+    salesforce_contact_sync_mode: "Välj hur valda Salesforce-kontaktfält ska synkroniseras när en Discourse-användare matchar en befintlig kontakt. Matchande Lead-poster länkas men uppdateras aldrig."
+    salesforce_contact_sync_fields: "Salesforce-kontaktfält som fylls i från Discourse-användaren när {{setting:salesforce_contact_sync_mode}} är inställt på att fylla i tomma fält eller skriva över dem. Fältet Description innehåller Discourse-profilens webbadress."
+    salesforce_max_feed_items_per_day: "Högsta antal svar i ett ämne som publiceras per dag som flödesposter eller kommentarer på varje Salesforce-objekt (Kundcase/Lead/Kontakt). Ämnets första inlägg publiceras alltid. Ange -1 om det inte ska finnas någon gräns eller 0 om bara det första inlägget ska publiceras."
+    salesforce_feed_item_visibility: "Synlighet för flödesposter och kommentarer på kundcase som publiceras i Salesforce."
+    salesforce_allow_moderators_to_create_cases: "Tillåt moderatorer att skapa och manuellt synkronisera Salesforce-kundcase för ämnen de kan se. När detta är inaktiverat kan bara administratörer skapa och manuellt synkronisera kundcase."
+    salesforce_case_unlink_allowed_groups: "Välj om administratörer, moderatorer eller båda får ta bort kopplingen mellan Salesforce-kundcase och ämnen de kan se. Lämna tomt om ingen, inte ens administratörer, ska kunna ta bort kopplingen. Kundcaset finns kvar i Salesforce. Taggarna för kundcase och automatisk synkronisering tas bort från ämnet."
+    salesforce_contact_unlink_allowed_groups: "Välj om administratörer, moderatorer eller båda får ta bort kopplingen mellan Salesforce-kontakter och inlägg i ämnen de kan se. Lämna tomt om ingen, inte ens administratörer, ska kunna ta bort kontaktkopplingar. Salesforce-posten finns kvar. Automatisk synkronisering kan koppla användaren igen."
     salesforce_case_tag_name: "Taggnamn att lägga till i ämnen med ett Salesforce-scenario"
     salesforce_case_status_tag_enabled: "Aktivera för att lägga till taggar baserat på Salesforce-scenariostatus"
-    salesforce_case_status_tag_prefix: "Prefix att lägga till före Salesforce-scenarios statustaggar. Till exempel, om prefixet är 'scenario' kommer taggarna att läggas till som scenario-öppen, scenario-stängd, etc."
+    salesforce_case_status_tag_prefix: "Prefix som läggs till före taggar med kundcasestatus i Salesforce. Om prefixet till exempel är 'case' får taggarna formatet case-open, case-closed med mera."
+    salesforce_case_origin: "Ursprung för nya Salesforce-kundcase. Lämna tomt om det inte ska skickas."
+    salesforce_lead_source: "Leadkälla som anges när Salesforce-kontakter och Leads skapas, samt när {{setting:salesforce_contact_sync_fields}} innehåller fältet. Lämna tomt om fältet ska utelämnas."
+    salesforce_send_rendered_post_content: "När det här är aktiverat skickas inläggsinnehåll till Salesforce som ren text efter rendering: Markdown-syntax tas bort och alla länkar, bilder och bifogade filer omvandlas till fullständiga webbadresser. När det är inaktiverat skickas den ursprungliga Markdown-källtexten."
+    salesforce_skip_contact_creation_on_case_sync: "Hoppa över att skapa Salesforce-kontakt vid synkronisering av kundcase"
+    salesforce_default_contact_id_for_case_sync: "Standard-ID för Salesforce-kontakt att använda vid synkronisering av kundcase. Användbart när 'salesforce_skip_contact_creation_on_case_sync' är aktiverat."
+    salesforce_auth_verbose_logging: "Visa detaljerade autentiseringsloggar för Salesforce på /logs vid felsökning"
+    hubspot_enabled: "Aktivera HubSpot-integreringen. Kräver {{setting:hubspot_portal_id}} och {{setting:hubspot_access_token}}."
+    hubspot_portal_id: "HubSpot-portalens (Hub) ID finns i HubSpot-kontots inställningar."
+    hubspot_access_token: "HubSpot-tjänstenyckel eller åtkomsttoken för privat app som används för att autentisera API-anrop. Kräver läs- och skrivbehörighet för kontakter vid guidad synkronisering."
   salesforce:
+    discourse_workflows:
+      record:
+        invalid_object: "”%{value}” är inte ett giltigt objektnamn i Salesforce"
+        invalid_field: "”%{value}” är inte ett giltigt fältnamn i Salesforce"
+        invalid_record_id: "”%{value}” är inte ett giltigt post-ID i Salesforce"
+        no_fields: "Lägg till minst ett fält att uppdatera"
+        missing_value: "”%{field}” saknar värde"
+        request_failed: "Det gick inte att nå Salesforce: %{message}"
+      records:
+        unknown_provider: "”%{value}” importerar inte poster från ett CRM-system"
+        unknown_object: "”%{value}” är inte en objekttyp som synkroniseringskonfigurationen importerar"
+    segments:
+      errors:
+        no_pull_configured: "Konfigurera en import från CRM-systemet innan du skapar segment."
+        property_not_pulled: "%{property} hämtas inte från CRM-systemet. Lägg till egenskapen i importen eller ta bort villkoret."
     error:
+      connection:
+        authentication: "Autentiseringen mot Salesforce misslyckades. Kontrollera API-uppgifterna och att integrationsanvändarens app har godkänts. Försök sedan igen."
+        permissions: "Salesforce nekade åtkomst. Kontrollera integrationsanvändarens behörigheter för objekt och fält och försök sedan igen."
+        rate_limit: "Gränsen för Salesforce API-anrop har nåtts. Försök igen senare."
+        temporary: "Det gick inte att nå Salesforce eller så är tjänsten tillfälligt otillgänglig. Försök igen om en stund."
+        invalid_response: "Salesforce skickade ett oväntat svar. Kontrollera serverloggarna och försök sedan igen."
+      contact_link_changed: "Kopplingen till Salesforce-kontakten har ändrats. Uppdatera sidan och kontrollera den innan du tar bort kopplingen."
+      fields_unavailable: "Det gick inte att läsa in Salesforce-fälten. Kontrollera anslutningen och behörigheterna och försök igen."
+      ambiguous_email_match: "Flera Salesforce-poster av typen %{object_name} har samma e-postadress"
       invalid_response: "Ogiltigt svar från Salesforce API"
+      invalid_client_credentials: "Det uppstod ett problem med Salesforce-uppgifterna. Kontrollera att inställningarna för Consumer Key och klienthemligheten är giltiga"
+  hubspot:
+    full_name_property: "Fullständigt namn (Förnamn + Efternamn)"
+    error:
+      invalid_property_value: "Värdet som mappats till HubSpot-egenskapen %{property} är inte ett tillåtet alternativ. Korrigera mappningen och spara igen."
+      connection:
+        authentication: "Autentiseringen mot HubSpot misslyckades. Kontrollera åtkomsttokenen och att portal-ID:t hör till samma konto. Försök sedan igen."
+        permissions: "HubSpot nekade åtkomst. Kontrollera tokenens behörighetsomfång för kontakter, företag och egenskaper och försök sedan igen."
+        rate_limit: "Gränsen för HubSpot API-anrop har nåtts. Försök igen senare."
+        temporary: "Det gick inte att nå HubSpot eller så är tjänsten tillfälligt otillgänglig. Försök igen om en stund."
+        invalid_response: "HubSpot skickade ett oväntat svar. Kontrollera serverloggarna och försök sedan igen."
+      invalid_response: "Ogiltigt svar från HubSpot API"
+  activerecord:
+    errors:
+      models:
+        discourse_crm/segment:
+          attributes:
+            configuration_id:
+              not_pull: "måste vara en importkonfiguration"
+            conditions:
+              invalid: "måste innehålla minst ett komplett villkor"
+              too_many: "får innehålla högst %{count} villkor"
+              taken: "innehåller dubblettvillkor"
+            group_id:
+              not_found: "finns inte"
+              automatic: "får inte vara en automatisk grupp"
+              taken: "används redan av ett annat segment"
+            remove_unmatched:
+              requires_group: "kräver en grupp att synkronisera användare till"
+            flair_text_property:
+              invalid: "är inte en importerad egenskap"
+            flair_properties:
+              invalid: "måste vara en lista med importerade egenskaper"
+              too_many: "får innehålla högst %{count} egenskaper"
+            flair_group_ids:
+              invalid: "får bara ange befintliga grupper"
+  dashboard:
+    problem:
+      salesforce_invalid_credentials: "Det uppstod ett problem med Salesforce-uppgifterna. Kontrollera att inställningarna för Consumer Key och klienthemligheten är giltiga"
+      salesforce_app_not_approved: "Den anslutna Discourse-appen har ännu inte godkänts i Salesforce av användaren som anges i inställningen `salesforce_username`. Följ <a href='%{base_path}/salesforce/admin/authorize'>den här länken</a> för att ge appen behörighet."

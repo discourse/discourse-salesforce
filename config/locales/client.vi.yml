@@ -34,6 +34,9 @@ vi:
           imported: "Đã nhập %{object}"
       guided_sync:
         all_users: "Tất cả Thành viên"
+        pull:
+          destination_groups:
+            custom: "Trường thành viên"
         discard_changes: "Hủy bỏ các thay đổi"
         keep_editing: "Tiếp tục chỉnh sửa"
         cancel_setup: "Hủy"
@@ -43,6 +46,9 @@ vi:
           preview_more: "và %{count} nữa"
           group: "Nhóm"
           no_group: "Không"
+          flair_title: "Tư cách"
+          flair_everyone: "Mọi người"
+          flair_preview: "Xem trước"
           columns:
             group: "Nhóm"
             members: "Thành viên kênh"
@@ -53,6 +59,7 @@ vi:
         retry_fields: "Thử lại"
         source_groups:
           activity: "Hoạt động"
+          custom: "Trường thành viên"
         sources:
           bio: "Tiểu sử"
           website: "Trang web"

@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 pl_PL:
+  discourse_crm:
+    destinations:
+      name: "Nazwa"
+      bio: "Biografia"
+      website: "Strona internetowa"

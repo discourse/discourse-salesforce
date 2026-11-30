@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 el:
+  discourse_crm:
+    destinations:
+      name: "Όνομα"
+      bio: "Βιογραφικό"
+      website: "Website"

@@ -16,6 +16,9 @@ pt:
         objects: "Objetos"
         objects_contact: "Contacte-nos"
         objects_lead: "Lead"
+      crm_records:
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operations:
           update: "Atualização"
@@ -51,6 +54,9 @@ pt:
             contact: "Contacte-nos"
           group: "Grupo"
           no_group: "Nenhuma"
+          flair_title: "Etiqueta"
+          flair_everyone: "Todos"
+          flair_preview: "Pré-visualização"
           columns:
             group: "Grupo"
             members: "Membros"

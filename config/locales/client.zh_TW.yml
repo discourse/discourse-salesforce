@@ -40,6 +40,9 @@ zh_TW:
           imported: "已匯入 %{object} 個"
       guided_sync:
         all_users: "所有使用者"
+        pull:
+          destination_groups:
+            custom: "使用者欄位"
         discard_changes: "捨棄變更"
         keep_editing: "繼續編輯"
         cancel_setup: "取消"
@@ -50,6 +53,10 @@ zh_TW:
             contact: "聯繫"
           group: "群組"
           no_group: "無"
+          flair_title: "天賦"
+          flair_everyone: "所有使用者"
+          flair_preview: "預覽"
+          no_flair: "關"
           columns:
             conditions: "條件"
             group: "群組"
@@ -61,6 +68,7 @@ zh_TW:
         retry_fields: "重試"
         source_groups:
           activity: "活動"
+          custom: "使用者欄位"
         sources:
           bio: "自我介紹"
           website: "網站"

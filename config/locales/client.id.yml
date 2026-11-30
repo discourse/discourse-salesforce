@@ -11,6 +11,9 @@ id:
         objects: "Objek"
         objects_contact: "Kontak"
         objects_lead: "Prospek"
+      crm_records:
+        providers:
+          salesforce: "Salesforce"
     login:
       salesforce:
         name: "Salesforce"
@@ -38,6 +41,7 @@ id:
           objects:
             contact: "Kontak"
           no_group: "Tidak ada"
+          flair_everyone: "Semua orang"
           columns:
             members: "Anggota"
         group_name: "Nama grup"

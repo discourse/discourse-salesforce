@@ -32,6 +32,8 @@ th:
           value: "ค่า"
           group: "กลุ่ม"
           no_group: "ไม่มี"
+          flair_everyone: "ทุกคน"
+          flair_preview: "แสดงตัวอย่าง"
           columns:
             conditions: "เงื่อนไข"
             group: "กลุ่ม"

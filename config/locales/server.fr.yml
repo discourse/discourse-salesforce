@@ -5,6 +5,11 @@
 # https://translate.discourse.org/
 
 fr:
+  discourse_crm:
+    destinations:
+      name: "Nom"
+      bio: "Biographie"
+      website: "Site Web"
   site_settings:
     salesforce_leads_enabled: "Activer la recherche et la création de pistes Salesforce, la synchronisation des conversions, les éléments de fil et le nettoyage des associations. Désactivez cette option pour les organisations Salesforce dont l'utilisateur d'intégration n'a pas accès aux pistes. Les opérations sur les contacts se poursuivent et les liens existants avec les pistes sont conservés."
     salesforce_enabled: 'Activer l''extension discourse-salesforce'

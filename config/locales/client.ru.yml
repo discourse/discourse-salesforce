@@ -18,6 +18,8 @@ ru:
         objects_lead: "Интерес"
       crm_records:
         provider: "Поставщик"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operations:
           update: "Обновить"
@@ -48,6 +50,9 @@ ru:
       title: Salesforce
       guided_sync:
         all_users: "Все пользователи"
+        pull:
+          destination_groups:
+            custom: "Пользовательские поля"
         discard_changes: "Отменить изменения"
         keep_editing: "Продолжить редактирование"
         cancel_setup: "Нет"
@@ -60,6 +65,10 @@ ru:
           preview_more: "и еще %{count}"
           group: "Группа"
           no_group: "Отсутствует"
+          flair_title: "Отметка"
+          flair_everyone: "Все"
+          flair_preview: "Предпросмотр"
+          no_flair: "Выключено"
           columns:
             conditions: "Условия"
             group: "Группа"
@@ -71,6 +80,7 @@ ru:
         retry_fields: "Повторить"
         source_groups:
           activity: "Последняя активность"
+          custom: "Пользовательские поля"
         sources:
           bio: "О себе"
           website: "Веб-сайт"

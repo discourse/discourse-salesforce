@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 te:
+  discourse_crm:
+    destinations:
+      name: "పేరు"
+      bio: "జీవిత చరిత్ర"
+      website: "వెబ్సైట్"

@@ -5,3 +5,6 @@
 # https://translate.discourse.org/
 
 be:
+  discourse_crm:
+    destinations:
+      name: "імя"

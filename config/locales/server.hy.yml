@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 hy:
+  discourse_crm:
+    destinations:
+      name: "Անուն"
+      bio: "Ձեր մասին"
+      website: "Վեբ կայք"

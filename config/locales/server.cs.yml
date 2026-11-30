@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 cs:
+  discourse_crm:
+    destinations:
+      name: "Jméno"
+      bio: "O uživateli"
+      website: "Webová stránka"

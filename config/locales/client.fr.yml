@@ -18,6 +18,8 @@ fr:
         objects_lead: "Prospect"
       crm_records:
         provider: "Fournisseur"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operation: "Opération"
         operations:
@@ -52,6 +54,9 @@ fr:
       title: Salesforce
       guided_sync:
         all_users: "Tous les utilisateurs"
+        pull:
+          destination_groups:
+            custom: "Champs utilisateur"
         discard_changes: "Annuler les modifications"
         keep_editing: "Continuer à rédiger"
         cancel_setup: "Annuler"
@@ -64,6 +69,10 @@ fr:
           preview_more: "et %{count} de plus"
           group: "Groupe"
           no_group: "Aucune"
+          flair_title: "Flair"
+          flair_everyone: "Tout le monde"
+          flair_preview: "Aperçu"
+          no_flair: "Désactivé"
           columns:
             conditions: "Conditions"
             group: "Groupe"
@@ -75,6 +84,7 @@ fr:
         retry_fields: "Réessayer"
         source_groups:
           activity: "Activité"
+          custom: "Champs utilisateur"
         sources:
           bio: "Biographie"
           website: "Site Web"

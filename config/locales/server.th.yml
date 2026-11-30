@@ -5,3 +5,7 @@
 # https://translate.discourse.org/
 
 th:
+  discourse_crm:
+    destinations:
+      name: "ชื่อ"
+      website: "เว็บไซต์"

@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 ug:
+  discourse_crm:
+    destinations:
+      name: "ئىسمى"
+      bio: "تەرجىمىھال"
+      website: "تور بېكەت"

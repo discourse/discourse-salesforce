@@ -5,6 +5,11 @@
 # https://translate.discourse.org/
 
 zh_CN:
+  discourse_crm:
+    destinations:
+      name: "名称"
+      bio: "个人简介"
+      website: "网站"
   site_settings:
     salesforce_enabled: '启用 discourse-salesforce 插件'
     salesforce_login_enabled: '启用 Salesforce 社交登录'

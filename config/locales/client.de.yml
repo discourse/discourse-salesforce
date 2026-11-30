@@ -18,6 +18,8 @@ de:
         objects_lead: "Lead"
       crm_records:
         provider: "Anbieter"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operation: "Aktion"
         operations:
@@ -52,6 +54,9 @@ de:
       title: Salesforce
       guided_sync:
         all_users: "Alle Benutzer"
+        pull:
+          destination_groups:
+            custom: "Benutzerfelder"
         discard_changes: "Änderungen verwerfen"
         keep_editing: "Weiter bearbeiten"
         cancel_setup: "Abbrechen"
@@ -64,6 +69,10 @@ de:
           preview_more: "und %{count} mehr"
           group: "Gruppe"
           no_group: "Keine Auswahl"
+          flair_title: "Flair"
+          flair_everyone: "Alle"
+          flair_preview: "Vorschau"
+          no_flair: "Aus"
           columns:
             conditions: "Bedingungen"
             group: "Gruppe"
@@ -75,6 +84,7 @@ de:
         retry_fields: "Erneut versuchen"
         source_groups:
           activity: "Aktivität"
+          custom: "Benutzerfelder"
         sources:
           bio: "Bio"
           website: "Website"

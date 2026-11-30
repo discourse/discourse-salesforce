@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 bg:
+  discourse_crm:
+    destinations:
+      name: "Име"
+      bio: "Биография"
+      website: "Уебсайт"

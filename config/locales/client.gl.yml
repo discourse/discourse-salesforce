@@ -40,6 +40,8 @@ gl:
           preview_more: "e %{count} máis"
           group: "Grupo"
           no_group: "Ningunha"
+          flair_everyone: "Todos"
+          flair_preview: "Visualizar"
           columns:
             group: "Grupo"
             members: "Membros"

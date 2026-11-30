@@ -18,6 +18,8 @@ nl:
         objects_lead: "Lead"
       crm_records:
         provider: "Provider"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operations:
           update: "Bijwerken"
@@ -48,6 +50,9 @@ nl:
       title: Salesforce
       guided_sync:
         all_users: "Alle gebruikers"
+        pull:
+          destination_groups:
+            custom: "Gebruikersvelden"
         discard_changes: "Wijzigingen negeren"
         keep_editing: "Blijven bewerken"
         cancel_setup: "Annuleren"
@@ -60,6 +65,10 @@ nl:
           preview_more: "en nog %{count}"
           group: "Groep"
           no_group: "Geen"
+          flair_title: "Flair"
+          flair_everyone: "Iedereen"
+          flair_preview: "Voorbeeld"
+          no_flair: "Uit"
           columns:
             conditions: "Voorwaarden"
             group: "Groep"
@@ -71,6 +80,7 @@ nl:
         retry_fields: "Opnieuw proberen"
         source_groups:
           activity: "Activiteit"
+          custom: "Gebruikersvelden"
         sources:
           bio: "Bio"
           website: "Website"

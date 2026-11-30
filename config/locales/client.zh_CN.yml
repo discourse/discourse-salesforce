@@ -18,6 +18,8 @@ zh_CN:
         objects_lead: "潜在客户"
       crm_records:
         provider: "提供商"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operation: "操作"
         operations:
@@ -52,6 +54,9 @@ zh_CN:
       title: Salesforce
       guided_sync:
         all_users: "所有用户"
+        pull:
+          destination_groups:
+            custom: "用户字段"
         discard_changes: "舍弃更改"
         keep_editing: "继续编辑"
         cancel_setup: "取消"
@@ -62,6 +67,10 @@ zh_CN:
             contact: "联系人"
           group: "群组"
           no_group: "无"
+          flair_title: "资质"
+          flair_everyone: "所有人"
+          flair_preview: "预览"
+          no_flair: "关"
           columns:
             conditions: "条件"
             group: "群组"
@@ -74,6 +83,7 @@ zh_CN:
         retry_fields: "重试"
         source_groups:
           activity: "活动"
+          custom: "用户字段"
         sources:
           bio: "个人简介"
           website: "网站"

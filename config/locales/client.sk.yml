@@ -31,6 +31,9 @@ sk:
           skipped: "Preskočené"
       guided_sync:
         all_users: "Všetci používatelia"
+        pull:
+          destination_groups:
+            custom: "Používateľské polia"
         discard_changes: "Zahodenie zmien"
         keep_editing: "Pokračujte v úpravách"
         cancel_setup: "Zrušiť"
@@ -40,6 +43,10 @@ sk:
           preview_more: "a %{count} ďalšie"
           group: "Skupina"
           no_group: "Žiadny"
+          flair_title: "Vkus"
+          flair_everyone: "Každý"
+          flair_preview: "Náhľad"
+          no_flair: "Vypnuté"
           columns:
             group: "Skupina"
             members: "Členovia"
@@ -50,6 +57,7 @@ sk:
         retry_fields: "Skúsiť znova"
         source_groups:
           activity: "Aktivity"
+          custom: "Používateľské polia"
         sources:
           bio: "Bio"
           website: "Webová stránka"

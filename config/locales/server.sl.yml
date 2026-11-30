@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 sl:
+  discourse_crm:
+    destinations:
+      name: "Ime"
+      bio: "Bio"
+      website: "Spletna stran"

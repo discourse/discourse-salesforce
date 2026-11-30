@@ -18,6 +18,8 @@ it:
         objects_lead: "Lead"
       crm_records:
         provider: "Fornitore"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operations:
           update: "Aggiorna"
@@ -48,6 +50,9 @@ it:
       title: Salesforce
       guided_sync:
         all_users: "Tutti gli utenti"
+        pull:
+          destination_groups:
+            custom: "Campi utente"
         discard_changes: "Annulla modifiche"
         keep_editing: "Continua modifica"
         cancel_setup: "Annulla"
@@ -60,6 +65,10 @@ it:
           preview_more: "e %{count} altro"
           group: "Gruppo"
           no_group: "Nessuna"
+          flair_title: "Flair"
+          flair_everyone: "Chiunque"
+          flair_preview: "Anteprima"
+          no_flair: "Off"
           columns:
             group: "Gruppo"
             members: "Membri"
@@ -70,6 +79,7 @@ it:
         retry_fields: "Riprova"
         source_groups:
           activity: "Attività"
+          custom: "Campi utente"
         sources:
           bio: "Biografia"
           website: "Sito web"

@@ -35,6 +35,9 @@ nb_NO:
           value: "Verdi"
           group: "Gruppe"
           no_group: "Ingen"
+          flair_title: "Flair"
+          flair_everyone: "Alle"
+          flair_preview: "Forhåndsvis"
           columns:
             group: "Gruppe"
             members: "Medlemmer"

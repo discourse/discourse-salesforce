@@ -32,6 +32,8 @@ bs_BA:
           preview_more: "i %{count} više"
           group: "Grupa"
           no_group: "Ništa"
+          flair_everyone: "Svatko"
+          flair_preview: "Pregled"
           columns:
             group: "Grupa"
             members: "Članovi"

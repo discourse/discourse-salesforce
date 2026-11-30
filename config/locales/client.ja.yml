@@ -18,6 +18,8 @@ ja:
         objects_lead: "リード"
       crm_records:
         provider: "プロバイダー"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operations:
           update: "更新"
@@ -48,6 +50,9 @@ ja:
       title: Salesforce
       guided_sync:
         all_users: "すべてのユーザー"
+        pull:
+          destination_groups:
+            custom: "ユーザーフィールド"
         discard_changes: "変更を破棄"
         keep_editing: "編集を続ける"
         cancel_setup: "キャンセル"
@@ -60,6 +65,10 @@ ja:
           preview_more: "および他 %{count} 人"
           group: "グループ"
           no_group: "なし"
+          flair_title: "フレア"
+          flair_everyone: "全員"
+          flair_preview: "プレビュー"
+          no_flair: "オフ"
           columns:
             group: "グループ"
             members: "メンバー"
@@ -70,6 +79,7 @@ ja:
         retry_fields: "再試行"
         source_groups:
           activity: "アクティビティ"
+          custom: "ユーザーフィールド"
         sources:
           bio: "略歴"
           website: "ウェブサイト"

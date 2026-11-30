@@ -5,6 +5,11 @@
 # https://translate.discourse.org/
 
 tr_TR:
+  discourse_crm:
+    destinations:
+      name: "Ad"
+      bio: "Biyo"
+      website: "Web sitesi"
   site_settings:
     salesforce_enabled: 'discourse-salesforce eklentisini etkinleştirin'
     salesforce_login_enabled: 'Salesforce Sosyal Girişi Etkinleştirin'

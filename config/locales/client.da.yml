@@ -35,6 +35,9 @@ da:
           contact: "Kontakt"
       guided_sync:
         all_users: "Alle brugere"
+        pull:
+          destination_groups:
+            custom: "Brugerfelter"
         keep_editing: "Fortsæt redigering"
         cancel_setup: "Annuller"
         segments:
@@ -44,6 +47,9 @@ da:
           preview_more: "og %{count} mere"
           group: "Gruppe"
           no_group: "Ingen"
+          flair_title: "Flair"
+          flair_everyone: "Alle"
+          flair_preview: "Forhåndsvisning"
           columns:
             group: "Gruppe"
             members: "Brugere"
@@ -53,6 +59,7 @@ da:
         overwrite: "Discourse"
         source_groups:
           activity: "Aktivitet"
+          custom: "Brugerfelter"
         sources:
           bio: "Biografi"
           website: "Hjemmeside"

@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 da:
+  discourse_crm:
+    destinations:
+      name: "Navn"
+      bio: "Biografi"
+      website: "Hjemmeside"

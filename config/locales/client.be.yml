@@ -35,6 +35,8 @@ be:
             contact: "кантакт"
           group: "група"
           no_group: "Няма"
+          flair_everyone: "Усе"
+          flair_preview: "Перадпрагляд"
           columns:
             group: "група"
             members: "Члены"

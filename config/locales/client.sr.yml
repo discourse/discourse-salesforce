@@ -27,6 +27,7 @@ sr:
           value: "Vriednost"
           group: "Grupa"
           no_group: "Ništa"
+          flair_everyone: "Svi"
           columns:
             group: "Grupa"
             members: "Članovi"

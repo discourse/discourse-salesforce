@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 ro:
+  discourse_crm:
+    destinations:
+      name: "Nume"
+      bio: "Bio"
+      website: "Site web"

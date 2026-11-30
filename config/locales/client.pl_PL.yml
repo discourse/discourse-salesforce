@@ -38,6 +38,9 @@ pl_PL:
           imported: "%{object} zaimportowano"
       guided_sync:
         all_users: "Wszyscy użytkownicy"
+        pull:
+          destination_groups:
+            custom: "Pola użytkownika"
         discard_changes: "Odrzuć zmiany"
         keep_editing: "Kontynuuj edycję"
         cancel_setup: "Anuluj"
@@ -50,6 +53,10 @@ pl_PL:
           preview_more: "i %{count} więcej"
           group: "Grupa"
           no_group: "Brak"
+          flair_title: "Ikona"
+          flair_everyone: "Wszyscy"
+          flair_preview: "Podgląd"
+          no_flair: "Wył."
           columns:
             conditions: "Warunki"
             group: "Grupa"
@@ -62,6 +69,7 @@ pl_PL:
         retry_fields: "Ponów"
         source_groups:
           activity: "Aktywność"
+          custom: "Pola użytkownika"
         sources:
           bio: "Biografia"
           website: "Strona internetowa"

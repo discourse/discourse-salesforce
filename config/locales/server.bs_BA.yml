@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 bs_BA:
+  discourse_crm:
+    destinations:
+      name: "Ime"
+      bio: "Biografija"
+      website: "Web stranica"

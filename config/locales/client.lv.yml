@@ -31,6 +31,9 @@ lv:
           value: "Vērtība"
           group: "Grupa"
           no_group: "Nav"
+          flair_title: "Nojauta"
+          flair_everyone: "Ikviens"
+          flair_preview: "Priekšskatījums"
           columns:
             group: "Grupa"
             members: "Dalībnieki"

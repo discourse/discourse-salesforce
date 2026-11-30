@@ -34,6 +34,9 @@ ur:
           contact: "رابطہ"
       guided_sync:
         all_users: "تمام اراکین"
+        pull:
+          destination_groups:
+            custom: "یوزر فیلڈز"
         discard_changes: "تبدیلیوں کو مسترد کریں"
         keep_editing: "ترمیم کرتے رہیں"
         cancel_setup: "منسوخ کریں"
@@ -44,6 +47,9 @@ ur:
             contact: "رابطہ"
           group: "گروپ"
           no_group: "کوئی نہیں"
+          flair_title: "صلاحیتی پہچان"
+          flair_everyone: "ہر ایک"
+          flair_preview: "جھلک دیکھیں"
           columns:
             conditions: "شرائط"
             group: "گروپ"
@@ -55,6 +61,7 @@ ur:
         retry_fields: "دوبارہ کوشش"
         source_groups:
           activity: "سرگرمی"
+          custom: "یوزر فیلڈز"
         sources:
           bio: "سوانحِ حیات"
           website: "ویب سائٹ"

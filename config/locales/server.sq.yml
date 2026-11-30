@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 sq:
+  discourse_crm:
+    destinations:
+      name: "Emri"
+      bio: "Bio"
+      website: "Faqja e internetit"

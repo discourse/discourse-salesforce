@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 nb_NO:
+  discourse_crm:
+    destinations:
+      name: "Navn"
+      bio: "Biografi"
+      website: "Nettside"

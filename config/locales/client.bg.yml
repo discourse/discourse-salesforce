@@ -32,6 +32,9 @@ bg:
           value: "Стойност"
           group: "Група"
           no_group: "Без"
+          flair_title: "Усет"
+          flair_everyone: "Всички"
+          flair_preview: "Преглед"
           columns:
             group: "Група"
             members: "Членове"

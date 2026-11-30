@@ -18,6 +18,8 @@ ar:
         objects_lead: "عميل محتمل"
       crm_records:
         provider: "مقدِّم الخدمة"
+        providers:
+          salesforce: "Salesforce"
       salesforce_record:
         operation: "العملية"
         operations:
@@ -52,6 +54,9 @@ ar:
       title: Salesforce
       guided_sync:
         all_users: "جميع المستخدمين"
+        pull:
+          destination_groups:
+            custom: "حقول المستخدم"
         discard_changes: "تجاهل التغييرين"
         keep_editing: "الاستمرار في التعديل"
         cancel_setup: "ألغِ"
@@ -64,6 +69,9 @@ ar:
           preview_more: "و%{count} أخرى"
           group: "المجموعة"
           no_group: "لا يوجد"
+          flair_title: "الطابع"
+          flair_everyone: "الجميع"
+          flair_preview: "معاينة"
           columns:
             conditions: "الشروط"
             group: "المجموعة"
@@ -75,6 +83,7 @@ ar:
         retry_fields: "إعادة المحاولة"
         source_groups:
           activity: "النشاط"
+          custom: "حقول المستخدم"
         sources:
           bio: "النبذة التعريفية"
           website: "الموقع الإلكتروني"

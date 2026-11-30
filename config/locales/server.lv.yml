@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 lv:
+  discourse_crm:
+    destinations:
+      name: "Vārds"
+      bio: "Bio"
+      website: "Vietne"

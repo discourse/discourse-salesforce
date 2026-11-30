@@ -37,6 +37,9 @@ hr:
           preview_more: "i %{count} više"
           group: "Grupa"
           no_group: "Ništa"
+          flair_title: "Talent"
+          flair_everyone: "Svi"
+          flair_preview: "Pregled"
           columns:
             group: "Grupa"
             members: "Članovi"

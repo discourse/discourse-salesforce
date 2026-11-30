@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 zh_TW:
+  discourse_crm:
+    destinations:
+      name: "名字"
+      bio: "自我介紹"
+      website: "網站"

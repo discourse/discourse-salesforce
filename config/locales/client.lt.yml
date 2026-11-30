@@ -35,6 +35,9 @@ lt:
         objects:
           contact: "Susisiekite"
       guided_sync:
+        pull:
+          destination_groups:
+            custom: "Vartotojo laukai"
         discard_changes: "Atmesti pakeitimus"
         keep_editing: "Tęskite redagavimą"
         cancel_setup: "Atšaukti"
@@ -45,6 +48,10 @@ lt:
           preview_more: "ir %{count} daugiau"
           group: "Grupė"
           no_group: "Nėra"
+          flair_title: "Nuojauta"
+          flair_everyone: "Visi"
+          flair_preview: "Peržiūrėti"
+          no_flair: "Išjungta"
           columns:
             conditions: "Sąlygos"
             group: "Grupė"
@@ -57,6 +64,7 @@ lt:
         retry_fields: "Bandykite dar kartą"
         source_groups:
           activity: "Aktyvumas"
+          custom: "Vartotojo laukai"
         sources:
           bio: "Biografija"
           website: "Interneto svetainė"

@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 uk:
+  discourse_crm:
+    destinations:
+      name: "Імʼя"
+      bio: "Біографія"
+      website: "Вебсайт"

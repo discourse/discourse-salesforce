@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 hu:
+  discourse_crm:
+    destinations:
+      name: "Név"
+      bio: "Életrajz"
+      website: "Weboldal"

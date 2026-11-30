@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 ko:
+  discourse_crm:
+    destinations:
+      name: "그룹명"
+      bio: "바이오"
+      website: "웹 사이트"

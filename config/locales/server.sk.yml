@@ -5,3 +5,8 @@
 # https://translate.discourse.org/
 
 sk:
+  discourse_crm:
+    destinations:
+      name: "Meno"
+      bio: "Bio"
+      website: "Webová stránka"

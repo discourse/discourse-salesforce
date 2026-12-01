@@ -523,10 +523,11 @@ export default class CrmSegmentEditor extends Component {
                 {{/if}}
                 <row.Col @size={{1}}>
                   <form.Button
-                    class="btn-transparent"
+                    class="btn-transparent crm-segment-editor__remove-condition"
                     data-test-remove-condition={{item.id}}
                     @action={{fn this.removeCondition index}}
                     @icon="trash-can"
+                    @label="delete"
                     @title="salesforce.guided_sync.segments.remove_condition"
                   />
                 </row.Col>
@@ -559,9 +560,6 @@ export default class CrmSegmentEditor extends Component {
             </field.Control>
           </form.Field>
           <div class="crm-segment-editor__preview" data-test-preview>
-            <span class="crm-segment-editor__preview-label">{{i18n
-                "salesforce.guided_sync.segments.preview_label"
-              }}</span>
             {{#if this.previewSummary}}
               <div
                 class="crm-segment-editor__preview-summary"

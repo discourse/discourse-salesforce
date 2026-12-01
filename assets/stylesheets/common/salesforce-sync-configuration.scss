@@ -500,6 +500,27 @@
 
   .form-kit__row {
     padding-block-start: 0;
+
+    @include viewport.until(sm) {
+      background: var(--primary-very-low);
+    }
+  }
+
+  &__remove-condition {
+    @include viewport.until(sm) {
+      width: 100%;
+      justify-content: end;
+    }
+
+      @include viewport.from(sm) {
+      .d-button-label {
+        display: none;
+      }
+
+      .d-icon {
+        margin-inline-end: 0;
+      }
+    }
   }
 
   @include viewport.until(lg) {

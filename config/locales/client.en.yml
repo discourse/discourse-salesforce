@@ -265,7 +265,7 @@ en:
           preview_no_matches: "No users match these conditions"
           preview_no_crm_data: "No users have CRM data yet. Try pulling first."
           preview_label: "Preview"
-          preview_empty: "Add a complete condition to preview who matches"
+          preview_empty: "Add a complete condition to see how many users match."
           outcomes_title: "When users match"
           sync_group: "Automatically add segment members to a Discourse group"
           group: "Group"

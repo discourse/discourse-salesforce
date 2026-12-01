@@ -229,6 +229,7 @@ en:
           conditions_title: "Who should be in this segment?"
           conditions_description: "Choose users by a field you import from your CRM, such as job title. Discourse updates membership after each import."
           configuration: "Pull configuration"
+          conditions: "Conditions"
           match: "Include users matching"
           match_all: "All of the conditions"
           match_any: "Any of the conditions"

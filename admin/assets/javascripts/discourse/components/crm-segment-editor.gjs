@@ -275,21 +275,6 @@ export default class CrmSegmentEditor extends Component {
   }
 
   @action
-  operatorLabel(operatorId) {
-    return this.operators.find((item) => item.id === operatorId)?.label;
-  }
-
-  @action
-  propertyLabel(propertyId) {
-    return (
-      this.properties.find((item) => item.id === propertyId)?.label ||
-      (propertyId
-        ? propertyLabel(propertyId, this.configurationProperties)
-        : i18n(`${PREFIX}.choose_property`))
-    );
-  }
-
-  @action
   registerForm(form) {
     this.#form = form;
   }
@@ -421,7 +406,7 @@ export default class CrmSegmentEditor extends Component {
       />
 
       <Form
-        class="crm-segment-editor__form"
+        class="crm-segment-form"
         @data={{this.formData}}
         @onDirtyCheck={{this.allowNavigation}}
         @onRegisterApi={{this.registerForm}}
@@ -438,7 +423,6 @@ export default class CrmSegmentEditor extends Component {
         >
           {{#if (gt @configurations.length 1)}}
             <form.Field
-              class="crm-segment-editor__configuration"
               @disabled={{@record.id}}
               @format="large"
               @name="configuration_id"
@@ -463,26 +447,12 @@ export default class CrmSegmentEditor extends Component {
                 property=this.missingProperty
               }}</form.Alert>
           {{/if}}
-          <div class="crm-segment-editor__conditions" id="control-conditions">
-            <form.Field
-              class="crm-segment-editor__match"
-              @format="full"
-              @name="match"
-              @onSet={{this.setField}}
-              @title={{i18n "salesforce.guided_sync.segments.match"}}
-              @type="radio-group"
-              @validation="required"
-              as |field|
-            >
-              <field.Control class="--inline" as |radioGroup|>
-                <radioGroup.Radio @value="all">{{i18n
-                    "salesforce.guided_sync.segments.match_all"
-                  }}</radioGroup.Radio>
-                <radioGroup.Radio @value="any">{{i18n
-                    "salesforce.guided_sync.segments.match_any"
-                  }}</radioGroup.Radio>
-              </field.Control>
-            </form.Field>
+          <form.Container
+            id="control-conditions"
+            @direction="column"
+            @format="full"
+            @title={{i18n "salesforce.guided_sync.segments.conditions"}}
+          >
             <form.Collection @name="conditions" as |collection index item|>
               <form.Row data-test-condition={{item.id}} as |row|>
                 <row.Col @size={{4}}>
@@ -492,21 +462,20 @@ export default class CrmSegmentEditor extends Component {
                     @onSet={{fn this.setCondition "property"}}
                     @showTitle={{false}}
                     @title={{i18n "salesforce.guided_sync.segments.property"}}
-                    @type="menu"
+                    @type="select"
                     @validation="required"
                     as |field|
                   >
                     <field.Control
-                      @selection={{this.propertyLabel item.property}}
-                      as |menu|
+                      @nonePlaceholder={{i18n
+                        "salesforce.guided_sync.segments.choose_property"
+                      }}
+                      as |select|
                     >
                       {{#each this.properties key="id" as |property|}}
-                        <menu.Item @value={{property.id}}>
-                          <span class="crm-segment-editor__property-label">
-                            {{property.label}}
-                            <code>{{property.name}}</code>
-                          </span>
-                        </menu.Item>
+                        <select.Option
+                          @value={{property.id}}
+                        >{{property.label}}</select.Option>
                       {{/each}}
                     </field.Control>
                   </collection.Field>
@@ -518,18 +487,15 @@ export default class CrmSegmentEditor extends Component {
                     @onSet={{fn this.setCondition "operator"}}
                     @showTitle={{false}}
                     @title={{i18n "salesforce.guided_sync.segments.operator"}}
-                    @type="menu"
+                    @type="select"
                     @validation="required"
                     as |field|
                   >
-                    <field.Control
-                      @selection={{this.operatorLabel item.operator}}
-                      as |menu|
-                    >
+                    <field.Control as |select|>
                       {{#each this.operators key="id" as |operator|}}
-                        <menu.Item
+                        <select.Option
                           @value={{operator.id}}
-                        >{{operator.label}}</menu.Item>
+                        >{{operator.label}}</select.Option>
                       {{/each}}
                     </field.Control>
                   </collection.Field>
@@ -574,7 +540,25 @@ export default class CrmSegmentEditor extends Component {
               @icon="plus"
               @label="salesforce.guided_sync.segments.add_condition"
             />
-          </div>
+          </form.Container>
+          <form.Field
+            @format="full"
+            @name="match"
+            @onSet={{this.setField}}
+            @title={{i18n "salesforce.guided_sync.segments.match"}}
+            @type="radio-group"
+            @validation="required"
+            as |field|
+          >
+            <field.Control class="--inline" as |radioGroup|>
+              <radioGroup.Radio @value="all">{{i18n
+                  "salesforce.guided_sync.segments.match_all"
+                }}</radioGroup.Radio>
+              <radioGroup.Radio @value="any">{{i18n
+                  "salesforce.guided_sync.segments.match_any"
+                }}</radioGroup.Radio>
+            </field.Control>
+          </form.Field>
           <div class="crm-segment-editor__preview" data-test-preview>
             {{#if this.previewSummary}}
               <strong>{{this.previewSummary.summary}}</strong>
@@ -594,9 +578,7 @@ export default class CrmSegmentEditor extends Component {
                   "salesforce.guided_sync.segments.preview_empty"
                 }}</strong>
             {{/if}}
-            <span class="crm-segment-editor__description">{{i18n
-                "salesforce.guided_sync.segments.preview_help"
-              }}</span>
+            <span>{{i18n "salesforce.guided_sync.segments.preview_help"}}</span>
           </div>
         </form.Section>
 
@@ -615,7 +597,6 @@ export default class CrmSegmentEditor extends Component {
           </form.Field>
           {{#if this.segment.sync_group}}
             <form.Field
-              class="crm-segment-editor__group"
               @format="max"
               @helpText={{i18n "salesforce.guided_sync.segments.group_help"}}
               @name="group_id"
@@ -678,7 +659,6 @@ export default class CrmSegmentEditor extends Component {
           </form.Field>
           {{#if this.segment.flair_enabled}}
             <form.Field
-              class="crm-segment-editor__flair-text"
               @format="large"
               @helpText={{i18n
                 "salesforce.guided_sync.segments.flair_text_help"
@@ -705,7 +685,6 @@ export default class CrmSegmentEditor extends Component {
               </field.Control>
             </form.Field>
             <form.Field
-              class="crm-segment-editor__flair-properties"
               @format="max"
               @helpText={{i18n
                 "salesforce.guided_sync.segments.flair_properties_help"
@@ -738,7 +717,6 @@ export default class CrmSegmentEditor extends Component {
               </field.Control>
             </form.Field>
             <form.Field
-              class="crm-segment-editor__flair-groups"
               @format="max"
               @helpText={{i18n
                 "salesforce.guided_sync.segments.flair_groups_help"
@@ -769,7 +747,7 @@ export default class CrmSegmentEditor extends Component {
               class="crm-segment-editor__flair-preview"
               data-test-flair-preview
             >
-              <span class="crm-segment-editor__description">{{i18n
+              <span>{{i18n
                   "salesforce.guided_sync.segments.flair_preview"
                 }}</span>
               <CrmFlair @flair={{this.flairPreview}} />

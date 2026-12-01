@@ -19,11 +19,13 @@ module PageObjects
       end
 
       def choose_property(index, property_id)
-        pick_from_menu(form.collection_field("conditions", index, "property"), property_id)
+        form.collection_field("conditions", index, "property").select(property_id)
+        self
       end
 
       def choose_operator(index, operator)
-        pick_from_menu(form.collection_field("conditions", index, "operator"), operator)
+        form.collection_field("conditions", index, "operator").select(operator)
+        self
       end
 
       def fill_value(index, value)
@@ -171,13 +173,6 @@ module PageObjects
 
       private
 
-      # A closing menu hands focus back to its trigger, which scrambles text typed before then.
-      def pick_from_menu(form_field, value)
-        form_field.select(value)
-        form_field.component.find(".form-kit__control-menu-trigger:focus")
-        self
-      end
-
       def pick_from_multi_select(field, text)
         find("[data-name=\"#{field}\"] .d-multi-select-trigger__expand-btn").click
         find(".d-multi-select__search-input").fill_in(with: text)
@@ -187,7 +182,7 @@ module PageObjects
       end
 
       def form
-        PageObjects::Components::FormKit.new(".crm-segment-editor__form")
+        PageObjects::Components::FormKit.new(".crm-segment-form")
       end
     end
   end

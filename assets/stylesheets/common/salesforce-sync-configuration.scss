@@ -63,7 +63,6 @@
   }
 }
 
-
 .salesforce-sync-configuration__section,
 .crm-pull-configuration__section {
   min-width: 0;
@@ -461,38 +460,12 @@
 }
 
 .crm-segment-editor {
-  &__configuration {
-    margin-block-end: var(--space-6);
-  }
-
-  &__conditions {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-
-    .form-kit__control-menu-trigger {
-      justify-content: space-between;
-      width: 100%;
-    }
-  }
-
-  &__match .form-kit__container-content {
-    margin-block-start: var(--space-2);
-  }
-
   &__property-label {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-4);
     width: 100%;
-
-    code {
-      padding: 0;
-      background: none;
-      color: var(--primary-high);
-      font-size: var(--font-down-1);
-    }
   }
 
   &__preview {
@@ -502,6 +475,10 @@
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--primary-low);
     border-radius: var(--d-border-radius);
+  }
+
+  .form-kit__row {
+    padding-block-start: 0;
   }
 
   &__preview-users {
@@ -517,15 +494,8 @@
     margin-block-start: var(--space-4);
   }
 
-  @include viewport.from(lg) {
-    &__conditions .form-kit__row {
-      max-width: 46rem;
-      padding-block-start: 0;
-    }
-  }
-
   @include viewport.until(lg) {
-    &__conditions .form-kit__row {
+    .form-kit__row {
       --form-kit-gutter-x: 0;
       box-sizing: border-box;
       row-gap: var(--space-2);

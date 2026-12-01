@@ -91,8 +91,7 @@
   }
 }
 
-.salesforce-sync-configuration__group-controls,
-.crm-segment-editor__group-controls {
+.salesforce-sync-configuration__group-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -104,8 +103,7 @@
   }
 }
 
-.salesforce-sync-configuration__create-group,
-.crm-segment-editor__create-group {
+.salesforce-sync-configuration__create-group {
   width: 100%;
   justify-content: flex-start;
   color: var(--tertiary);
@@ -114,7 +112,8 @@
 .salesforce-sync-configuration__scope-fields .form-kit__control-menu-trigger,
 .salesforce-sync-configuration__mapping-row .form-kit__control-menu-trigger,
 .salesforce-field-menu .form-kit__control-menu-trigger,
-.salesforce-source-menu .form-kit__control-menu-trigger {
+.salesforce-source-menu .form-kit__control-menu-trigger,
+.crm-segment-editor .form-kit__control-menu-trigger {
   display: flex;
   justify-content: space-between;
   width: 100%;

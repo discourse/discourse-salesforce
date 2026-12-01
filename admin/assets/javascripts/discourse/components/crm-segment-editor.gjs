@@ -70,11 +70,16 @@ export default class CrmSegmentEditor extends Component {
     ];
   }
 
-  get selectedGroups() {
-    const group = this.groups.find(
-      (item) => String(item.id) === String(this.segment.group_id)
+  get selectedGroupName() {
+    return (
+      this.groups.find(
+        (group) => String(group.id) === String(this.segment.group_id)
+      )?.name ?? i18n(`${PREFIX}.choose_group`)
     );
-    return group ? [group] : [];
+  }
+
+  get syncGroups() {
+    return this.groups.filter((group) => !group.automatic);
   }
 
   get selectedFlairGroups() {
@@ -203,19 +208,10 @@ export default class CrmSegmentEditor extends Component {
   }
 
   @action
-  async createGroup(menu) {
-    await menu.close();
+  createGroup() {
     this.modal.show(CrmCreateGroupModal, {
       model: { onCreated: this.groupCreated },
     });
-  }
-
-  @action
-  async findGroups(query) {
-    const term = (query || "").toLowerCase();
-    return this.groups.filter(
-      (group) => !group.automatic && group.name.toLowerCase().includes(term)
-    );
   }
 
   @action
@@ -244,15 +240,15 @@ export default class CrmSegmentEditor extends Component {
   @action
   groupCreated(group) {
     this.createdGroups = [...this.createdGroups, group];
-    this.selectGroups([group]);
+    this.selectGroup(group.id);
     this.a11y.announce(
       i18n("salesforce.guided_sync.group_created", { name: group.name })
     );
   }
 
   @action
-  selectGroups(groups) {
-    const groupId = groups.at(-1)?.id ?? null;
+  selectGroup(value) {
+    const groupId = value == null ? null : Number(value);
     if (String(groupId) === String(this.segment.group_id)) {
       return;
     }
@@ -572,7 +568,9 @@ export default class CrmSegmentEditor extends Component {
           <div class="crm-segment-editor__preview" data-test-preview>
             <span class="crm-segment-editor__preview-label">Preview</span>
             {{#if this.previewSummary}}
-              <div class="crm-segment-editor__preview-summary">{{this.previewSummary.summary}}</div>
+              <div
+                class="crm-segment-editor__preview-summary"
+              >{{this.previewSummary.summary}}</div>
               {{#if this.previewSummary.users.length}}
                 <DSmallUserList @users={{this.previewSummary.users}} />
               {{/if}}
@@ -599,39 +597,30 @@ export default class CrmSegmentEditor extends Component {
           </form.Field>
           {{#if this.segment.sync_group}}
             <form.Field
-              @format="max"
-              @helpText={{i18n "salesforce.guided_sync.segments.group_help"}}
+              @format="large"
+              @description={{i18n "salesforce.guided_sync.segments.group_help"}}
               @name="group_id"
               @showOptional={{false}}
+              @onSet={{this.selectGroup}}
               @title={{i18n "salesforce.guided_sync.segments.group"}}
-              @type="custom"
+              @type="menu"
               as |field|
             >
-              <field.Control>
-                <div class="crm-segment-editor__group-controls">
-                  <DMultiSelect
-                    @compareFn={{this.compareGroups}}
-                    @label={{i18n
-                      "salesforce.guided_sync.segments.choose_group"
-                    }}
-                    @loadFn={{this.findGroups}}
-                    @matchTriggerWidth={{true}}
-                    @onChange={{this.selectGroups}}
-                    @selection={{this.selectedGroups}}
-                  >
-                    <:selection as |group|>{{group.name}}</:selection>
-                    <:result as |group|>{{group.name}}</:result>
-                    <:footer as |menu|>
-                      <DButton
-                        class="btn-flat crm-segment-editor__create-group"
-                        data-test-create-group
-                        @action={{fn this.createGroup menu}}
-                        @icon="plus"
-                        @label="salesforce.guided_sync.create_group"
-                      />
-                    </:footer>
-                  </DMultiSelect>
-                </div>
+              <field.Control @selection={{this.selectedGroupName}} as |menu|>
+                {{#if this.segment.group_id}}
+                  <menu.Item data-test-clear-group @value={{null}}>{{i18n
+                      "salesforce.guided_sync.segments.no_group"
+                    }}</menu.Item>
+                {{/if}}
+                {{#each this.syncGroups key="id" as |group|}}
+                  <menu.Item @value={{group.id}}>{{group.name}}</menu.Item>
+                {{/each}}
+                <menu.Divider />
+                <menu.Item
+                  data-test-create-group
+                  @action={{this.createGroup}}
+                  @icon="plus"
+                >{{i18n "salesforce.guided_sync.create_group"}}</menu.Item>
               </field.Control>
             </form.Field>
             {{#if this.segment.group_id}}
@@ -662,7 +651,7 @@ export default class CrmSegmentEditor extends Component {
           {{#if this.segment.flair_enabled}}
             <form.Field
               @format="large"
-              @helpText={{i18n
+              @description={{i18n
                 "salesforce.guided_sync.segments.flair_text_help"
               }}
               @name="flair_text_property"
@@ -688,7 +677,7 @@ export default class CrmSegmentEditor extends Component {
             </form.Field>
             <form.Field
               @format="max"
-              @helpText={{i18n
+              @description={{i18n
                 "salesforce.guided_sync.segments.flair_properties_help"
               }}
               @name="flair_properties"
@@ -720,7 +709,7 @@ export default class CrmSegmentEditor extends Component {
             </form.Field>
             <form.Field
               @format="max"
-              @helpText={{i18n
+              @description={{i18n
                 "salesforce.guided_sync.segments.flair_groups_help"
               }}
               @name="flair_group_ids"

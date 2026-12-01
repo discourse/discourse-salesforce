@@ -50,9 +50,9 @@ const CrmFlair = <template>
         {{else}}
           <span class="crm-flair__link">
             <span>{{i18n
-              "salesforce.crm_flair.open_in"
-              provider=(providerLabel @flair.provider)
-            }}</span>
+                "salesforce.crm_flair.open_in"
+                provider=(providerLabel @flair.provider)
+              }}</span>
             {{dIcon "up-right-from-square"}}
           </span>
         {{/if}}

@@ -8,6 +8,8 @@ Salesforce::Engine.routes.draw do
   delete "/cases/:id" => "cases#destroy"
   get "/admin/guided-sync/fields" => "fields#index"
   get "/admin/hubspot/properties" => "/hubspot/properties#index"
+  get "/admin/guided-sync/providers/:provider/pull-fields" =>
+        "/discourse_crm/sync_configuration#pull_fields"
   get "/admin/guided-sync/groups" => "/discourse_crm/sync_configuration#groups"
   get "/admin/guided-sync/configurations" => "/discourse_crm/sync_configuration#configurations"
   post "/admin/guided-sync/configurations" => "/discourse_crm/sync_configuration#save_configuration"

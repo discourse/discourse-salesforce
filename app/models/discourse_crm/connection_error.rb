@@ -24,7 +24,7 @@ module DiscourseCrm
 
     def self.log(error, operation:, provider: "salesforce")
       status = error.respond_to?(:status) ? error.status : nil
-      label = provider == "hubspot" ? "HubSpot" : "Salesforce"
+      label = { "hubspot" => "HubSpot", "salesforce" => "Salesforce" }.fetch(provider, provider)
       diagnostics = error.respond_to?(:diagnostics) ? error.diagnostics : {}
       suffix = diagnostics.present? ? " details=#{diagnostics.to_json}" : ""
       Rails.logger.warn(

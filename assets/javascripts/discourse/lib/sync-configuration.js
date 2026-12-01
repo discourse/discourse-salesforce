@@ -2,15 +2,21 @@ import { i18n } from "discourse-i18n";
 import hubspot from "discourse/plugins/discourse-salesforce/discourse/lib/hubspot/sync-provider";
 import salesforce from "discourse/plugins/discourse-salesforce/discourse/lib/salesforce/sync-provider";
 
-const providers = new Map([
-  ["salesforce", salesforce],
-  ["hubspot", hubspot],
-]);
+const providers = new Map();
 
-export const providerOptions = Array.from(providers, ([id, { name }]) => ({
-  id,
-  name,
-}));
+export function registerSyncProvider(id, definition) {
+  if (providers.has(id) && providers.get(id) !== definition) {
+    throw new Error(`CRM provider already registered: ${id}`);
+  }
+  providers.set(id, definition);
+}
+
+registerSyncProvider("salesforce", salesforce);
+registerSyncProvider("hubspot", hubspot);
+
+export function providerOptions() {
+  return Array.from(providers, ([id, { name }]) => ({ id, name }));
+}
 
 export function providerLabel(id) {
   return providers.get(id)?.name ?? id;

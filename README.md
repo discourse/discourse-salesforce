@@ -290,19 +290,39 @@ category and HTTP status, excluding upstream bodies, credentials and request hea
 
 ### Provider and flow contract
 
-Register backend providers in `DiscourseCrm::SyncConfiguration::PROVIDERS`. Each provider
+A plugin can register its provider in `after_initialize` with
+`DiscourseCrm::ProviderRegistry.register("example", "Example::SyncProvider", enabled_setting: :example_enabled)`.
+Use the same key in an initializer that runs before `admin-salesforce-configuration`.
+Import `registerSyncProvider` from
+`discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration` and call
+`registerSyncProvider("example", definition)`. A pull-only definition supplies
+`name`, `enabledSetting`, `icon`, `emailField`, and `pull` as in the built-in providers.
+Every inbound flow that uses the shared `/salesforce/admin/guided-sync/providers/:provider/pull-fields.json`
+endpoint, including company flows, must implement the class method `pull_fields(object, refresh:)`.
+The endpoint passes the requested object name and a boolean that is true when the request
+includes `refresh=true`. Return an array of field definitions, for example
+`[{ name: "domain", label: "Domain", source_type: "text" }]`. The response contains this
+array as `fields` along with the available Discourse `destinations`.
+
+For metadata requests, the endpoint returns HTTP 502 with `errors` and `error_type` when
+the flow raises `Faraday::Error`, `OpenSSL::PKey::RSAError`, or either built-in provider's
+`InvalidCredentials` or `InvalidApiResponse` exception (including subclasses).
+An unrelated custom exception propagates as a server error. If an extension wraps a
+Faraday connection failure in its own exception, let the original Faraday error propagate
+from `pull_fields` to get the standard temporary-error response.
+
+Each backend provider
 supplies `key`, `account`, `enabled?`, `credentials?`, `flows`, and `flow(direction, kind)`.
 The account identifies the remote connection; active configurations must match the current
 account. `flow` returns the matching definition, or `nil` for an unsupported combination.
 
-Each flow supplies `direction`, `kind`, `objects`, `group_scope` (`:required`, `:optional`
-or `:none`), and `validate_mappings!(configuration)`, plus `configuration_job` and
+Each flow supplies `direction`, `kind`, `objects`, `requires_groups?`, and `validate_mappings!(configuration)`, plus `configuration_job` and
 `user_job` classes (`user_job` is `nil` when user changes start no pull).
 Outbound user flows also supply `batch_job`. Configuration jobs receive `configuration_id`
 and `reason`; user jobs additionally receive `user_id`, and batch jobs receive `user_ids`.
 The shared outbound configuration job pages eligible group members and dispatches batches.
 Inbound flows own their configuration jobs because their remote pagination differs.
-Inbound user flows also supply `pull_fields`, an `importer` that turns API records into
+Inbound user flows that use the shared per-user pull job also supply an `importer` that turns API records into
 `DiscourseCrm::RecordImport` entries, and `stops_pull?(error)` for errors a retry cannot fix.
 They may define `source_fields` when one mapping source reads several CRM fields,
 `records_removed(configuration)` to clean up data that depended on removed records, and

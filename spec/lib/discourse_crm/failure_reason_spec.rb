@@ -79,9 +79,8 @@ RSpec.describe DiscourseCrm::FailureReason do
   end
 
   it "gives a registered provider HTTP explanations without custom rules" do
-    stub_const(DiscourseCrm::SyncConfiguration, :PROVIDERS, { "new_crm" => Class.new }) do
-      expect(message("new_crm", status: 429)).to eq(translated(:rate_limit))
-    end
+    DiscourseCrm::ProviderRegistry.stubs(:definitions).returns({ "new_crm" => Class.new })
+    expect(message("new_crm", status: 429)).to eq(translated(:rate_limit))
   end
 
   it "uses provider exceptions, HTTP status and a generic fallback when codes are absent" do

@@ -17,7 +17,7 @@ module DiscourseCrm
         SyncAttempt.includes(:configuration, user: :user_emails).order(created_at: :desc, id: :desc)
       %i[outcome provider].each do |key|
         next if params[key].blank?
-        allowed = key == :outcome ? SyncAttempt::OUTCOMES : SyncConfiguration::PROVIDERS.keys
+        allowed = key == :outcome ? SyncAttempt::OUTCOMES : ProviderRegistry.definitions.keys
         raise Discourse::InvalidParameters.new(key) if allowed.exclude?(params[key])
         records = records.where(key => params[key])
       end

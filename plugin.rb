@@ -15,8 +15,21 @@ require "base64"
 
 enabled_site_setting :salesforce_enabled
 
+require_relative "lib/discourse_crm/provider_registry"
+
+DiscourseCrm::ProviderRegistry.register(
+  "salesforce",
+  "Salesforce::SyncProvider",
+  enabled_setting: :salesforce_enabled,
+)
+DiscourseCrm::ProviderRegistry.register(
+  "hubspot",
+  "Hubspot::SyncProvider",
+  enabled_setting: :hubspot_enabled,
+)
+
 def self.enabled?
-  super || SiteSetting.hubspot_enabled
+  super || DiscourseCrm::ProviderRegistry.any_enabled_except?("salesforce")
 end
 
 module ::Salesforce

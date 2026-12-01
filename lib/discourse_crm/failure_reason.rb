@@ -20,7 +20,7 @@ module DiscourseCrm
     }.freeze
 
     def self.for(attempt)
-      provider = SyncConfiguration::PROVIDERS[attempt.provider]
+      provider = ProviderRegistry.definitions[attempt.provider]
       formatter = provider.respond_to?(:failure_reason_class) ? provider.failure_reason_class : self
       formatter.new(attempt).message
     end

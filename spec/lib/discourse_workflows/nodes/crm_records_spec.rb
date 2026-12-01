@@ -52,6 +52,17 @@ RSpec.describe DiscourseWorkflows::Nodes::CrmRecords::V1, discourse_workflows: t
     output.first.map { |item| item["json"] }
   end
 
+  it "offers and executes a user pull registered after the node loads" do
+    provider = stub(account: "private", flow: stub(objects: ["forum_contact"]))
+    registry = DiscourseCrm::ProviderRegistry
+    definitions = registry.definitions.merge("private_crm" => provider)
+    registry.stubs(:definitions).returns(definitions)
+
+    expect(described_class.properties.dig(:provider, :options)).to include("private_crm")
+    expect(described_class.properties.dig(:object, :options)).to include("forum_contact")
+    expect(run("provider" => "private_crm", "object" => "forum_contact")).to be_empty
+  end
+
   it "lists one item per linked user with the stored contact and company properties" do
     store("company", "900", { "plan_tier" => "Enterprise", "churned_" => "No" })
     store("contact", "501", { "lifecyclestage" => "customer" }, company_external_id: "900")

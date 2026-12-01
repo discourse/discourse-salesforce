@@ -5,17 +5,6 @@ if defined?(DiscourseWorkflows)
     module Nodes
       module CrmRecords
         class V1 < DiscourseWorkflows::NodeType
-          INBOUND_FLOWS =
-            DiscourseCrm::SyncConfiguration::PROVIDERS
-              .filter_map do |key, definition|
-                flow = definition.flow("inbound", "users")
-                [key, flow] if flow
-              end
-              .to_h
-              .freeze
-          PROVIDERS = INBOUND_FLOWS.keys.freeze
-          OBJECTS = INBOUND_FLOWS.values.flat_map(&:objects).uniq.freeze
-
           OUTPUT_SCHEMA =
             DiscourseWorkflows::Schema.document(
               "provider" => {
@@ -67,29 +56,40 @@ if defined?(DiscourseWorkflows)
             capabilities: {
               run_scope: "all_items",
             },
-            properties: {
+            properties: -> { crm_properties },
+          )
+
+          def self.crm_properties
+            flows =
+              DiscourseCrm::ProviderRegistry
+                .definitions
+                .transform_values { |provider| provider.flow("inbound", "users") }
+                .compact
+            providers = flows.keys
+            objects = flows.values.flat_map(&:objects).uniq
+            {
               provider: {
                 type: :options,
                 required: true,
-                options: PROVIDERS,
-                default: PROVIDERS.first,
+                options: providers,
+                default: providers.first,
                 no_data_expression: true,
               },
               object: {
                 type: :options,
                 required: true,
-                options: OBJECTS,
-                default: OBJECTS.first,
+                options: objects,
+                default: objects.first,
                 no_data_expression: true,
               },
-            },
-          )
+            }
+          end
 
           def execute(exec_ctx)
             provider = exec_ctx.get_node_parameter("provider", 0).to_s
             object = exec_ctx.get_node_parameter("object", 0).to_s
             exec_ctx.ensure_no_expression_errors!
-            flow = INBOUND_FLOWS[provider]
+            flow = DiscourseCrm::ProviderRegistry.definitions[provider]&.flow("inbound", "users")
             if flow.nil?
               raise_node_error!(
                 I18n.t("salesforce.discourse_workflows.records.unknown_provider", value: provider),

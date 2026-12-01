@@ -66,6 +66,66 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
     end
   end
 
+  describe "#pull_fields" do
+    it "returns a structured connection error when the provider times out" do
+      sign_in(admin)
+      Salesforce::SyncProvider.stubs(:credentials?).returns(true)
+      Salesforce::InboundUsersFlow.stubs(:pull_fields).raises(
+        Faraday::TimeoutError,
+        "upstream details",
+      )
+
+      get "/salesforce/admin/guided-sync/providers/salesforce/pull-fields.json",
+          params: {
+            object: "Contact",
+          }
+
+      expect(response).to have_http_status(:bad_gateway)
+      expect(response.parsed_body).to eq(
+        "errors" => [I18n.t("salesforce.error.connection.temporary")],
+        "error_type" => "temporary",
+      )
+    end
+
+    it "returns HubSpot company fields through the shared endpoint" do
+      sign_in(admin)
+      SiteSetting.hubspot_enabled = true
+      Hubspot::SyncProvider.stubs(:credentials?).returns(true)
+      fields = [{ name: "domain", source_type: "text" }]
+      Hubspot::InboundUsersFlow.expects(:pull_fields).with("company", refresh: true).returns(fields)
+
+      get "/salesforce/admin/guided-sync/providers/hubspot/pull-fields.json",
+          params: {
+            object: "company",
+            refresh: "true",
+          }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.fetch("fields")).to eq(fields.as_json)
+    end
+
+    it "serves the registered flow's field metadata only to admins" do
+      path = "/salesforce/admin/guided-sync/providers/salesforce/pull-fields.json"
+      sign_in(user)
+      get path, params: { object: "Contact" }
+      expect(response).to have_http_status(:forbidden)
+
+      sign_in(admin)
+      Salesforce::SyncProvider.stubs(:credentials?).returns(true)
+      fields = [{ name: "Name", source_type: "text" }]
+      Salesforce::InboundUsersFlow
+        .expects(:pull_fields)
+        .with("Contact", refresh: true)
+        .returns(fields)
+      get path, params: { object: "Contact", refresh: "true" }
+      expect(response.parsed_body.fetch("fields")).to eq(fields.as_json)
+      expect(response.parsed_body.fetch("destinations")).to be_present
+
+      get path, params: { object: "unknown" }
+      expect(response).to have_http_status(:bad_request)
+    end
+  end
+
   describe "credential status" do
     it "reports existing plugin credential presence without exposing secrets or verifying access" do
       sign_in(admin)

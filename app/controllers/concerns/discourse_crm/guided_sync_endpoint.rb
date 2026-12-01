@@ -12,7 +12,12 @@ module DiscourseCrm
       ConnectionError.log(error, operation: action_name, provider: provider)
       category = ConnectionError.category(error)
       render json: {
-               errors: [I18n.t("#{provider}.error.connection.#{category}")],
+               errors: [
+                 I18n.t(
+                   "#{provider}.error.connection.#{category}",
+                   default: :"discourse_crm.sync_activity.errors.connection",
+                 ),
+               ],
                error_type: category,
              },
              status: :bad_gateway

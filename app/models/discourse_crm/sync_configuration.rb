@@ -4,10 +4,6 @@ module DiscourseCrm
   class SyncConfiguration < ActiveRecord::Base
     self.table_name = "crm_sync_configurations"
 
-    PROVIDERS = {
-      "salesforce" => ::Salesforce::SyncProvider,
-      "hubspot" => ::Hubspot::SyncProvider,
-    }.freeze
     SCHEDULES = %w[daily hourly weekly manual].freeze
     MAX_GROUPS = 100
     MAX_MAPPINGS = 50
@@ -40,7 +36,7 @@ module DiscourseCrm
 
     enum :direction, { outbound: "outbound", inbound: "inbound" }, validate: true
 
-    validates :provider, inclusion: { in: PROVIDERS.keys }
+    validates :provider, inclusion: { in: ->(_) { ProviderRegistry.definitions.keys } }
     validates :name, presence: true, length: { maximum: 60 }
     validates :schedule, inclusion: { in: SCHEDULES }
     validates :account,
@@ -59,11 +55,11 @@ module DiscourseCrm
           ->(name) { where(provider: name, account: self.provider_definition(name).account) }
 
     def self.provider_definition(name)
-      PROVIDERS.fetch(name)
+      ProviderRegistry.definitions.fetch(name)
     end
 
     def self.enabled_providers
-      PROVIDERS.values.select(&:enabled?)
+      ProviderRegistry.definitions.values.select(&:enabled?)
     end
 
     def self.available_providers
@@ -132,7 +128,7 @@ module DiscourseCrm
       raise Discourse::InvalidAccess unless guardian.is_admin?
 
       params = params.deep_stringify_keys
-      definition = PROVIDERS[params["provider"]]
+      definition = ProviderRegistry.definitions[params["provider"]]
       raise Discourse::InvalidParameters.new(:provider) unless definition&.enabled?
       %w[direction kind].each do |attribute|
         raise Discourse::InvalidParameters.new(attribute.to_sym) if params[attribute].blank?
@@ -363,7 +359,7 @@ module DiscourseCrm
     end
 
     def provider_definition
-      PROVIDERS[provider]
+      ProviderRegistry.definitions[provider]
     end
 
     def flow
@@ -384,7 +380,7 @@ module DiscourseCrm
     end
 
     def connection_changed?
-      account != provider_definition.account
+      account != provider_definition&.account
     end
 
     # The CRM fields kept in this configuration's stored records.

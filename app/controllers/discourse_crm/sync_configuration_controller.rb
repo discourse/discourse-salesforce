@@ -6,8 +6,21 @@ module DiscourseCrm
 
     include GuidedSyncEndpoint
 
+    CONNECTION_ERRORS = [
+      Salesforce::InvalidCredentials,
+      Salesforce::InvalidApiResponse,
+      ::Hubspot::InvalidCredentials,
+      ::Hubspot::InvalidApiResponse,
+      Faraday::Error,
+      OpenSSL::PKey::RSAError,
+    ].freeze
+
     def configurations
-      records = SyncConfiguration.includes(:groups).order(:id)
+      records =
+        SyncConfiguration
+          .where(provider: ProviderRegistry.definitions.keys)
+          .includes(:groups)
+          .order(:id)
       render json: {
                configurations: serialize_data(records, SyncConfigurationSerializer),
                providers: SyncConfiguration.available_providers,
@@ -15,6 +28,21 @@ module DiscourseCrm
                pull_targets: SyncConfiguration.available_targets("inbound"),
                groups: SyncConfiguration.available_groups,
              }
+    end
+
+    def pull_fields
+      provider = ProviderRegistry.definitions[params[:provider]]
+      raise Discourse::NotFound unless provider&.enabled? && provider.credentials?
+      object = params.require(:object)
+      flow =
+        provider.flows.find { |item| item.direction == "inbound" && item.objects.include?(object) }
+      raise Discourse::InvalidParameters.new(:object) unless flow
+      render json: {
+               fields: flow.pull_fields(object, refresh: params[:refresh] == "true"),
+               destinations: UserSyncDestinations.all,
+             }
+    rescue *CONNECTION_ERRORS => error
+      render_connection_error(error, provider: provider.key)
     end
 
     def groups
@@ -56,12 +84,7 @@ module DiscourseCrm
                mapping_index: error.mapping_index,
              }.compact,
              status: :unprocessable_entity
-    rescue Salesforce::InvalidCredentials,
-           Salesforce::InvalidApiResponse,
-           ::Hubspot::InvalidCredentials,
-           ::Hubspot::InvalidApiResponse,
-           Faraday::Error,
-           OpenSSL::PKey::RSAError => error
+    rescue *CONNECTION_ERRORS => error
       render_connection_error(error, provider: configuration[:provider])
     end
 

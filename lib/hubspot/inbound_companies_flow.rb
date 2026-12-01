@@ -20,10 +20,14 @@ module ::Hubspot
       false
     end
 
+    def self.pull_fields(object, refresh: false)
+      InboundUsersFlow.pull_fields(object, refresh:)
+    end
+
     def self.validate_mappings!(configuration)
       DiscourseCrm::PullMappings.validate!(
         configuration,
-        InboundUsersFlow.pull_fields("company", refresh: true),
+        pull_fields(configuration.object, refresh: true),
         copies_to_discourse: false,
       )
     end

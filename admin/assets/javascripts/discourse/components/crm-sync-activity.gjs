@@ -211,7 +211,7 @@ export default class CrmSyncActivity extends Component {
             {{i18n "salesforce.activity.provider"}}
             <ComboBox
               class="crm-sync-activity__provider-filter"
-              @content={{providerOptions}}
+              @content={{(providerOptions)}}
               @value={{this.provider}}
               @onChange={{this.selectProvider}}
               @options={{hash

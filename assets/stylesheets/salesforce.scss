@@ -65,10 +65,9 @@
     font-size: var(--font-down-1);
     color: var(--crm-flair-color);
 
-   .crm-flair__row  ~ &  {
+    .crm-flair__row ~ & {
       border-top: 1px solid var(--token-color-border-default);
       padding-block-start: var(--space-2);
     }
   }
 }
-

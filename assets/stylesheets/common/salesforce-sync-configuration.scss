@@ -471,6 +471,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-1);
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--token-color-border-default);
@@ -488,8 +489,8 @@
 
   &__preview-label {
     position: absolute;
-    top: var(--space-1);
-    right: var(--space-1);
+    inset-block-start: var(--space-1);
+    inset-inline-end: var(--space-1);
     font-size: var(--font-down-2-rem);
     border: 1px solid var(--token-color-border-default);
     border-radius: var(--d-border-radius);
@@ -503,14 +504,6 @@
 
   .form-kit__row {
     padding-block-start: 0;
-  }
-
-  &__flair-preview {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-block-start: var(--space-4);
   }
 
   @include viewport.until(lg) {

@@ -566,7 +566,9 @@ export default class CrmSegmentEditor extends Component {
             </field.Control>
           </form.Field>
           <div class="crm-segment-editor__preview" data-test-preview>
-            <span class="crm-segment-editor__preview-label">Preview</span>
+            <span class="crm-segment-editor__preview-label">{{i18n
+                "salesforce.guided_sync.segments.preview_label"
+              }}</span>
             {{#if this.previewSummary}}
               <div
                 class="crm-segment-editor__preview-summary"
@@ -734,12 +736,9 @@ export default class CrmSegmentEditor extends Component {
                 </DMultiSelect>
               </field.Control>
             </form.Field>
-            <div
-              class="crm-segment-editor__flair-preview"
-              data-test-flair-preview
-            >
-              <span>{{i18n
-                  "salesforce.guided_sync.segments.flair_preview"
+            <div class="crm-segment-editor__preview" data-test-flair-preview>
+              <span class="crm-segment-editor__preview-label">{{i18n
+                  "salesforce.guided_sync.segments.preview_label"
                 }}</span>
               <CrmFlair @flair={{this.flairPreview}} />
             </div>

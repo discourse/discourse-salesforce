@@ -30,36 +30,26 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    cursor: default;
 
     .d-icon {
       color: var(--crm-flair-color);
     }
   }
 
-  &__text {
-    font-weight: var(--token-font-weight-medium);
-  }
-
   &__tooltip {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    min-width: 10em;
-    padding: var(--space-1);
+    gap: var(--space-2);
   }
 
   &__row {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
   }
 
   &__label {
     color: var(--primary-medium);
-    font-size: var(--font-down-2);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-size: var(--font-down-1);
   }
 
   &__value {
@@ -69,8 +59,13 @@
 
   &__link {
     display: inline-flex;
+    justify-content: flex-end;
     align-items: center;
     gap: var(--space-1);
+    font-size: var(--font-down-1);
     color: var(--crm-flair-color);
+    border-top: 1px solid var(--token-border-color);
+    padding-block-start: var(--space-2);
   }
 }
+

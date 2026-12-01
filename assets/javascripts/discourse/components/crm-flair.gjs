@@ -10,6 +10,7 @@ const CrmFlair = <template>
     class={{dConcatClass "crm-flair" (concat "--" @flair.provider)}}
     data-test-crm-flair
     @arrow={{false}}
+    @hoverGracePeriod={{150}}
     @identifier="crm-flair"
     @interactive={{true}}
     ...attributes
@@ -44,15 +45,15 @@ const CrmFlair = <template>
               "salesforce.crm_flair.open_in"
               provider=(providerLabel @flair.provider)
             }}
-            {{dIcon "arrow-right"}}
+            {{dIcon "up-right-from-square"}}
           </a>
         {{else}}
           <span class="crm-flair__link">
-            {{i18n
+            <span>{{i18n
               "salesforce.crm_flair.open_in"
               provider=(providerLabel @flair.provider)
-            }}
-            {{dIcon "arrow-right"}}
+            }}</span>
+            {{dIcon "up-right-from-square"}}
           </span>
         {{/if}}
       </div>

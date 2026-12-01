@@ -32,7 +32,6 @@ gl:
           contact: "Contacto"
       guided_sync:
         keep_editing: "Seguir editando"
-        cancel_setup: "Cancelar"
         segments:
           value: "Valor"
           objects:

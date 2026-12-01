@@ -44,7 +44,6 @@ fa_IR:
           destination_groups:
             custom: "فیلدهای کاربر"
         keep_editing: "ادامه ویرایش"
-        cancel_setup: "انصراف"
         segments:
           value: "مقدار"
           objects:

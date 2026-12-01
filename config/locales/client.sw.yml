@@ -29,7 +29,6 @@ sw:
         objects:
           contact: "Wasiliana"
       guided_sync:
-        cancel_setup: "Ghairi"
         segments:
           value: "Thamani"
           objects:

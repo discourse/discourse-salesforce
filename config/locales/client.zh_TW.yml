@@ -45,7 +45,6 @@ zh_TW:
             custom: "使用者欄位"
         discard_changes: "捨棄變更"
         keep_editing: "繼續編輯"
-        cancel_setup: "取消"
         configure: "設定"
         segments:
           value: "值"

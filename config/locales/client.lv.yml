@@ -26,7 +26,6 @@ lv:
           failed: "Neizdevies"
           skipped: "Izlaists"
       guided_sync:
-        cancel_setup: "Atcelt"
         segments:
           value: "Vērtība"
           group: "Grupa"

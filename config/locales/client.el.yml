@@ -42,7 +42,6 @@ el:
             custom: "Πεδία χρήστη"
         discard_changes: "Απόρριψη αλλαγών"
         keep_editing: "Συνέχιση επεξεργασίας"
-        cancel_setup: "Ακύρωση"
         configure: "Διαμόρφωση"
         segments:
           value: "Τιμή"

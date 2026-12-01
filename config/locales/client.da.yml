@@ -39,7 +39,6 @@ da:
           destination_groups:
             custom: "Brugerfelter"
         keep_editing: "Fortsæt redigering"
-        cancel_setup: "Annuller"
         segments:
           value: "værdi"
           objects:

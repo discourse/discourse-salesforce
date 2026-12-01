@@ -21,7 +21,6 @@ sr:
           failed: "Neuspešno"
           skipped: "Preskočeno"
       guided_sync:
-        cancel_setup: "Odustani"
         configure: "Konfiguriši"
         segments:
           value: "Vriednost"

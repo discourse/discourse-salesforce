@@ -36,7 +36,6 @@ id:
           lead: "Prospek"
       title: Salesforce
       guided_sync:
-        cancel_setup: "Batal"
         segments:
           objects:
             contact: "Kontak"

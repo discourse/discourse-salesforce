@@ -43,7 +43,6 @@ uk:
             custom: "Поля користувача"
         discard_changes: "Скасувати зміни"
         keep_editing: "Продовжити редагування"
-        cancel_setup: "Скасувати"
         configure: "Налаштувати"
         segments:
           value: "Значення"

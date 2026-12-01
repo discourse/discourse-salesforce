@@ -27,7 +27,6 @@ bg:
           failed: "Провалени"
           skipped: "Пропусни"
       guided_sync:
-        cancel_setup: "Прекрати"
         segments:
           value: "Стойност"
           group: "Група"

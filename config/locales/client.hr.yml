@@ -31,7 +31,6 @@ hr:
       guided_sync:
         all_users: "Svi korisnici"
         keep_editing: "Nastavite uređivati"
-        cancel_setup: "Odustani"
         segments:
           value: "Vrijednost"
           preview_more: "i %{count} više"

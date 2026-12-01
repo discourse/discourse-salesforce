@@ -27,7 +27,6 @@ th:
           failed: "ล้มเหลว"
           skipped: "ข้าม"
       guided_sync:
-        cancel_setup: "ยกเลิก"
         segments:
           value: "ค่า"
           group: "กลุ่ม"

@@ -40,7 +40,6 @@ lt:
             custom: "Vartotojo laukai"
         discard_changes: "Atmesti pakeitimus"
         keep_editing: "Tęskite redagavimą"
-        cancel_setup: "Atšaukti"
         segments:
           value: "Reikšmė"
           objects:

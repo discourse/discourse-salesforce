@@ -55,7 +55,6 @@ ru:
             custom: "Пользовательские поля"
         discard_changes: "Отменить изменения"
         keep_editing: "Продолжить редактирование"
-        cancel_setup: "Нет"
         configure: "Настроить"
         segments:
           value: "Значение"

@@ -39,7 +39,6 @@ vi:
             custom: "Trường thành viên"
         discard_changes: "Hủy bỏ các thay đổi"
         keep_editing: "Tiếp tục chỉnh sửa"
-        cancel_setup: "Hủy"
         configure: "Cấu hình"
         segments:
           value: "Giá trị"

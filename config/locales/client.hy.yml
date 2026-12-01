@@ -32,7 +32,6 @@ hy:
           contact: "Կապ"
       guided_sync:
         keep_editing: "Շարունակել խմբագրումը"
-        cancel_setup: "Չեղարկել"
         segments:
           value: "Արժեք"
           objects:

@@ -55,7 +55,6 @@ fi:
             custom: "Käyttäjäkentät"
         discard_changes: "Hylkää muutokset"
         keep_editing: "Jatka muokkaamista"
-        cancel_setup: "Peruuta"
         configure: "Määritä"
         segments:
           value: "Arvo"

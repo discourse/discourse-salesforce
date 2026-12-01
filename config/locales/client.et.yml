@@ -29,7 +29,6 @@ et:
         objects:
           contact: "Kontakt"
       guided_sync:
-        cancel_setup: "Tühista"
         segments:
           value: "Väärtus"
           objects:

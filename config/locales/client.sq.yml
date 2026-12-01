@@ -28,7 +28,6 @@ sq:
           failed: "Dështoi"
           skipped: "Skipped"
       guided_sync:
-        cancel_setup: "Anulo"
         segments:
           value: "Vlera"
           group: "Grupi"

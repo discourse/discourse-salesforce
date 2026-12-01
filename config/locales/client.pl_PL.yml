@@ -43,7 +43,6 @@ pl_PL:
             custom: "Pola użytkownika"
         discard_changes: "Odrzuć zmiany"
         keep_editing: "Kontynuuj edycję"
-        cancel_setup: "Anuluj"
         configure: "Konfiguruj"
         segments:
           value: "Wartość"

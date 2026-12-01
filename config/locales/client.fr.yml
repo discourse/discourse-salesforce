@@ -59,7 +59,6 @@ fr:
             custom: "Champs utilisateur"
         discard_changes: "Annuler les modifications"
         keep_editing: "Continuer à rédiger"
-        cancel_setup: "Annuler"
         configure: "Configurer"
         segments:
           value: "Valeur"

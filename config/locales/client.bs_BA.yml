@@ -26,7 +26,6 @@ bs_BA:
           failed: "Neuspješno"
           skipped: "Skipped"
       guided_sync:
-        cancel_setup: "Odustani"
         segments:
           value: "Value"
           preview_more: "i %{count} više"

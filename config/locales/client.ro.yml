@@ -39,7 +39,6 @@ ro:
             custom: "Câmpuri utilizator"
         discard_changes: "Renunță la modificări"
         keep_editing: "Continuă editarea"
-        cancel_setup: "Anulare"
         segments:
           value: "Valoare"
           choose_group: "Alege un grup"

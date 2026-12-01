@@ -47,7 +47,6 @@ pt:
       title: Salesforce
       guided_sync:
         keep_editing: "Prosseguir a edição"
-        cancel_setup: "Cancelar"
         segments:
           value: "Valor"
           objects:

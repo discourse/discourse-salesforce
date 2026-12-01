@@ -59,7 +59,6 @@ ar:
             custom: "حقول المستخدم"
         discard_changes: "تجاهل التغييرين"
         keep_editing: "الاستمرار في التعديل"
-        cancel_setup: "ألغِ"
         configure: "التهيئة"
         segments:
           value: "القيمة"

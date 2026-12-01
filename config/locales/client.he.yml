@@ -55,7 +55,6 @@ he:
             custom: "שדות משתמש"
         discard_changes: "התעלמות מהשינויים"
         keep_editing: "להמשיך לערוך"
-        cancel_setup: "ביטול"
         configure: "הגדרה"
         segments:
           value: "ערך"

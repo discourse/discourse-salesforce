@@ -55,7 +55,6 @@ es:
             custom: "Campos de usuario"
         discard_changes: "Descartar cambios"
         keep_editing: "Seguir editando"
-        cancel_setup: "Cancelar"
         configure: "Configurar"
         segments:
           value: "Valor"

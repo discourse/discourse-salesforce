@@ -29,7 +29,6 @@ te:
           skipped: "వదిలిన"
       guided_sync:
         keep_editing: "సవరించడం కొనసాగించండి"
-        cancel_setup: "రద్దుచేయండి"
         segments:
           value: "విలువ"
           group: "సమూహం"

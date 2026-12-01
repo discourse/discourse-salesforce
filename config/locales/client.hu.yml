@@ -41,7 +41,6 @@ hu:
             custom: "Felhasználói mezők"
         discard_changes: "Változások elvetése"
         keep_editing: "Szerkesztés tovább"
-        cancel_setup: "Mégse"
         segments:
           value: "Érték"
           objects:

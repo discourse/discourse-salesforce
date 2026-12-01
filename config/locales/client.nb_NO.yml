@@ -30,7 +30,6 @@ nb_NO:
           skipped: "Hoppet over"
       guided_sync:
         keep_editing: "Fortsett å redigere"
-        cancel_setup: "Avbryt"
         segments:
           value: "Verdi"
           group: "Gruppe"

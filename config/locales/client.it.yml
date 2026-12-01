@@ -55,7 +55,6 @@ it:
             custom: "Campi utente"
         discard_changes: "Annulla modifiche"
         keep_editing: "Continua modifica"
-        cancel_setup: "Annulla"
         configure: "Configura"
         segments:
           value: "Valore"

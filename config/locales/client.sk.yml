@@ -36,7 +36,6 @@ sk:
             custom: "Používateľské polia"
         discard_changes: "Zahodenie zmien"
         keep_editing: "Pokračujte v úpravách"
-        cancel_setup: "Zrušiť"
         configure: "Konfigurovať"
         segments:
           value: "Hodnota"

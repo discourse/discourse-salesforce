@@ -36,7 +36,6 @@ cs:
             custom: "Uživatelská pole"
         discard_changes: "Zahodit změny"
         keep_editing: "Pokračovat v úpravách"
-        cancel_setup: "Zrušit"
         segments:
           value: "Hodnota"
           preview_more: "%{count} navíc"

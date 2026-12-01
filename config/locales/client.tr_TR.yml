@@ -55,7 +55,6 @@ tr_TR:
             custom: "Kullanıcı alanları"
         discard_changes: "Değişiklikleri sil"
         keep_editing: "Düzenlemeye devam et"
-        cancel_setup: "İptal et"
         configure: "Yapılandır"
         segments:
           value: "Değer"

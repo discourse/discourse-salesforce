@@ -26,7 +26,6 @@ sl:
           failed: "Spodletelo"
       guided_sync:
         keep_editing: "Nadaljuj z urejanjem"
-        cancel_setup: "Prekliči"
         segments:
           value: "Stanje"
           group: "Skupina"

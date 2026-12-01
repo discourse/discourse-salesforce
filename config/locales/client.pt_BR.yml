@@ -55,7 +55,6 @@ pt_BR:
             custom: "Campos de usuário(a)"
         discard_changes: "Descartar alterações"
         keep_editing: "Continuar editando"
-        cancel_setup: "Cancelar"
         configure: "Configurar"
         segments:
           value: "Valor"

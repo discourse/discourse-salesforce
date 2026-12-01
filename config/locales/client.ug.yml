@@ -36,7 +36,6 @@ ug:
             custom: "ئىشلەتكۈچى بۆلىكى"
         discard_changes: "ئۆزگەرتىشنى تاشلىۋەت"
         keep_editing: "تەھرىرلەشنى داۋاملاشتۇر"
-        cancel_setup: "ۋاز كەچ"
         configure: "سەپلە"
         segments:
           value: "قىممەت"

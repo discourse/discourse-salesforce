@@ -29,7 +29,6 @@ ca:
         objects:
           contact: "Contacte"
       guided_sync:
-        cancel_setup: "Cancel·la"
         segments:
           value: "Valor"
           objects:

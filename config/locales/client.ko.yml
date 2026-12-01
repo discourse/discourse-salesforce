@@ -34,7 +34,6 @@ ko:
       guided_sync:
         all_users: "모든 사용자"
         keep_editing: "편집 유지"
-        cancel_setup: "취소"
         segments:
           value: "값"
           objects:

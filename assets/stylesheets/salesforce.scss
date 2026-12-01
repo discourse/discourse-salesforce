@@ -64,8 +64,11 @@
     gap: var(--space-1);
     font-size: var(--font-down-1);
     color: var(--crm-flair-color);
-    border-top: 1px solid var(--token-border-color);
-    padding-block-start: var(--space-2);
+
+   .crm-flair__row  ~ &  {
+      border-top: 1px solid var(--token-color-border-default);
+      padding-block-start: var(--space-2);
+    }
   }
 }
 

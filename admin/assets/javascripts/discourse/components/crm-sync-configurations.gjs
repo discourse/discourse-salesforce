@@ -4,6 +4,8 @@ import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import AdminConfigAreaCard from "discourse/admin/components/admin-config-area-card";
+import AdminSectionLandingItem from "discourse/admin/components/admin-section-landing-item";
+import AdminSectionLandingWrapper from "discourse/admin/components/admin-section-landing-wrapper";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { and, eq, not } from "discourse/truth-helpers";
@@ -366,30 +368,31 @@ export default class CrmSyncConfigurations extends Component {
           }}
         />
 
-        <div class="salesforce-sync-configurations__choices">
-          <AdminConfigAreaCard
-            @heading="salesforce.guided_sync.send_users"
-            @description="salesforce.guided_sync.users_description"
+        <AdminSectionLandingWrapper>
+          <AdminSectionLandingItem
+            @descriptionLabel="salesforce.guided_sync.users_description"
+            @icon="users"
+            @titleLabel="salesforce.guided_sync.send_users"
           >
-            <:content><DButton
-                class="btn-primary"
+            <:buttons as |buttons|>
+              <buttons.Primary
                 data-test-sync-users
                 @action={{fn this.add "outbound"}}
                 @disabled={{not @targets.length}}
-                @icon="users"
                 @label="salesforce.guided_sync.send_users"
-              /></:content>
-          </AdminConfigAreaCard>
-          <AdminConfigAreaCard
-            @heading="salesforce.guided_sync.pull_from_crm"
-            @description="salesforce.guided_sync.pull_description"
+              />
+            </:buttons>
+          </AdminSectionLandingItem>
+          <AdminSectionLandingItem
+            @descriptionLabel="salesforce.guided_sync.pull_description"
+            @icon="address-card"
+            @titleLabel="salesforce.guided_sync.pull_from_crm"
           >
-            <:content><DButton
-                class="btn-primary"
+            <:buttons as |buttons|>
+              <buttons.Primary
                 data-test-pull-crm
                 @action={{fn this.add "inbound"}}
                 @disabled={{not this.openPullTargets.length}}
-                @icon="address-card"
                 @label={{if
                   (and
                     this.pullTargets.length (not this.openPullTargets.length)
@@ -397,41 +400,44 @@ export default class CrmSyncConfigurations extends Component {
                   "salesforce.guided_sync.pull.already_configured"
                   "salesforce.guided_sync.pull_from_crm"
                 }}
-              /></:content>
-          </AdminConfigAreaCard>
+              />
+            </:buttons>
+          </AdminSectionLandingItem>
           {{#if this.segmentsEnabled}}
-            <AdminConfigAreaCard
-              @heading="salesforce.guided_sync.segments.card_title"
-              @description="salesforce.guided_sync.segments.card_description"
+            <AdminSectionLandingItem
+              @descriptionLabel="salesforce.guided_sync.segments.card_description"
+              @icon="arrow-right-arrow-left"
+              @titleLabel="salesforce.guided_sync.segments.card_title"
             >
-              <:content><DButton
-                  class="btn-primary"
+              <:buttons as |buttons|>
+                <buttons.Primary
                   data-test-define-segment
                   @action={{this.addSegment}}
                   @disabled={{not this.canDefineSegments}}
-                  @icon="filter"
                   @label="salesforce.guided_sync.segments.add"
                   @title={{unless
                     this.canDefineSegments
                     "salesforce.guided_sync.segments.requires_pull"
                   }}
-                /></:content>
-            </AdminConfigAreaCard>
+                />
+              </:buttons>
+            </AdminSectionLandingItem>
           {{/if}}
-          <AdminConfigAreaCard
+          <AdminSectionLandingItem
             class="salesforce-sync-configurations__coming-soon"
-            @heading="salesforce.guided_sync.send_posts"
-            @description="salesforce.guided_sync.posts_description"
+            @descriptionLabel="salesforce.guided_sync.posts_description"
+            @icon="comments"
+            @titleLabel="salesforce.guided_sync.send_posts"
           >
-            <:content><DButton
-                class="btn-primary"
+            <:buttons as |buttons|>
+              <buttons.Primary
                 data-test-sync-posts
                 @disabled={{true}}
-                @icon="comments"
                 @label="salesforce.guided_sync.posts_coming_soon"
-              /></:content>
-          </AdminConfigAreaCard>
-        </div>
+              />
+            </:buttons>
+          </AdminSectionLandingItem>
+        </AdminSectionLandingWrapper>
         {{#if this.records.length}}
           <table class="d-table salesforce-sync-configurations__table">
             <thead class="d-table__header"><tr>

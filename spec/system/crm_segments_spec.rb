@@ -105,7 +105,6 @@ RSpec.describe "Define CRM segments" do
       .choose_operator(0, "contains")
       .fill_value(0, "enterprise")
     expect(segments_page).to have_preview("Matches 1 of 2 users")
-    expect(segments_page).to have_preview_user("ada")
 
     expect(segments_page).to have_no_removal_option
     segments_page.choose_group(group).enable_removal.clear_group

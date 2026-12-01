@@ -95,13 +95,7 @@ RSpec.describe DiscourseCrm::Segment::Preview do
 
       it "reports how many linked users match without saving anything" do
         expect { result }.not_to change { DiscourseCrm::Segment.count }
-        expect(result[:preview]).to eq(
-          count: 1,
-          total: 2,
-          users: [
-            { username: matching_user.username, avatar_template: matching_user.avatar_template },
-          ],
-        )
+        expect(result[:preview]).to eq(count: 1, total: 2)
       end
     end
   end

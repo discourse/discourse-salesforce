@@ -3,7 +3,6 @@
 module DiscourseCrm
   class SegmentEvaluation
     PAGE_SIZE = 1000
-    PREVIEW_USERNAMES = 8
 
     def self.run_page(configuration_id:, after: nil)
       configuration = SyncConfiguration.active.inbound.find_by(id: configuration_id)
@@ -39,7 +38,6 @@ module DiscourseCrm
     def preview(segment)
       total = 0
       count = 0
-      users = []
       after = 0
       loop do
         user_ids = linked_user_ids.where("user_id > ?", after).limit(PAGE_SIZE).pluck(:user_id)
@@ -49,16 +47,10 @@ module DiscourseCrm
         total += eligible.size
         matched = eligible.select { |user_id| segment.matches?(records.fetch(user_id, [])) }
         count += matched.size
-        if users.size < PREVIEW_USERNAMES
-          users +=
-            User
-              .where(id: matched.first(PREVIEW_USERNAMES - users.size))
-              .map { |user| { username: user.username, avatar_template: user.avatar_template } }
-        end
         after = user_ids.last
         break if user_ids.size < PAGE_SIZE
       end
-      { count:, total:, users: }
+      { count:, total: }
     end
 
     private

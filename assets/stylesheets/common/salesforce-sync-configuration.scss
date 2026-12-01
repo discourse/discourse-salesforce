@@ -477,10 +477,6 @@
     border: 1px solid var(--token-color-border-default);
     border-radius: var(--d-border-radius);
     background: var(--primary-very-low);
-
-    .small-user-list-content {
-      justify-content: flex-start;
-    }
   }
 
   &__preview-summary {

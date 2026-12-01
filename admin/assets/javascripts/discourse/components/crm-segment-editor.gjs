@@ -9,7 +9,6 @@ import discourseDebounce from "discourse/lib/debounce";
 import { gt } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DMultiSelect from "discourse/ui-kit/d-multi-select";
-import DSmallUserList from "discourse/ui-kit/d-small-user-list";
 import { i18n } from "discourse-i18n";
 import CrmCreateGroupModal from "discourse/plugins/discourse-salesforce/discourse/components/crm-create-group-modal";
 import CrmEditorSaveBar from "discourse/plugins/discourse-salesforce/discourse/components/crm-editor-save-bar";
@@ -150,13 +149,7 @@ export default class CrmSegmentEditor extends Component {
         matched: this.preview.count,
       });
     }
-    return {
-      summary,
-      users: this.preview.users.map((user) => ({
-        username: user.username,
-        template: user.avatar_template,
-      })),
-    };
+    return { summary };
   }
 
   get properties() {
@@ -573,9 +566,6 @@ export default class CrmSegmentEditor extends Component {
               <div
                 class="crm-segment-editor__preview-summary"
               >{{this.previewSummary.summary}}</div>
-              {{#if this.previewSummary.users.length}}
-                <DSmallUserList @users={{this.previewSummary.users}} />
-              {{/if}}
             {{else}}
               <div class="crm-segment-editor__preview-placeholder">{{i18n
                   "salesforce.guided_sync.segments.preview_empty"

@@ -90,6 +90,10 @@ module PageObjects
         has_css?("[data-test-preview]", text: text)
       end
 
+      def has_preview_user?(username)
+        has_css?("[data-test-preview] [data-user-card='#{username}']")
+      end
+
       def enable_flair
         form.field("flair_enabled").check
         self

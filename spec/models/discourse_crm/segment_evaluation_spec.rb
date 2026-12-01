@@ -163,7 +163,9 @@ RSpec.describe DiscourseCrm::SegmentEvaluation do
       expect(described_class.preview(segment)).to eq(
         count: 1,
         total: 2,
-        usernames: [enterprise_user.username],
+        users: [
+          { username: enterprise_user.username, avatar_template: enterprise_user.avatar_template },
+        ],
       )
     end
 

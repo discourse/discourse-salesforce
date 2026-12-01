@@ -67,7 +67,7 @@
 .crm-pull-configuration__section {
   min-width: 0;
   padding-block: var(--space-6);
-  border-block-end: 1px solid var(--primary-low);
+  border-block-end: 1px solid var(--token-color-border-default);
 
   > h3 {
     margin-block: 0 0.35em;
@@ -163,7 +163,7 @@
     text-transform: uppercase;
     letter-spacing: 0.025em;
     padding-block: var(--space-3);
-    border-block-end: 1px solid var(--primary-low);
+    border-block-end: 1px solid var(--token-color-border-default);
   }
 
   &__locked-mapping {
@@ -207,7 +207,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-3);
     padding-block: var(--space-3);
-    border-block-end: 1px solid var(--primary-low);
+    border-block-end: 1px solid var(--token-color-border-default);
     align-items: start;
 
     > .form-kit__field {
@@ -384,7 +384,7 @@
   &__group {
     margin: 0;
     padding: 0.65em var(--d-sidebar-row-horizontal-padding);
-    border-block-start: 1px solid var(--primary-low);
+    border-block-start: 1px solid var(--token-color-border-default);
     background: var(--primary-very-low);
     color: var(--primary-high);
     font-size: var(--font-down-1);
@@ -469,21 +469,41 @@
   }
 
   &__preview {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--primary-low);
+    border: 1px solid var(--token-color-border-default);
     border-radius: var(--d-border-radius);
+    background: var(--primary-very-low);
+
+    .small-user-list-content {
+      justify-content: flex-start;
+    }
+  }
+
+  &__preview-summary {
+    font-weight: bold;
+  }
+
+  &__preview-label {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    font-size: var(--font-down-2-rem);
+    border: 1px solid var(--token-color-border-default);
+    border-radius: var(--d-border-radius);
+    padding: var(--space-1) var(--space-2);
+    background: var(--secondary);
+  }
+
+  &__preview-placeholder {
+    color: var(--primary-medium);
   }
 
   .form-kit__row {
     padding-block-start: 0;
-  }
-
-  &__preview-users {
-    color: var(--primary-high);
-    overflow-wrap: anywhere;
   }
 
   &__flair-preview {
@@ -500,7 +520,7 @@
       box-sizing: border-box;
       row-gap: var(--space-2);
       padding: var(--space-3);
-      border: 1px solid var(--primary-low);
+      border: 1px solid var(--token-color-border-default);
       border-radius: var(--d-border-radius);
     }
   }

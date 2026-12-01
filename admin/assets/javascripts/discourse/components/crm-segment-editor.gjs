@@ -9,6 +9,7 @@ import discourseDebounce from "discourse/lib/debounce";
 import { gt } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DMultiSelect from "discourse/ui-kit/d-multi-select";
+import DSmallUserList from "discourse/ui-kit/d-small-user-list";
 import { i18n } from "discourse-i18n";
 import CrmCreateGroupModal from "discourse/plugins/discourse-salesforce/discourse/components/crm-create-group-modal";
 import CrmEditorSaveBar from "discourse/plugins/discourse-salesforce/discourse/components/crm-editor-save-bar";
@@ -27,7 +28,6 @@ import { providerIcon } from "discourse/plugins/discourse-salesforce/discourse/l
 
 const PREFIX = "salesforce.guided_sync.segments";
 const PREVIEW_DELAY = 300;
-const PREVIEW_USERNAMES = 8;
 
 export default class CrmSegmentEditor extends Component {
   @service a11y;
@@ -134,13 +134,23 @@ export default class CrmSegmentEditor extends Component {
     if (!this.preview) {
       return null;
     }
+    let summary;
+    if (this.preview.total === 0) {
+      summary = i18n(`${PREFIX}.preview_no_crm_data`);
+    } else if (this.preview.count === 0) {
+      summary = i18n(`${PREFIX}.preview_no_matches`);
+    } else {
+      summary = i18n(`${PREFIX}.preview`, {
+        count: this.preview.total,
+        matched: this.preview.count,
+      });
+    }
     return {
-      summary: i18n(`${PREFIX}.preview`, {
-        count: this.preview.count,
-        total: this.preview.total,
-      }),
-      usernames: this.preview.usernames.join(", "),
-      more: Math.max(0, this.preview.count - PREVIEW_USERNAMES),
+      summary,
+      users: this.preview.users.map((user) => ({
+        username: user.username,
+        template: user.avatar_template,
+      })),
     };
   }
 
@@ -560,25 +570,17 @@ export default class CrmSegmentEditor extends Component {
             </field.Control>
           </form.Field>
           <div class="crm-segment-editor__preview" data-test-preview>
+            <span class="crm-segment-editor__preview-label">Preview</span>
             {{#if this.previewSummary}}
-              <strong>{{this.previewSummary.summary}}</strong>
-              {{#if this.previewSummary.usernames}}
-                <span class="crm-segment-editor__preview-users">
-                  {{this.previewSummary.usernames}}
-                  {{#if this.previewSummary.more}}
-                    {{i18n
-                      "salesforce.guided_sync.segments.preview_more"
-                      count=this.previewSummary.more
-                    }}
-                  {{/if}}
-                </span>
+              <div class="crm-segment-editor__preview-summary">{{this.previewSummary.summary}}</div>
+              {{#if this.previewSummary.users.length}}
+                <DSmallUserList @users={{this.previewSummary.users}} />
               {{/if}}
             {{else}}
-              <strong>{{i18n
+              <div class="crm-segment-editor__preview-placeholder">{{i18n
                   "salesforce.guided_sync.segments.preview_empty"
-                }}</strong>
+                }}</div>
             {{/if}}
-            <span>{{i18n "salesforce.guided_sync.segments.preview_help"}}</span>
           </div>
         </form.Section>
 

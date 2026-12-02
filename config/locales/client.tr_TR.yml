@@ -57,16 +57,15 @@ tr_TR:
         keep_editing: "Düzenlemeye devam et"
         configure: "Yapılandır"
         segments:
+          conditions: "Koşullar"
           value: "Değer"
           choose_group: "Grup seçin"
           objects:
             contact: "İletişim"
-          preview_more: "ve %{count} tane daha"
+          preview_label: "Ön izle"
           group: "Grup"
           no_group: "Hiçbiri"
-          flair_title: "Yetenek"
           flair_everyone: "Herkes"
-          flair_preview: "Ön izle"
           no_flair: "Kapalı"
           columns:
             conditions: "Koşullar"

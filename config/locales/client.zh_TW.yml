@@ -47,14 +47,14 @@ zh_TW:
         keep_editing: "繼續編輯"
         configure: "設定"
         segments:
+          conditions: "條件"
           value: "值"
           objects:
             contact: "聯繫"
+          preview_label: "預覽"
           group: "群組"
           no_group: "無"
-          flair_title: "天賦"
           flair_everyone: "所有使用者"
-          flair_preview: "預覽"
           no_flair: "關"
           columns:
             conditions: "條件"

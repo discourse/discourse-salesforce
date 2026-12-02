@@ -48,11 +48,10 @@ fa_IR:
           value: "مقدار"
           objects:
             contact: "تماس"
+          preview_label: "پیش‌نمایش"
           group: "گروه"
           no_group: "هیچ کدام"
-          flair_title: "نماد"
           flair_everyone: "همه"
-          flair_preview: "پیش‌نمایش"
           columns:
             group: "گروه"
             members: "اعضاء"

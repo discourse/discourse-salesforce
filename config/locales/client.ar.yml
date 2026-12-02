@@ -61,16 +61,15 @@ ar:
         keep_editing: "الاستمرار في التعديل"
         configure: "التهيئة"
         segments:
+          conditions: "الشروط"
           value: "القيمة"
           choose_group: "اختر مجموعة"
           objects:
             contact: "تواصل معنا"
-          preview_more: "و%{count} أخرى"
+          preview_label: "معاينة"
           group: "المجموعة"
           no_group: "لا يوجد"
-          flair_title: "الطابع"
           flair_everyone: "الجميع"
-          flair_preview: "معاينة"
           columns:
             conditions: "الشروط"
             group: "المجموعة"

@@ -28,11 +28,10 @@ lv:
       guided_sync:
         segments:
           value: "Vērtība"
+          preview_label: "Priekšskatījums"
           group: "Grupa"
           no_group: "Nav"
-          flair_title: "Nojauta"
           flair_everyone: "Ikviens"
-          flair_preview: "Priekšskatījums"
           columns:
             group: "Grupa"
             members: "Dalībnieki"

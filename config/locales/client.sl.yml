@@ -28,10 +28,10 @@ sl:
         keep_editing: "Nadaljuj z urejanjem"
         segments:
           value: "Stanje"
+          preview_label: "Predogled"
           group: "Skupina"
           no_group: "Brez"
           flair_everyone: "Vsi"
-          flair_preview: "Predogled"
           columns:
             group: "Skupina"
             members: "Člani"

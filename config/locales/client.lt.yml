@@ -41,15 +41,14 @@ lt:
         discard_changes: "Atmesti pakeitimus"
         keep_editing: "Tęskite redagavimą"
         segments:
+          conditions: "Sąlygos"
           value: "Reikšmė"
           objects:
             contact: "Susisiekite"
-          preview_more: "ir %{count} daugiau"
+          preview_label: "Peržiūrėti"
           group: "Grupė"
           no_group: "Nėra"
-          flair_title: "Nuojauta"
           flair_everyone: "Visi"
-          flair_preview: "Peržiūrėti"
           no_flair: "Išjungta"
           columns:
             conditions: "Sąlygos"

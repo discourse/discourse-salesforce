@@ -28,11 +28,10 @@ bs_BA:
       guided_sync:
         segments:
           value: "Value"
-          preview_more: "i %{count} više"
+          preview_label: "Pregled"
           group: "Grupa"
           no_group: "Ništa"
           flair_everyone: "Svatko"
-          flair_preview: "Pregled"
           columns:
             group: "Grupa"
             members: "Članovi"

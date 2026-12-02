@@ -57,15 +57,14 @@ he:
         keep_editing: "להמשיך לערוך"
         configure: "הגדרה"
         segments:
+          conditions: "תנאים"
           value: "ערך"
           objects:
             contact: "איש/אשת קשר"
-          preview_more: "ו־%{count} נוספות"
+          preview_label: "תצוגה מקדימה"
           group: "קבוצה"
           no_group: "ללא"
-          flair_title: "סמלון"
           flair_everyone: "כולם"
-          flair_preview: "תצוגה מקדימה"
           columns:
             conditions: "תנאים"
             group: "קבוצה"

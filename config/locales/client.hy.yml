@@ -36,10 +36,10 @@ hy:
           value: "Արժեք"
           objects:
             contact: "Կապ"
+          preview_label: "Նախադիտում"
           group: "Խմբավորել"
           no_group: "Ոչ մի"
           flair_everyone: "Բոլորը"
-          flair_preview: "Նախադիտում"
           columns:
             group: "Խմբավորել"
             members: "Անդամներ"

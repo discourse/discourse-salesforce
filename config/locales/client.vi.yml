@@ -42,12 +42,10 @@ vi:
         configure: "Cấu hình"
         segments:
           value: "Giá trị"
-          preview_more: "và %{count} nữa"
+          preview_label: "Xem trước"
           group: "Nhóm"
           no_group: "Không"
-          flair_title: "Tư cách"
           flair_everyone: "Mọi người"
-          flair_preview: "Xem trước"
           columns:
             group: "Nhóm"
             members: "Thành viên kênh"

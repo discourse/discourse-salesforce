@@ -31,11 +31,10 @@ te:
         keep_editing: "సవరించడం కొనసాగించండి"
         segments:
           value: "విలువ"
+          preview_label: "ప్రివ్యూ"
           group: "సమూహం"
           no_group: "ఏదీ లేదు"
-          flair_title: "ఫ్లెయిర్"
           flair_everyone: "అందరూ"
-          flair_preview: "ప్రివ్యూ"
           columns:
             group: "సమూహం"
             members: "సభ్యులు"

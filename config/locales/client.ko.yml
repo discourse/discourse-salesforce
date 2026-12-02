@@ -38,12 +38,10 @@ ko:
           value: "값"
           objects:
             contact: "연락처"
-          preview_more: "그리고 %{count} 더"
+          preview_label: "미리 보기"
           group: "그룹"
           no_group: "없음"
-          flair_title: "플레어"
           flair_everyone: "모두"
-          flair_preview: "미리 보기"
           no_flair: "끄기"
           columns:
             group: "그룹"

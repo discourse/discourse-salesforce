@@ -61,12 +61,10 @@ ja:
           choose_group: "グループを選択"
           objects:
             contact: "連絡先"
-          preview_more: "および他 %{count} 人"
+          preview_label: "プレビュー"
           group: "グループ"
           no_group: "なし"
-          flair_title: "フレア"
           flair_everyone: "全員"
-          flair_preview: "プレビュー"
           no_flair: "オフ"
           columns:
             group: "グループ"

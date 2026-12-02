@@ -51,11 +51,10 @@ pt:
           value: "Valor"
           objects:
             contact: "Contacte-nos"
+          preview_label: "Pré-visualização"
           group: "Grupo"
           no_group: "Nenhuma"
-          flair_title: "Etiqueta"
           flair_everyone: "Todos"
-          flair_preview: "Pré-visualização"
           columns:
             group: "Grupo"
             members: "Membros"

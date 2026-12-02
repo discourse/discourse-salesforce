@@ -61,12 +61,10 @@ fi:
           choose_group: "Valitse ryhmä"
           objects:
             contact: "Yhteystiedot"
-          preview_more: "ja %{count} muuta"
+          preview_label: "Esikatselu"
           group: "Ryhmä"
           no_group: "Ei valittu"
-          flair_title: "Flairi"
           flair_everyone: "Kaikki"
-          flair_preview: "Esikatselu"
           no_flair: "Pois käytöstä"
           columns:
             group: "Ryhmä"

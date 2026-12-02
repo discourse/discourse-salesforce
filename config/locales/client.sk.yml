@@ -39,12 +39,10 @@ sk:
         configure: "Konfigurovať"
         segments:
           value: "Hodnota"
-          preview_more: "a %{count} ďalšie"
+          preview_label: "Náhľad"
           group: "Skupina"
           no_group: "Žiadny"
-          flair_title: "Vkus"
           flair_everyone: "Každý"
-          flair_preview: "Náhľad"
           no_flair: "Vypnuté"
           columns:
             group: "Skupina"

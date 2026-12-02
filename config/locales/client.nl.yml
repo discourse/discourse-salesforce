@@ -57,16 +57,15 @@ nl:
         keep_editing: "Blijven bewerken"
         configure: "Configureren"
         segments:
+          conditions: "Voorwaarden"
           value: "Waarde"
           choose_group: "Kies een groep"
           objects:
             contact: "Contact"
-          preview_more: "en nog %{count}"
+          preview_label: "Voorbeeld"
           group: "Groep"
           no_group: "Geen"
-          flair_title: "Flair"
           flair_everyone: "Iedereen"
-          flair_preview: "Voorbeeld"
           no_flair: "Uit"
           columns:
             conditions: "Voorwaarden"

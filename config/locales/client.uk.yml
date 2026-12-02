@@ -45,16 +45,15 @@ uk:
         keep_editing: "Продовжити редагування"
         configure: "Налаштувати"
         segments:
+          conditions: "Умови"
           value: "Значення"
           objects:
             contact: "Контакти"
           join_all: " та "
-          preview_more: "і більше %{count}"
+          preview_label: "Попередній перегляд"
           group: "Група"
           no_group: "Немає"
-          flair_title: "Флаєр"
           flair_everyone: "Усі"
-          flair_preview: "Попередній перегляд"
           no_flair: "Вимк."
           columns:
             conditions: "Умови"

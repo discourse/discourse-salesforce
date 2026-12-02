@@ -33,11 +33,10 @@ ca:
           value: "Valor"
           objects:
             contact: "Contacte"
-          preview_more: "i %{count} més"
+          preview_label: "Previsualitza"
           group: "Grup"
           no_group: "Cap"
           flair_everyone: "Tothom"
-          flair_preview: "Previsualitza"
           columns:
             group: "Grup"
             members: "Membres"

@@ -42,15 +42,14 @@ hu:
         discard_changes: "Változások elvetése"
         keep_editing: "Szerkesztés tovább"
         segments:
+          conditions: "Feltételek"
           value: "Érték"
           objects:
             contact: "Kapcsolat"
-          preview_more: "és még további %{count}"
+          preview_label: "Előnézet"
           group: "Csoport"
           no_group: "Egyik sem"
-          flair_title: "Színesítő"
           flair_everyone: "Mindenki"
-          flair_preview: "Előnézet"
           no_flair: "Ki"
           columns:
             conditions: "Feltételek"

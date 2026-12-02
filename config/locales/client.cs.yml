@@ -38,12 +38,10 @@ cs:
         keep_editing: "Pokračovat v úpravách"
         segments:
           value: "Hodnota"
-          preview_more: "%{count} navíc"
+          preview_label: "Náhled"
           group: "Skupina"
           no_group: "Žádný"
-          flair_title: "Flair"
           flair_everyone: "Všichni"
-          flair_preview: "Náhled"
           no_flair: "Vypnuto"
           columns:
             group: "Skupina"

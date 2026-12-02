@@ -61,12 +61,10 @@ it:
           choose_group: "Scegli un gruppo"
           objects:
             contact: "Contatto"
-          preview_more: "e %{count} altro"
+          preview_label: "Anteprima"
           group: "Gruppo"
           no_group: "Nessuna"
-          flair_title: "Flair"
           flair_everyone: "Chiunque"
-          flair_preview: "Anteprima"
           no_flair: "Off"
           columns:
             group: "Gruppo"

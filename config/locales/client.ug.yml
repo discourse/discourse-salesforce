@@ -38,13 +38,12 @@ ug:
         keep_editing: "تەھرىرلەشنى داۋاملاشتۇر"
         configure: "سەپلە"
         segments:
+          conditions: "شەرت"
           value: "قىممەت"
-          preview_more: "ۋە باشقا %{count}"
+          preview_label: "ئالدىن كۆزەت"
           group: "گۇرۇپپا"
           no_group: "يوق"
-          flair_title: "ئىناۋەت"
           flair_everyone: "ھەممەيلەن"
-          flair_preview: "ئالدىن كۆزەت"
           no_flair: "تاقاق"
           columns:
             conditions: "شەرت"

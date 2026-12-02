@@ -61,16 +61,15 @@ fr:
         keep_editing: "Continuer à rédiger"
         configure: "Configurer"
         segments:
+          conditions: "Conditions"
           value: "Valeur"
           choose_group: "Choisir un groupe"
           objects:
             contact: "Contact"
-          preview_more: "et %{count} de plus"
+          preview_label: "Prévisualiser"
           group: "Groupe"
           no_group: "Aucune"
-          flair_title: "Flair"
           flair_everyone: "Tout le monde"
-          flair_preview: "Aperçu"
           no_flair: "Désactivé"
           columns:
             conditions: "Conditions"

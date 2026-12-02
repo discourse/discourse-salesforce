@@ -40,15 +40,15 @@ ro:
         discard_changes: "Renunță la modificări"
         keep_editing: "Continuă editarea"
         segments:
+          conditions: "Condiții"
           value: "Valoare"
           choose_group: "Alege un grup"
           objects:
             contact: "Contact"
-          preview_more: "și încă %{count}"
+          preview_label: "Previzualizează"
           group: "Grup"
           no_group: "Nimic"
           flair_everyone: "Toată lumea"
-          flair_preview: "Previzualizează"
           columns:
             conditions: "Condiții"
             group: "Grup"

@@ -33,12 +33,10 @@ hr:
         keep_editing: "Nastavite uređivati"
         segments:
           value: "Vrijednost"
-          preview_more: "i %{count} više"
+          preview_label: "Pregled"
           group: "Grupa"
           no_group: "Ništa"
-          flair_title: "Talent"
           flair_everyone: "Svi"
-          flair_preview: "Pregled"
           columns:
             group: "Grupa"
             members: "Članovi"

@@ -36,11 +36,10 @@ gl:
           value: "Valor"
           objects:
             contact: "Contacto"
-          preview_more: "e %{count} máis"
+          preview_label: "Visualizar"
           group: "Grupo"
           no_group: "Ningunha"
           flair_everyone: "Todos"
-          flair_preview: "Visualizar"
           columns:
             group: "Grupo"
             members: "Membros"

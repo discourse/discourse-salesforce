@@ -33,10 +33,10 @@ sw:
           value: "Thamani"
           objects:
             contact: "Wasiliana"
+          preview_label: "Kihakiki"
           group: "Kikundi"
           no_group: "Hakuna"
           flair_everyone: "Kila Mtu"
-          flair_preview: "Kihakiki"
           columns:
             group: "Kikundi"
             members: "Wanachama"

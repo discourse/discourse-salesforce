@@ -57,16 +57,15 @@ ru:
         keep_editing: "Продолжить редактирование"
         configure: "Настроить"
         segments:
+          conditions: "Условия"
           value: "Значение"
           choose_group: "Выберите группу"
           objects:
             contact: "Контакты"
-          preview_more: "и еще %{count}"
+          preview_label: "Предпросмотр"
           group: "Группа"
           no_group: "Отсутствует"
-          flair_title: "Отметка"
           flair_everyone: "Все"
-          flair_preview: "Предпросмотр"
           no_flair: "Выключено"
           columns:
             conditions: "Условия"

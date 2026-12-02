@@ -41,14 +41,14 @@ ur:
         keep_editing: "ترمیم کرتے رہیں"
         configure: "ترتیب دیں"
         segments:
+          conditions: "شرائط"
           value: "وَیلِیو"
           objects:
             contact: "رابطہ"
+          preview_label: "جھلک دیکھیں"
           group: "گروپ"
           no_group: "کوئی نہیں"
-          flair_title: "صلاحیتی پہچان"
           flair_everyone: "ہر ایک"
-          flair_preview: "جھلک دیکھیں"
           columns:
             conditions: "شرائط"
             group: "گروپ"

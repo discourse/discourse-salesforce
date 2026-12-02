@@ -45,16 +45,15 @@ pl_PL:
         keep_editing: "Kontynuuj edycję"
         configure: "Konfiguruj"
         segments:
+          conditions: "Warunki"
           value: "Wartość"
           objects:
             contact: "Dane kontaktowe"
           join_all: " i "
-          preview_more: "i %{count} więcej"
+          preview_label: "Podgląd"
           group: "Grupa"
           no_group: "Brak"
-          flair_title: "Ikona"
           flair_everyone: "Wszyscy"
-          flair_preview: "Podgląd"
           no_flair: "Wył."
           columns:
             conditions: "Warunki"

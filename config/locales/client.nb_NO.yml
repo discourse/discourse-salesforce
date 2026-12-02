@@ -32,11 +32,10 @@ nb_NO:
         keep_editing: "Fortsett å redigere"
         segments:
           value: "Verdi"
+          preview_label: "Forhåndsvis"
           group: "Gruppe"
           no_group: "Ingen"
-          flair_title: "Flair"
           flair_everyone: "Alle"
-          flair_preview: "Forhåndsvis"
           columns:
             group: "Gruppe"
             members: "Medlemmer"

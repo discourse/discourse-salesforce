@@ -61,14 +61,14 @@ zh_CN:
         keep_editing: "继续编辑"
         configure: "配置"
         segments:
+          conditions: "条件"
           value: "值"
           objects:
             contact: "联系人"
+          preview_label: "预览"
           group: "群组"
           no_group: "无"
-          flair_title: "资质"
           flair_everyone: "所有人"
-          flair_preview: "预览"
           no_flair: "关"
           columns:
             conditions: "条件"

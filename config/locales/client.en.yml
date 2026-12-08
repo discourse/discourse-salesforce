@@ -348,7 +348,11 @@ en:
         remove_mapping: "Remove mapping"
         add_mapping: "Add field"
         refresh_fields: "Refresh field list"
+        on_create: "The integration cannot set %{field} when creating a record."
+        on_update: "The integration cannot change %{field} on an existing record."
         fields_not_writable: "The CRM returned no writable fields for this object. Check the connection’s permissions, then refresh the field list."
+        access_help:
+          retry: "Check access again"
         retry_fields: "Retry"
         fields_failed: "Could not load CRM fields. Check the connection and permissions, then refresh the field list."
         field_moved: "This destination moved to another mapping. Choose another field or remove this row."

@@ -14,13 +14,13 @@ module ::Hubspot
     COMPANY_PROPERTY = "associatedcompanyid"
     MISSING_RECORD_CATEGORY = "OBJECT_NOT_FOUND"
 
-    attr_reader :faraday, :account
+    attr_reader :faraday, :account, :scopes
 
     def self.has_credentials?
       SiteSetting.hubspot_portal_id.present? && SiteSetting.hubspot_access_token.present?
     end
 
-    def initialize
+    def initialize(refresh_token_info: false)
       raise Hubspot::InvalidCredentials if !self.class.has_credentials?
 
       @account = SiteSetting.hubspot_portal_id
@@ -38,7 +38,7 @@ module ::Hubspot
           builder.options.open_timeout = 10
           builder.adapter FinalDestination::FaradayAdapter
         end
-      verify_account!
+      verify_account!(refresh: refresh_token_info)
     end
 
     def ping
@@ -198,16 +198,16 @@ module ::Hubspot
       false
     end
 
-    def verify_account!
+    def verify_account!(refresh:)
       cache_key =
         "hubspot:token_info:v2:#{RailsMultisite::ConnectionManagement.current_db}:#{@token_fingerprint}"
-      info = Rails.cache.read(cache_key)
+      info = Rails.cache.read(cache_key) unless refresh
       unless info
         DistributedMutex.synchronize("hubspot_token_info_#{@token_fingerprint}") do
           info =
             Rails
               .cache
-              .fetch(cache_key, expires_in: 1.hour) do
+              .fetch(cache_key, expires_in: 1.hour, force: refresh) do
                 response =
                   call(
                     "/oauth/v2/private-apps/get/access-token-info",
@@ -230,6 +230,7 @@ module ::Hubspot
       unless info.is_a?(Hash) && info["hubId"].present? && info["hubId"].to_s == account
         raise InvalidCredentials
       end
+      @scopes = info["scopes"]
       app = info["appId"].presence || @token_fingerprint
       @rate_limit_key = "hubspot_api:#{account}:#{app}"
     end

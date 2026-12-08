@@ -7,6 +7,7 @@ import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-s
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import CrmDestinationMenu from "discourse/plugins/discourse-salesforce/discourse/components/crm-destination-menu";
+import CrmFieldLoadError from "discourse/plugins/discourse-salesforce/discourse/components/crm-field-load-error";
 import CrmFieldMenu from "discourse/plugins/discourse-salesforce/discourse/components/crm-field-menu";
 import { updateMapping } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
 
@@ -108,13 +109,10 @@ export default class CrmPullMappings extends Component {
       @condition={{@loading}}
     >
       {{#if @error}}
-        <@form.Alert @type="error">{{@error}}</@form.Alert>
-        <DButton
-          class="btn-default"
-          data-test-refresh-pull-fields
-          @action={{fn @onRefresh true}}
-          @icon="arrows-rotate"
-          @label="salesforce.guided_sync.retry_fields"
+        <CrmFieldLoadError
+          @alert={{@form.Alert}}
+          @error={{@error}}
+          @retry={{fn @onRefresh true}}
         />
       {{else}}
         <div class="salesforce-sync-configuration__mapping-headings">

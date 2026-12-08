@@ -86,6 +86,21 @@ en:
     hubspot_portal_id: "HubSpot portal (hub) ID, found in the HubSpot account settings."
     hubspot_access_token: "HubSpot service key or private app access token used to authenticate API requests. Requires contact read and write scopes for guided sync."
   salesforce:
+    access:
+      introduction: "Check the integration user’s permissions in Salesforce."
+      push_object: "Object permissions: Read, Create, and Edit."
+      push_email: "Email: read existing values and set the value on new records."
+      push_fields: "Mapped fields: read and edit access."
+      pull_object: "Object permissions: Read."
+      pull_fields: "Email and mapped fields: read access."
+      fields_unavailable: "Salesforce could not load fields for %{object_name}."
+      queryable: "The Salesforce integration user needs read access to %{object_name} records."
+      createable: "The Salesforce integration user cannot create %{object_name} records."
+      updateable: "The Salesforce integration user cannot update %{object_name} records."
+      read_fields: "The Salesforce integration user needs read access to these %{object_name} fields: %{fields}."
+      create_email: "The Salesforce integration user needs permission to set Email on new %{object_name} records."
+      filter_email: "Salesforce must allow filtering %{object_name} records by Email so Discourse can match users."
+      contact_lookup: "To push Leads, the integration user must be able to read Contacts and find them by Email."
     discourse_workflows:
       record:
         invalid_object: "\"%{value}\" is not a valid Salesforce object name"
@@ -104,7 +119,8 @@ en:
     error:
       connection:
         authentication: "Salesforce authentication failed. Check the API credentials and the integration user’s app authorization, then retry."
-        permissions: "Salesforce denied access. Check the integration user’s object and field permissions, then retry."
+        api_disabled: "Check that your Salesforce organization has API access, then check access again."
+        permissions: "Salesforce denied access. Check the integration user’s access in Salesforce, then retry."
         rate_limit: "Salesforce’s API request limit was reached. Try again later."
         temporary: "Salesforce could not be reached or is temporarily unavailable. Try again shortly."
         invalid_response: "Salesforce returned an unexpected response. Check the server logs for details, then retry."
@@ -114,6 +130,13 @@ en:
       invalid_response: "Invalid response from Salesforce API"
       invalid_client_credentials: "There was an issue with the Salesforce credentials. Please confirm the validity of the Salesforce consumer key and client secret settings"
   hubspot:
+    access:
+      grant_scopes: "Add the missing scopes to your HubSpot integration, then check access again."
+      check_properties: "Check the integration’s access to these properties in HubSpot, then try again."
+      contact_fields_unavailable: "HubSpot denied access to contact properties."
+      company_fields_unavailable: "HubSpot denied access to company properties."
+      missing: "Grant the HubSpot integration these missing scopes, then refresh the field list: %{scopes}."
+      unverified: "HubSpot did not report the token’s scopes. Refresh the field list to check access again."
     full_name_property: "Full name (First Name + Last Name)"
     error:
       invalid_property_value: "The value mapped to HubSpot property %{property} is not an allowed option. Correct the mapping and save again."

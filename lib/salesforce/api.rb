@@ -39,23 +39,44 @@ module ::Salesforce
       @prefix = "/services/data/v#{VERSION}"
     end
 
-    def writable_fields(object)
+    def describe(object, refresh: false)
       raise Discourse::InvalidParameters.new(:object) if %w[Lead Contact].exclude?(object)
+      Rails
+        .cache
+        .fetch(describe_cache_key(object), expires_in: WRITABLE_FIELDS_CACHE_TTL, force: refresh) do
+          metadata = get("sobjects/#{object}/describe")
+          fields =
+            metadata
+              .fetch("fields")
+              .map do |field|
+                field.slice(
+                  "name",
+                  "label",
+                  "type",
+                  "custom",
+                  "createable",
+                  "updateable",
+                  "filterable",
+                  "calculated",
+                  "autoNumber",
+                )
+              end
+          metadata.slice("queryable", "createable", "updateable").merge("fields" => fields)
+        end
+    end
 
-      get("sobjects/#{object}/describe")
+    def self.writable_fields(metadata)
+      metadata
         .fetch("fields")
         .filter_map do |field|
           next unless field["createable"] || field["updateable"]
           next if field["calculated"] || field["autoNumber"]
-
-          field.slice("name", "label", "type", "custom", "createable", "updateable")
+          field.except("calculated", "autoNumber", "filterable")
         end
     end
 
-    def readable_fields(object)
-      raise Discourse::InvalidParameters.new(:object) if %w[Lead Contact].exclude?(object)
-
-      get("sobjects/#{object}/describe")
+    def self.readable_fields(metadata)
+      metadata
         .fetch("fields")
         .filter_map do |field|
           next if UNREADABLE_FIELD_TYPES.include?(field["type"])
@@ -121,7 +142,7 @@ module ::Salesforce
     end
 
     def cached_writable_fields(object, refresh: false)
-      cached_fields("writable_fields", object, refresh:) { writable_fields(object) }
+      self.class.writable_fields(describe(object, refresh:))
     end
 
     def self.cached_readable_fields(object, refresh: false)
@@ -129,10 +150,10 @@ module ::Salesforce
     end
 
     def cached_readable_fields(object, refresh: false)
-      cached_fields("readable_fields", object, refresh:) { readable_fields(object) }
+      self.class.readable_fields(describe(object, refresh:))
     end
 
-    def cached_fields(kind, object, refresh:, &block)
+    def describe_cache_key(object)
       connection = [
         RailsMultisite::ConnectionManagement.current_db,
         SiteSetting.salesforce_authorization_server_url,
@@ -140,11 +161,9 @@ module ::Salesforce
         SiteSetting.salesforce_username,
         SiteSetting.salesforce_instance_url,
       ].join(":")
-      cache_key = "salesforce:#{kind}:v1:#{Digest::SHA256.hexdigest(connection)}:#{object}"
-      Rails.cache.delete(cache_key) if refresh
-      Rails.cache.fetch(cache_key, expires_in: WRITABLE_FIELDS_CACHE_TTL, &block)
+      "salesforce:describe:v1:#{Digest::SHA256.hexdigest(connection)}:#{object}"
     end
-    private :cached_fields
+    private :describe_cache_key
 
     def set_access_token
       if !self.class.has_credentials?

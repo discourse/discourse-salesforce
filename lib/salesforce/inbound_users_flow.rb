@@ -30,9 +30,11 @@ module ::Salesforce
 
     # Readable Salesforce fields with the generic type pulls use.
     def self.pull_fields(object, refresh: false)
-      Api
-        .cached_readable_fields(object, refresh: refresh)
-        .map { |field| field.symbolize_keys.merge(source_type: source_type(field)) }
+      with_source_types(Api.cached_readable_fields(object, refresh:))
+    end
+
+    def self.with_source_types(fields)
+      fields.map { |field| field.symbolize_keys.merge(source_type: source_type(field)) }
     end
 
     def self.property_metadata(object, names, refresh: false)

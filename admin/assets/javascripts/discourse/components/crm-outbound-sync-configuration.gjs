@@ -7,24 +7,26 @@ import { service } from "@ember/service";
 import Form from "discourse/components/form";
 import DTooltip from "discourse/float-kit/components/d-tooltip";
 import { ajax } from "discourse/lib/ajax";
-import { extractError } from "discourse/lib/ajax-error";
 import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import CrmEditorSaveBar from "discourse/plugins/discourse-salesforce/discourse/components/crm-editor-save-bar";
+import CrmFieldLoadError from "discourse/plugins/discourse-salesforce/discourse/components/crm-field-load-error";
 import CrmFieldMenu from "discourse/plugins/discourse-salesforce/discourse/components/crm-field-menu";
 import CrmGroupSelect from "discourse/plugins/discourse-salesforce/discourse/components/crm-group-select";
 import CrmSourceMenu from "discourse/plugins/discourse-salesforce/discourse/components/crm-source-menu";
 import SyncConfigurationHeading from "discourse/plugins/discourse-salesforce/discourse/components/sync-configuration-heading";
 import {
   createSyncConfiguration,
+  fieldLoadError,
   outboundTarget,
   targetLabel,
   updateMapping,
   USER_SYNC_SOURCES,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
+import announceFieldAccess from "discourse/plugins/discourse-salesforce/discourse/modifiers/announce-field-access";
 
 const PREFIX = "salesforce.guided_sync";
 const MAX_NAME_LENGTH = 60;
@@ -52,6 +54,7 @@ export default class CrmOutboundSyncConfiguration extends Component {
   @tracked fieldsTarget;
   @tracked loadingFields = false;
   @tracked fieldsError;
+  @tracked accessWarnings = [];
   formData = {
     ...this.configuration,
     target: `${this.configuration.provider || "salesforce"}:${this.configuration.object}`,
@@ -173,6 +176,28 @@ export default class CrmOutboundSyncConfiguration extends Component {
     return this.crmFields.filter((field) => field.id !== this.emailField);
   }
 
+  get mappingWarnings() {
+    if (this.fieldsTarget !== this.target) {
+      return [];
+    }
+    const warnings = [];
+    for (const { destination } of this.configuration.mappings) {
+      if (!destination) {
+        continue;
+      }
+      const field = this.crmFields.find((item) => item.id === destination);
+      if (!field) {
+        warnings.push(
+          i18n(`${PREFIX}.errors.unavailable`, { fields: destination })
+        );
+      } else if (field.createable === false || field.updateable === false) {
+        const key = field.createable === false ? "on_create" : "on_update";
+        warnings.push(i18n(`${PREFIX}.${key}`, { field: destination }));
+      }
+    }
+    return warnings;
+  }
+
   get sources() {
     return [
       ...USER_SYNC_SOURCES.map((source) => ({
@@ -239,7 +264,8 @@ export default class CrmOutboundSyncConfiguration extends Component {
     ) {
       addError("target", {
         title: i18n(`${PREFIX}.target`),
-        message: this.fieldsError || i18n(`${PREFIX}.errors.loading_fields`),
+        message:
+          this.fieldsError?.message || i18n(`${PREFIX}.errors.loading_fields`),
       });
       return;
     }
@@ -344,6 +370,7 @@ export default class CrmOutboundSyncConfiguration extends Component {
     const request = ++this.#fieldsRequest;
     this.loadingFields = true;
     this.fieldsError = null;
+    this.accessWarnings = [];
     this.crmFields = [];
     this.fieldsTarget = null;
     try {
@@ -359,9 +386,12 @@ export default class CrmOutboundSyncConfiguration extends Component {
       ) {
         return;
       }
+      this.accessWarnings = result.access_warnings || [];
       this.customSources = result.custom_sources || [];
       this.crmFields = result.fields.map((field) => ({
         id: field.name,
+        createable: field.createable,
+        updateable: field.updateable,
         label: field.label || field.name,
         custom: field.custom,
         type: ["int", "double", "currency", "percent"].includes(field.type)
@@ -385,7 +415,7 @@ export default class CrmOutboundSyncConfiguration extends Component {
       this.fieldsTarget = target;
       this.#form.removeError("target");
       if (this.crmFields.length === 0) {
-        this.fieldsError = i18n(`${PREFIX}.fields_not_writable`);
+        this.fieldsError = { message: i18n(`${PREFIX}.fields_not_writable`) };
       }
     } catch (error) {
       if (
@@ -394,7 +424,7 @@ export default class CrmOutboundSyncConfiguration extends Component {
         request === this.#fieldsRequest &&
         target === this.target
       ) {
-        this.fieldsError = extractError(error, i18n(`${PREFIX}.fields_failed`));
+        this.fieldsError = fieldLoadError(error);
       }
     } finally {
       if (
@@ -606,6 +636,12 @@ export default class CrmOutboundSyncConfiguration extends Component {
         <section
           class="salesforce-sync-configuration__section"
           aria-labelledby="salesforce-mapping-title"
+          {{announceFieldAccess
+            this.a11y
+            this.fieldsError
+            this.accessWarnings
+            this.mappingWarnings
+          }}
         >
           <h3 id="salesforce-mapping-title">{{i18n
               "salesforce.guided_sync.mapping_title"
@@ -613,19 +649,22 @@ export default class CrmOutboundSyncConfiguration extends Component {
           <p class="salesforce-sync-configuration__description">{{i18n
               "salesforce.guided_sync.mapping_description"
             }}</p>
+          {{#each this.accessWarnings as |warning|}}
+            <form.Alert @type="warning">{{warning}}</form.Alert>
+          {{/each}}
+          {{#each this.mappingWarnings as |warning|}}
+            <form.Alert @type="warning">{{warning}}</form.Alert>
+          {{/each}}
           <DConditionalLoadingSpinner
             data-test-fields-loading
             aria-busy={{this.loadingFields}}
             @condition={{this.loadingFields}}
           >
             {{#if this.fieldsError}}
-              <form.Alert @type="error">{{this.fieldsError}}</form.Alert>
-              <DButton
-                class="btn-default salesforce-sync-configuration__retry-fields"
-                data-test-refresh-fields
-                @action={{fn this.refreshFields true}}
-                @icon="arrows-rotate"
-                @label="salesforce.guided_sync.retry_fields"
+              <CrmFieldLoadError
+                @alert={{form.Alert}}
+                @error={{this.fieldsError}}
+                @retry={{fn this.refreshFields true}}
               />
             {{else}}
               <div class="salesforce-sync-configuration__mapping-headings">

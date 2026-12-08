@@ -87,6 +87,34 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       )
     end
 
+    it "returns permission guidance from an extension provider" do
+      sign_in(admin)
+      flow = stub(direction: "inbound", objects: ["person"])
+      provider = stub(enabled?: true, credentials?: true, flows: [flow])
+      DiscourseCrm::ProviderRegistry.stubs(:definitions).returns("example" => provider)
+      flow.expects(:pull_fields).raises(
+        DiscourseCrm::PermissionError.new(
+          "Access denied.",
+          guidance: "Ask the administrator for access.",
+        ),
+      )
+
+      get "/salesforce/admin/guided-sync/providers/example/pull-fields.json",
+          params: {
+            object: "person",
+          }
+
+      expect(response).to have_http_status(:bad_gateway)
+      expect(response.parsed_body).to include(
+        "errors" => ["Access denied."],
+        "error_type" => "permissions",
+        "permission_help" => {
+          "guidance" => "Ask the administrator for access.",
+          "requirements" => [],
+        },
+      )
+    end
+
     it "returns HubSpot company fields through the shared endpoint" do
       sign_in(admin)
       SiteSetting.hubspot_enabled = true
@@ -160,6 +188,90 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
   describe "#fields" do
     include_context "with salesforce spec helper"
 
+    before do
+      stub_request(:get, "#{api_path}/Contact/describe").to_return(
+        body: { queryable: true, fields: [{ name: "Id" }, { name: "Email" }] }.to_json,
+      )
+    end
+
+    it "checks object and matching field access for the selected direction" do
+      sign_in(admin)
+      description = {
+        queryable: true,
+        createable: true,
+        updateable: false,
+        fields:
+          %w[Id Email IsDeleted SystemModstamp].map { |name| { name: name, createable: false } },
+      }
+      stub_request(:get, "#{api_path}/Contact/describe").to_return(body: description.to_json)
+
+      get "/salesforce/admin/guided-sync/fields.json", params: { object: "Contact" }
+      expect(response.parsed_body.fetch("access_warnings")).to contain_exactly(
+        I18n.t("salesforce.access.updateable", object_name: "Contact"),
+        I18n.t("salesforce.access.create_email", object_name: "Contact"),
+      )
+      get "/salesforce/admin/guided-sync/fields.json",
+          params: {
+            object: "Contact",
+            direction: "inbound",
+          }
+      expect(response.parsed_body.fetch("access_warnings")).to be_empty
+      description[:fields].reject! { |field| field[:name] == "Email" }
+      stub_request(:get, "#{api_path}/Contact/describe").to_return(body: description.to_json)
+      get "/salesforce/admin/guided-sync/fields.json",
+          params: {
+            object: "Contact",
+            direction: "inbound",
+            refresh: true,
+          }
+      expect(response.parsed_body.fetch("access_warnings")).to eq(
+        [I18n.t("salesforce.access.read_fields", object_name: "Contact", fields: "Email")],
+      )
+    end
+
+    it "warns when Email is readable but cannot be used to find matching records" do
+      sign_in(admin)
+      stub_request(:get, "#{api_path}/Contact/describe").to_return(
+        body: {
+          queryable: true,
+          fields: [{ name: "Id" }, { name: "Email", filterable: false }],
+        }.to_json,
+      )
+      path = "/salesforce/admin/guided-sync/fields.json"
+      %w[inbound outbound].each do |direction|
+        get path, params: { object: "Contact", direction: }
+        expect(response.parsed_body.fetch("access_warnings")).to include(
+          I18n.t("salesforce.access.filter_email", object_name: "Contact"),
+        )
+      end
+      stub_request(:get, "#{api_path}/Lead/describe").to_return(body: { fields: [] }.to_json)
+      get path, params: { object: "Lead" }
+      expect(response.parsed_body.fetch("access_warnings")).to include(
+        I18n.t("salesforce.access.contact_lookup"),
+      )
+    end
+
+    it "warns when a Lead push cannot look up existing Contacts" do
+      sign_in(admin)
+      stub_request(:get, "#{api_path}/Lead/describe").to_return(
+        body: {
+          queryable: true,
+          createable: true,
+          updateable: true,
+          fields:
+            %w[Id Email IsDeleted IsConverted ConvertedContactId].map do |name|
+              { name: name, createable: true }
+            end,
+        }.to_json,
+      )
+      stub_request(:get, "#{api_path}/Contact/describe").to_return(status: 403)
+      get "/salesforce/admin/guided-sync/fields.json", params: { object: "Lead" }
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.fetch("access_warnings")).to eq(
+        [I18n.t("salesforce.access.contact_lookup")],
+      )
+    end
+
     it "loads writable fields for the selected object" do
       custom_field = Fabricate(:user_field, name: "Job title")
       sign_in(admin)
@@ -203,6 +315,30 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       )
     end
 
+    {
+      "REQUEST_LIMIT_EXCEEDED" => "rate_limit",
+      "API_DISABLED_FOR_ORG" => "api_disabled",
+    }.each do |code, category|
+      %w[Lead Contact].each do |object|
+        it "reports #{code} when the #{object} describe fails during Lead push setup" do
+          sign_in(admin)
+          stub_request(:get, "#{api_path}/Lead/describe").to_return(body: { fields: [] }.to_json)
+          stub_request(:get, "#{api_path}/#{object}/describe").to_return(
+            status: 403,
+            body: [{ errorCode: code }].to_json,
+          )
+
+          get "/salesforce/admin/guided-sync/fields.json", params: { object: "Lead" }
+
+          expect(response).to have_http_status(:bad_gateway)
+          expect(response.parsed_body).to eq(
+            "error_type" => category,
+            "errors" => [I18n.t("salesforce.error.connection.#{category}")],
+          )
+        end
+      end
+    end
+
     it "returns a safe error when Salesforce is unavailable" do
       sign_in(admin)
       stub_request(:get, "#{api_path}/Lead/describe").to_return(
@@ -216,11 +352,45 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       )
     end
 
-    it "distinguishes authentication, permission, rate limit and network failures" do
+    it "explains the required permissions when the selected object's fields are inaccessible" do
+      sign_in(admin)
+      [
+        ["Contact", "inbound", 404, "NOT_FOUND"],
+        ["Lead", "outbound", 403, "INSUFFICIENT_ACCESS_OR_READONLY"],
+        ["Lead", "inbound", 400, "INVALID_TYPE"],
+      ].each do |object, direction, status, code|
+        stub_request(:get, "#{api_path}/#{object}/describe").to_return(
+          status: status,
+          body: [{ errorCode: code, message: "upstream details" }].to_json,
+        )
+        get "/salesforce/admin/guided-sync/fields.json", params: { object:, direction: }
+        expect(response).to have_http_status(:bad_gateway)
+        required_fields =
+          (
+            if direction == "inbound"
+              %w[pull_object pull_fields]
+            else
+              %w[push_object push_email push_fields]
+            end
+          )
+        expect(response.parsed_body).to eq(
+          "error_type" => "permissions",
+          "permission_help" => {
+            "guidance" => I18n.t("salesforce.access.introduction"),
+            "requirements" =>
+              required_fields.map { |key| { "text" => I18n.t("salesforce.access.#{key}") } },
+          },
+          "skip_error_prefix" => true,
+          "errors" => [I18n.t("salesforce.access.fields_unavailable", object_name: object)],
+        )
+      end
+    end
+
+    it "distinguishes authentication, invalid response, rate limit and network failures" do
       sign_in(admin)
       {
+        400 => "invalid_response",
         401 => "authentication",
-        403 => "permissions",
         429 => "rate_limit",
       }.each do |status, category|
         stub_request(:get, "#{api_path}/Lead/describe").to_return(

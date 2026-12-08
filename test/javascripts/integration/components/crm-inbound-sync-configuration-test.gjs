@@ -150,6 +150,7 @@ module(
         this.requests.push({ url: "hubspot", ...request.queryParams });
         const object = request.queryParams.object;
         return json({
+          access_warnings: this.accessWarnings || [],
           properties: HUBSPOT_PROPERTIES[object],
           ...(object === "contact" ? { destinations: DESTINATIONS } : {}),
         });
@@ -158,6 +159,19 @@ module(
         this.requests.push({ url: "salesforce", ...request.queryParams });
         return json({ fields: SALESFORCE_FIELDS, destinations: DESTINATIONS });
       });
+    });
+
+    test("refreshing the field list clears a resolved access warning", async function (assert) {
+      this.accessWarnings = ["Contact read access is missing."];
+      await render(
+        <template>
+          <CrmInboundSyncConfiguration @targets={{this.targets}} />
+        </template>
+      );
+      assert.dom(".alert-warning").hasText(this.accessWarnings[0]);
+      this.accessWarnings = [];
+      await click("[data-test-refresh-pull-fields]");
+      assert.dom(".alert-warning").doesNotExist();
     });
 
     test("pulls HubSpot contacts with name and website defaults", async function (assert) {
@@ -423,7 +437,17 @@ module(
           return [
             502,
             { "Content-Type": "application/json" },
-            JSON.stringify({ errors: ["HubSpot denied access."] }),
+            JSON.stringify({
+              errors: ["HubSpot denied access to contact properties."],
+
+              skip_error_prefix: true,
+              permission_help: {
+                guidance: "Grant these scopes in HubSpot.",
+                requirements: [
+                  { text: "crm.objects.contacts.read", code: true },
+                ],
+              },
+            }),
           ];
         }
         return json({
@@ -441,12 +465,14 @@ module(
       );
 
       assert
-        .dom(".crm-pull-configuration .form-kit__alert")
-        .includesText("HubSpot denied access.", "shows the error");
+        .dom(".alert-error strong")
+        .hasText("HubSpot denied access to contact properties.");
+      assert.dom(".alert-error code").hasText("crm.objects.contacts.read");
+      assert.dom(".crm-field-load-error__retry").hasText("Check access again");
       await click("#crm-editor-save");
       assert.strictEqual(this.saved, null, "does not save unchecked fields");
 
-      await click("[data-test-refresh-pull-fields]");
+      await click(".crm-field-load-error__retry");
       assert
         .dom('[data-name="pull_mappings.0.source"]')
         .exists("shows the rows once the fields load");

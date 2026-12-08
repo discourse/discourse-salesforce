@@ -5,16 +5,17 @@ import { cancel, next } from "@ember/runloop";
 import { service } from "@ember/service";
 import Form from "discourse/components/form";
 import { ajax } from "discourse/lib/ajax";
-import { extractError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
 import CrmEditorSaveBar from "discourse/plugins/discourse-salesforce/discourse/components/crm-editor-save-bar";
 import CrmPullMappings from "discourse/plugins/discourse-salesforce/discourse/components/crm-pull-mappings";
 import SyncConfigurationHeading from "discourse/plugins/discourse-salesforce/discourse/components/sync-configuration-heading";
 import {
   createPullConfiguration,
+  fieldLoadError,
   pullTarget,
   pullTargetLabel,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
+import announceFieldAccess from "discourse/plugins/discourse-salesforce/discourse/modifiers/announce-field-access";
 
 const PREFIX = "salesforce.guided_sync.pull";
 const FORM_ONLY = ["target", "pull_mappings"];
@@ -81,6 +82,27 @@ export default class CrmInboundSyncConfiguration extends Component {
 
   get title() {
     return this.hasCustomName ? this.configuration.name : this.defaultTitle;
+  }
+
+  get accessWarnings() {
+    if (!this.fields.loaded || this.fields.loading) {
+      return [];
+    }
+    const missing = this.configuration.pull_mappings
+      .map((mapping) => mapping.source)
+      .filter(
+        (source) =>
+          source && !this.fields.items.some((field) => field.id === source)
+      );
+    const warnings = this.fields.accessWarnings;
+    return missing.length
+      ? [
+          ...warnings,
+          i18n("salesforce.guided_sync.errors.unavailable", {
+            fields: missing.join(", "),
+          }),
+        ]
+      : warnings;
   }
 
   get targetDescription() {
@@ -161,6 +183,7 @@ export default class CrmInboundSyncConfiguration extends Component {
           type: field.source_type,
           custom: field.custom,
         })),
+        accessWarnings: result.access_warnings || [],
         loaded: true,
       };
       this.#form.removeError("pull_mappings");
@@ -168,10 +191,7 @@ export default class CrmInboundSyncConfiguration extends Component {
       if (!outdated()) {
         this.fields = {
           ...emptyList(),
-          error: extractError(
-            error,
-            i18n("salesforce.guided_sync.fields_failed")
-          ),
+          error: fieldLoadError(error),
         };
       }
     }
@@ -227,7 +247,7 @@ export default class CrmInboundSyncConfiguration extends Component {
     ) {
       addError("pull_mappings", {
         title: i18n(`${PREFIX}.mapping_title`),
-        message: fields.error || i18n(`${PREFIX}.loading_fields`),
+        message: fields.error?.message || i18n(`${PREFIX}.loading_fields`),
       });
     }
   }
@@ -403,6 +423,11 @@ export default class CrmInboundSyncConfiguration extends Component {
         <section
           class="crm-pull-configuration__section"
           aria-labelledby="crm-pull-mapping-title"
+          {{announceFieldAccess
+            this.a11y
+            this.fields.error
+            this.accessWarnings
+          }}
         >
           <h3 id="crm-pull-mapping-title">{{i18n
               "salesforce.guided_sync.pull.mapping_title"
@@ -410,6 +435,9 @@ export default class CrmInboundSyncConfiguration extends Component {
           <p class="crm-pull-configuration__description">{{i18n
               "salesforce.guided_sync.pull.mapping_description"
             }}</p>
+          {{#each this.accessWarnings as |warning|}}
+            <form.Alert @type="warning">{{warning}}</form.Alert>
+          {{/each}}
           <CrmPullMappings
             @destinations={{this.destinations}}
             @emailField={{this.target.emailField}}

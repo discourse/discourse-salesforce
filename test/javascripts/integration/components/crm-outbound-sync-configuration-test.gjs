@@ -1,4 +1,5 @@
 import {
+  clearRender,
   click,
   fillIn as fillInput,
   find,
@@ -9,13 +10,19 @@ import {
   waitUntil,
 } from "@ember/test-helpers";
 import { module, test } from "qunit";
+import sinon from "sinon";
 import ModalContainer from "discourse/components/modal-container";
 import DialogHolder from "discourse/dialog-holder/components/dialog-holder";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender from "discourse/tests/helpers/create-pretender";
 import formKit from "discourse/tests/helpers/form-kit-helper";
+import CrmInboundSyncConfiguration from "discourse/plugins/discourse-salesforce/discourse/components/crm-inbound-sync-configuration";
 import CrmOutboundSyncConfiguration from "discourse/plugins/discourse-salesforce/discourse/components/crm-outbound-sync-configuration";
-import { createSyncConfiguration } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
+import exampleBase from "discourse/plugins/discourse-salesforce/discourse/lib/hubspot/sync-provider";
+import {
+  createSyncConfiguration,
+  registerSyncProvider,
+} from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
 import selectSyncGroups from "../../helpers/select-sync-groups";
 import { SALESFORCE_FIELDS } from "../../helpers/sync-fields-fixtures";
 
@@ -43,9 +50,11 @@ module(
           200,
           { "Content-Type": "application/json" },
           JSON.stringify({
+            access_warnings: this.accessWarnings || [],
             custom_sources: this.customSources || [],
             fields: SALESFORCE_FIELDS.map((field) => ({
               name: field.id,
+              updateable: field.id !== this.readOnlyOnUpdate,
               type:
                 field.type === "number"
                   ? "double"
@@ -61,6 +70,33 @@ module(
         { id: 2, name: "customers", user_count: 86 },
         { id: 3, name: "partners", user_count: 32 },
       ];
+    });
+
+    test("shows object and mapped field warnings and rechecks them on refresh", async function (assert) {
+      this.accessWarnings = ["Lead create access is missing."];
+      const announce = sinon.spy(this.owner.lookup("service:a11y"), "announce");
+      this.readOnlyOnUpdate = "LastName";
+      await render(
+        <template>
+          <CrmOutboundSyncConfiguration @targets={{this.targets}} />
+        </template>
+      );
+      assert.dom(".alert-warning").hasText(this.accessWarnings[0]);
+      assert.dom(".alert-warning").exists({ count: 2 });
+      assert.true(
+        announce.calledWith(
+          "Lead create access is missing. The integration cannot change LastName on an existing record."
+        )
+      );
+      assert
+        .dom(".salesforce-sync-configuration__form")
+        .includesText(
+          "The integration cannot change LastName on an existing record."
+        );
+      this.accessWarnings = [];
+      this.readOnlyOnUpdate = null;
+      await click("[data-test-refresh-fields]");
+      assert.dom(".alert-warning").doesNotExist();
     });
 
     test("offers configured CRM targets and resets mappings when switching providers", async function (assert) {
@@ -1027,13 +1063,67 @@ module(
           }),
         ];
       });
-      await click("[data-test-refresh-fields]");
+      await click(".crm-field-load-error__retry");
       assert.strictEqual(this.requestedObject, "Contact");
       assert.dom(".salesforce-sync-configuration").doesNotIncludeText("502");
       await click("#crm-editor-save");
       assert
         .dom(".form-kit__errors-summary")
         .exists("prevents saving invalid data");
+    });
+
+    test("both editors show permission guidance from an extension provider", async function (assert) {
+      const announce = sinon.spy(this.owner.lookup("service:a11y"), "announce");
+      const metadataUrl = "/example/fields.json";
+      registerSyncProvider("example", {
+        ...exampleBase,
+        name: "Example CRM",
+        enabledSetting: "example_enabled",
+        metadataUrl,
+        pull: { ...exampleBase.pull, metadataUrl },
+      });
+      this.targets = [{ provider: "example", object: "contact" }];
+      pretender.get(metadataUrl, () => [
+        502,
+        { "Content-Type": "application/json" },
+        JSON.stringify({
+          errors: ["Example CRM denied access."],
+          skip_error_prefix: true,
+          permission_help: {
+            guidance: "Check the Example CRM account.",
+            requirements: [
+              { text: "Read access" },
+              { text: "people.read", code: true },
+            ],
+          },
+        }),
+      ]);
+      for (const editor of [
+        CrmOutboundSyncConfiguration,
+        CrmInboundSyncConfiguration,
+      ]) {
+        this.editor = editor;
+        await render(
+          <template><this.editor @targets={{this.targets}} /></template>
+        );
+        assert.dom(".alert-error strong").hasText("Example CRM denied access.");
+        assert
+          .dom(".crm-field-load-error__guidance")
+          .hasText("Check the Example CRM account.");
+        assert.true(
+          announce.calledWith(
+            "Example CRM denied access. Check the Example CRM account. Read access people.read",
+            "assertive"
+          )
+        );
+        announce.resetHistory();
+        assert.dom(".alert-error li").exists({ count: 2 });
+        assert.dom(".alert-error code").hasText("people.read");
+        assert
+          .dom(".crm-field-load-error__retry")
+          .hasText("Check access again");
+        await clearRender();
+      }
     });
 
     test("shows a server connection error returned as JSON text", async function (assert) {

@@ -307,6 +307,22 @@ array as `fields` along with the available Discourse `destinations`.
 For metadata requests, the endpoint returns HTTP 502 with `errors` and `error_type` when
 the flow raises `Faraday::Error`, `OpenSSL::PKey::RSAError`, or either built-in provider's
 `InvalidCredentials` or `InvalidApiResponse` exception (including subclasses).
+If the provider knows how an admin can fix a permission error, its flow or metadata
+controller can raise `DiscourseCrm::PermissionError`. For example:
+
+```ruby
+raise DiscourseCrm::PermissionError.new(
+  I18n.t("example.access.denied"),
+  guidance: I18n.t("example.access.grant_read"),
+  requirements: [{ text: "people.read", code: true }],
+)
+```
+
+Both editors show the message, guidance, and a **Check access again** button. The
+requirements list is optional. Use translated text for instructions and `code: true`
+for literal identifiers. Controllers that use `DiscourseCrm::GuidedSyncEndpoint`
+return this response automatically.
+
 An unrelated custom exception propagates as a server error. If an extension wraps a
 Faraday connection failure in its own exception, let the original Faraday error propagate
 from `pull_fields` to get the standard temporary-error response.
@@ -411,7 +427,7 @@ under `Jobs::Hubspot`. Existing Salesforce job names remain available for queued
 Both HubSpot editors load metadata from `/salesforce/admin/hubspot/properties.json`,
 passing an `object` of `contact` or `company`. For contacts the endpoint returns readable
 properties, writable fields, and Discourse sources; for companies it returns readable
-properties only. Both views derive from one cached HubSpot property response per object,
+properties. Both responses include warnings for missing token scopes. Both views derive from one cached HubSpot property response per object,
 keyed by database, portal, and token. Refreshing either editor refreshes that catalogue. Metadata is fetched synchronously through `Hubspot::Api`;
 there is no separate metadata job or duplicate push metadata endpoint.
 

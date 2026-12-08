@@ -8,18 +8,35 @@ module Salesforce
     def index
       raise Discourse::NotFound unless SyncProvider.enabled?
       object = params.require(:object)
-      flow = params[:direction] == "inbound" ? InboundUsersFlow : OutboundUsersFlow
+      inbound = params[:direction] == "inbound"
+      flow = inbound ? InboundUsersFlow : OutboundUsersFlow
       raise Discourse::InvalidParameters.new(:object) if flow.objects.exclude?(object)
 
-      refresh = params[:refresh] == "true"
-      if params[:direction] == "inbound"
+      api = Api.new
+      begin
+        metadata = api.describe(object, refresh: true)
+      rescue InvalidApiResponse => error
+        raise unless error.object_unavailable?
+        requirements =
+          inbound ? %w[pull_object pull_fields] : %w[push_object push_email push_fields]
+        raise DiscourseCrm::PermissionError.new(
+                I18n.t("salesforce.access.fields_unavailable", object_name: object),
+                guidance: I18n.t("salesforce.access.introduction"),
+                requirements:
+                  requirements.map { |key| { text: I18n.t("salesforce.access.#{key}") } },
+              )
+      end
+      warnings = SyncAccess.warnings(api, object, metadata, inbound:)
+      if inbound
         render json: {
-                 fields: InboundUsersFlow.pull_fields(object, refresh: refresh),
+                 access_warnings: warnings,
+                 fields: InboundUsersFlow.with_source_types(Api.readable_fields(metadata)),
                  destinations: DiscourseCrm::UserSyncDestinations.all,
                }
       else
         render json: {
-                 fields: Api.cached_writable_fields(object, refresh: refresh),
+                 access_warnings: warnings,
+                 fields: Api.writable_fields(metadata),
                  custom_sources: DiscourseCrm::UserSyncSources.custom_sources,
                }
       end

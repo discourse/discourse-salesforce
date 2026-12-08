@@ -12,7 +12,7 @@ module DiscourseCrm
       when 401
         "authentication"
       when 403
-        "permissions"
+        error.is_a?(Salesforce::InvalidApiResponse) ? error.forbidden_category : "permissions"
       when 429
         "rate_limit"
       when 500..599

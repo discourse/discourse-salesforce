@@ -150,10 +150,6 @@
     }
   }
 
-  &__retry-fields {
-    margin-block-start: var(--space-4);
-  }
-
   &__mapping-headings {
     display: none;
     color: var(--primary-medium);
@@ -552,5 +548,25 @@
   &__age {
     margin-inline-start: var(--space-1);
     color: var(--primary-medium);
+  }
+}
+
+.crm-field-load-error {
+  display: grid;
+  overflow-wrap: anywhere;
+  gap: var(--space-3);
+
+  &__notice {
+    --inline-code-bg: transparent;
+    padding: var(--space-4);
+  }
+
+  &__guidance,
+  &__requirements {
+    margin-block: var(--space-2) 0;
+  }
+
+  &__retry {
+    justify-self: start;
   }
 }

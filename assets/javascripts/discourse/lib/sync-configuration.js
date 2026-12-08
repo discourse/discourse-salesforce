@@ -1,8 +1,20 @@
+import { extractErrorInfo } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
 import hubspot from "discourse/plugins/discourse-salesforce/discourse/lib/hubspot/sync-provider";
 import salesforce from "discourse/plugins/discourse-salesforce/discourse/lib/salesforce/sync-provider";
 
 const providers = new Map();
+
+export function fieldLoadError(error) {
+  const info = extractErrorInfo(
+    error,
+    i18n("salesforce.guided_sync.fields_failed")
+  );
+  return {
+    message: info.message,
+    help: error?.jqXHR?.responseJSON?.permission_help,
+  };
+}
 
 export function registerSyncProvider(id, definition) {
   if (providers.has(id) && providers.get(id) !== definition) {

@@ -3,6 +3,16 @@
 require_relative "../../spec_helper"
 
 RSpec.describe DiscourseCrm::ConnectionError do
+  it "reports an unrecognized Salesforce 403 as denied access without object-specific guidance" do
+    error =
+      Salesforce::InvalidApiResponse.new(
+        [{ errorCode: "INSUFFICIENT_PRIVILEGES" }].to_json,
+        status: 403,
+      )
+    expect(described_class.category(error)).to eq("permissions")
+    expect(error).not_to be_object_unavailable
+  end
+
   it "logs only safe diagnostic metadata" do
     error = Salesforce::InvalidApiResponse.new("secret token and private response", status: 403)
     logger = track_log_messages { described_class.log(error, operation: "fields") }

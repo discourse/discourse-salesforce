@@ -476,20 +476,7 @@ export default class CrmSyncConfigurations extends Component {
         >
           <:actions as |actions|>
             {{#if this.rows.length}}
-              {{#unless this.capabilities.viewport.sm}}
-                {{#each this.newOptions key="id" as |option|}}
-                  <actions.Wrapped as |wrapped|>
-                    <DButton
-                      class={{wrapped.buttonClass}}
-                      data-test-new-option={{option.id}}
-                      @action={{option.action}}
-                      @disabled={{option.disabled}}
-                      @label={{option.label}}
-                      @title={{option.title}}
-                    />
-                  </actions.Wrapped>
-                {{/each}}
-              {{else}}
+              {{#if this.capabilities.viewport.sm}}
                 <actions.Wrapped>
                   <DMenu
                     @identifier="crm-new-setup"
@@ -521,7 +508,20 @@ export default class CrmSyncConfigurations extends Component {
                     </:content>
                   </DMenu>
                 </actions.Wrapped>
-              {{/unless}}
+              {{else}}
+                {{#each this.newOptions key="id" as |option|}}
+                  <actions.Wrapped as |wrapped|>
+                    <DButton
+                      class={{wrapped.buttonClass}}
+                      data-test-new-option={{option.id}}
+                      @action={{option.action}}
+                      @disabled={{option.disabled}}
+                      @label={{option.label}}
+                      @title={{option.title}}
+                    />
+                  </actions.Wrapped>
+                {{/each}}
+              {{/if}}
             {{/if}}
           </:actions>
         </DPageSubheader>

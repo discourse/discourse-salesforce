@@ -1,15 +1,14 @@
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
-import { hash } from "@ember/helper";
-import { on } from "@ember/modifier";
+import { fn, hash } from "@ember/helper";
 import { action } from "@ember/object";
 import { schedule } from "@ember/runloop";
 import DButton from "discourse/components/d-button";
+import Form from "discourse/components/form";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { longDate } from "discourse/lib/formatter";
 import getURL from "discourse/lib/get-url";
-import ComboBox from "discourse/select-kit/components/combo-box";
 import UserChooser from "discourse/select-kit/components/user-chooser";
 import { eq, or } from "discourse/truth-helpers";
 import DLoadMore from "discourse/ui-kit/d-load-more";
@@ -26,12 +25,14 @@ export default class CrmSyncActivity extends Component {
   @tracked selected = null;
   @tracked loadMoreFailed = false;
 
-  @tracked username = "";
-  @tracked outcome = null;
-  @tracked provider = null;
-
-  from = "";
-  to = "";
+  filterData = {
+    outcome: null,
+    provider: null,
+    username: null,
+    from: null,
+    to: null,
+  };
+  filters = this.filterData;
   appliedFilters = {};
   latestRequestId = 0;
 
@@ -61,13 +62,13 @@ export default class CrmSyncActivity extends Component {
       `/admin/plugins/discourse-salesforce/configurations?configuration=${configuration.id}`
     );
 
-  get selectedUsernames() {
-    return this.username ? [this.username] : [];
-  }
+  usernames = (username) => (username ? [username] : []);
+
+  allowNavigation = () => false;
 
   @action
-  selectUser(usernames) {
-    this.username = usernames[0] || "";
+  selectUser(field, usernames) {
+    field.set(usernames[0] || null);
   }
 
   get outcomes() {
@@ -75,16 +76,6 @@ export default class CrmSyncActivity extends Component {
       id,
       name: i18n(`salesforce.activity.outcomes.${id}`),
     }));
-  }
-
-  @action
-  selectOutcome(value) {
-    this.outcome = value;
-  }
-
-  @action
-  selectProvider(value) {
-    this.provider = value;
   }
 
   get attempts() {
@@ -104,11 +95,6 @@ export default class CrmSyncActivity extends Component {
     return (this.result ?? this.args.model).next_before;
   }
 
-  @action
-  changeFilter(event) {
-    this[event.target.name] = event.target.value;
-  }
-
   async load(before) {
     const requestId = ++this.latestRequestId;
     this.loading = true;
@@ -116,11 +102,11 @@ export default class CrmSyncActivity extends Component {
       const filters = before
         ? this.appliedFilters
         : {
-            outcome: this.outcome,
-            provider: this.provider,
-            username: this.username,
-            from: this.from || undefined,
-            to: this.to || undefined,
+            outcome: this.filters.outcome,
+            provider: this.filters.provider,
+            username: this.filters.username,
+            from: this.filters.from || undefined,
+            to: this.filters.to || undefined,
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           };
       const result = await ajax("/salesforce/admin/guided-sync/activity.json", {
@@ -159,8 +145,8 @@ export default class CrmSyncActivity extends Component {
   }
 
   @action
-  filter(event) {
-    event.preventDefault();
+  filter(data) {
+    this.filters = data;
     return this.load();
   }
 
@@ -191,61 +177,110 @@ export default class CrmSyncActivity extends Component {
   <template>
     <section class="crm-sync-activity">
       <h2>{{i18n "salesforce.activity.title"}}</h2>
-      <form class="crm-sync-activity__filters" {{on "submit" this.filter}}>
-        <label>
-          {{i18n "salesforce.activity.outcome"}}
-          <ComboBox
-            class="crm-sync-activity__outcome-filter"
-            @content={{this.outcomes}}
-            @value={{this.outcome}}
-            @onChange={{this.selectOutcome}}
-            @options={{hash
-              none="salesforce.activity.all"
-              autoInsertNoneItem=true
-              filterable=false
-            }}
-          />
-        </label>
-        {{#if (or this.showProviderColumn this.provider)}}
-          <label>
-            {{i18n "salesforce.activity.provider"}}
-            <ComboBox
-              class="crm-sync-activity__provider-filter"
-              @content={{(providerOptions)}}
-              @value={{this.provider}}
-              @onChange={{this.selectProvider}}
-              @options={{hash
-                none="salesforce.activity.all"
-                autoInsertNoneItem=true
-                filterable=false
-              }}
+      <Form
+        class="crm-sync-activity__filters"
+        @data={{this.filterData}}
+        @onDirtyCheck={{this.allowNavigation}}
+        @onSubmit={{this.filter}}
+        as |form data|
+      >
+        <form.Row as |row|>
+          <row.Col @size={{2}}>
+            <form.Field
+              @format="full"
+              @name="outcome"
+              @showOptional={{false}}
+              @title={{i18n "salesforce.activity.outcome"}}
+              @type="select"
+              as |field|
+            >
+              <field.Control
+                @nonePlaceholder={{i18n "salesforce.activity.all"}}
+                as |select|
+              >
+                {{#each this.outcomes as |outcome|}}
+                  <select.Option
+                    @value={{outcome.id}}
+                  >{{outcome.name}}</select.Option>
+                {{/each}}
+              </field.Control>
+            </form.Field>
+          </row.Col>
+          {{#if (or this.showProviderColumn data.provider)}}
+            <row.Col @size={{2}}>
+              <form.Field
+                @format="full"
+                @name="provider"
+                @showOptional={{false}}
+                @title={{i18n "salesforce.activity.provider"}}
+                @type="select"
+                as |field|
+              >
+                <field.Control
+                  @nonePlaceholder={{i18n "salesforce.activity.all"}}
+                  as |select|
+                >
+                  {{#each (providerOptions) as |provider|}}
+                    <select.Option
+                      @value={{provider.id}}
+                    >{{provider.name}}</select.Option>
+                  {{/each}}
+                </field.Control>
+              </form.Field>
+            </row.Col>
+          {{/if}}
+          <row.Col @size={{3}}>
+            <form.Field
+              @format="full"
+              @name="username"
+              @showOptional={{false}}
+              @title={{i18n "salesforce.activity.user"}}
+              @type="custom"
+              as |field|
+            >
+              <field.Control>
+                <UserChooser
+                  class="crm-sync-activity__user"
+                  @includeStagedUsers={{true}}
+                  @onChange={{fn this.selectUser field}}
+                  @options={{hash maximum=1 excludeCurrentUser=false}}
+                  @value={{this.usernames field.value}}
+                />
+              </field.Control>
+            </form.Field>
+          </row.Col>
+          <row.Col @size={{2}}>
+            <form.Field
+              @format="full"
+              @name="from"
+              @showOptional={{false}}
+              @title={{i18n "salesforce.activity.from"}}
+              @type="input"
+              as |field|
+            >
+              <field.Control @type="date" />
+            </form.Field>
+          </row.Col>
+          <row.Col @size={{2}}>
+            <form.Field
+              @format="full"
+              @name="to"
+              @showOptional={{false}}
+              @title={{i18n "salesforce.activity.to"}}
+              @type="input"
+              as |field|
+            >
+              <field.Control @type="date" />
+            </form.Field>
+          </row.Col>
+          <row.Col @size={{1}}>
+            <form.Submit
+              class="crm-sync-activity__filter-button"
+              @label="salesforce.activity.filter"
             />
-          </label>
-        {{/if}}
-        <label class="crm-sync-activity__user-filter">
-          {{i18n "salesforce.activity.user"}}
-          <UserChooser
-            class="crm-sync-activity__user"
-            @value={{this.selectedUsernames}}
-            @onChange={{this.selectUser}}
-            @includeStagedUsers={{true}}
-            @options={{hash maximum=1 excludeCurrentUser=false}}
-          />
-        </label>
-        <label>
-          {{i18n "salesforce.activity.from"}}
-          <input name="from" type="date" {{on "input" this.changeFilter}} />
-        </label>
-        <label>
-          {{i18n "salesforce.activity.to"}}
-          <input name="to" type="date" {{on "input" this.changeFilter}} />
-        </label>
-        <DButton
-          class="btn-primary crm-sync-activity__filter-button"
-          @type="submit"
-          @label="salesforce.activity.filter"
-        />
-      </form>
+          </row.Col>
+        </form.Row>
+      </Form>
       <table class="d-table crm-sync-activity__table">
         <thead class="d-table__header">
           <tr class="d-table__row">
@@ -325,7 +360,8 @@ export default class CrmSyncActivity extends Component {
                 <span class="d-table__mobile-label">{{i18n
                     "salesforce.activity.outcome"
                   }}</span>
-                <div><span
+                <div>
+                  <span
                     class="crm-sync-activity__outcome"
                     data-outcome={{attempt.outcome}}
                   >{{this.outcomeLabel attempt}}</span>
@@ -336,7 +372,7 @@ export default class CrmSyncActivity extends Component {
                   {{/if}}
                   {{#unless (eq attempt.outcome "success")}}
                     <DButton
-                      class="btn-transparent crm-sync-activity__info"
+                      class="btn-transparent btn-small crm-sync-activity__info"
                       aria-label={{i18n "salesforce.activity.details"}}
                       aria-expanded={{if
                         (eq this.selected.id attempt.id)
@@ -355,43 +391,46 @@ export default class CrmSyncActivity extends Component {
               </td>
             </tr>
             {{#if (eq this.selected.id attempt.id)}}
-              <tr class="d-table__row crm-sync-activity__details-row">
+              <tr
+                class="d-table__row"
+                id="crm-sync-details-{{attempt.id}}"
+                aria-live="polite"
+              >
                 <td
-                  class="d-table__cell"
+                  class="d-table__cell crm-sync-activity__details"
+                  data-outcome={{this.selected.outcome}}
                   colspan={{if this.showProviderColumn 5 4}}
                 >
-                  <section
-                    class="crm-sync-activity__details"
-                    id="crm-sync-details-{{attempt.id}}"
-                    aria-live="polite"
-                  >
-                    <p>{{#if (eq this.selected.outcome "failed")}}<strong>{{i18n
-                            "salesforce.activity.error"
-                          }}:</strong>
-                      {{/if}}{{this.reason this.selected}}</p>
-                    {{#if this.selected.rejected_email}}
-                      <p>
-                        <strong>{{i18n
-                            "salesforce.activity.rejected_email"
-                          }}:</strong>
-                        {{this.selected.rejected_email}}
-                      </p>
+
+                  <div>
+                    {{#if (eq this.selected.outcome "failed")}}
+                      <strong>{{i18n "salesforce.activity.error"}}:</strong>
                     {{/if}}
-                    <p class="crm-sync-activity__configuration">
-                      {{#if this.selected.configuration}}
-                        <strong>{{i18n
-                            "salesforce.activity.configuration"
-                          }}:</strong>
-                        <a
-                          href={{this.configurationUrl
-                            this.selected.configuration
-                          }}
-                        >{{this.selected.configuration.name}}</a>
-                      {{else}}
-                        {{i18n "salesforce.activity.deleted_configuration"}}
-                      {{/if}}
-                    </p>
-                  </section>
+                    {{this.reason this.selected}}
+                  </div>
+                  {{#if this.selected.rejected_email}}
+                    <div>
+                      <strong>{{i18n
+                          "salesforce.activity.rejected_email"
+                        }}:</strong>
+                      {{this.selected.rejected_email}}
+                    </div>
+                  {{/if}}
+                  <div class="crm-sync-activity__configuration">
+                    {{#if this.selected.configuration}}
+                      <strong>{{i18n
+                          "salesforce.activity.configuration"
+                        }}:</strong>
+                      <a
+                        href={{this.configurationUrl
+                          this.selected.configuration
+                        }}
+                      >{{this.selected.configuration.name}}</a>
+                    {{else}}
+                      {{i18n "salesforce.activity.deleted_configuration"}}
+                    {{/if}}
+                  </div>
+
                 </td>
               </tr>
             {{/if}}

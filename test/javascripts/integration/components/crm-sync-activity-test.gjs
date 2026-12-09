@@ -3,6 +3,7 @@ import { module, test } from "qunit";
 import sinon from "sinon";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender from "discourse/tests/helpers/create-pretender";
+import formKit from "discourse/tests/helpers/form-kit-helper";
 import selectKit from "discourse/tests/helpers/select-kit-helper";
 import stubIntersectionObserver from "discourse/tests/helpers/stub-intersection-observer";
 import {
@@ -45,7 +46,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
       <template><CrmSyncActivity @model={{this.model}} /></template>
     );
     assert.dom("thead").doesNotIncludeText("CRM provider");
-    assert.dom(".crm-sync-activity__provider-filter").doesNotExist();
+    assert.form().field("provider").doesNotExist();
     assert.dom("tbody tr:first-child td").exists({ count: 4 });
     assert.dom("tbody tr").exists({ count: 2 });
     assert.dom("tbody tr:first-child").includesText("Skipped");
@@ -69,9 +70,9 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
     assert.dom(".crm-sync-activity__details").doesNotIncludeText("jane");
     await click("tbody tr:last-child button");
     assert
-      .dom("tbody tr:nth-child(2) + .crm-sync-activity__details-row")
+      .dom("tbody tr:nth-child(2) + tr > .crm-sync-activity__details")
       .exists();
-    assert.dom(".crm-sync-activity__details-row").exists({ count: 1 });
+    assert.dom(".crm-sync-activity__details").exists({ count: 1 });
     assert
       .dom("tbody tr:nth-child(2) button")
       .hasAttribute("aria-expanded", "true");
@@ -80,7 +81,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
       .hasText("This sync configuration has been deleted.");
     assert.dom(".crm-sync-activity__configuration a").doesNotExist();
     await click("tbody tr:nth-child(2) button");
-    assert.dom(".crm-sync-activity__details-row").doesNotExist();
+    assert.dom(".crm-sync-activity__details").doesNotExist();
     assert
       .dom("tbody tr:nth-child(2) button")
       .hasAttribute("aria-expanded", "false");
@@ -109,10 +110,8 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
     assert
       .dom("tbody tr:last-child td:nth-child(2) > span:last-child")
       .hasText("legacy-crm");
-    const filter = selectKit(".crm-sync-activity__provider-filter");
-    await filter.expand();
-    await filter.selectRowByValue("hubspot");
-    assert.strictEqual(filter.header().name(), "HubSpot");
+    await formKit().field("provider").select("hubspot");
+    assert.form().field("provider").hasValue("hubspot");
   });
 
   test("shows the failure reason and rejected email when a failed attempt is expanded", async function (assert) {
@@ -291,7 +290,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
     assert.true(
       scroll.calledOnceWithExactly({ top: -200, behavior: "instant" })
     );
-    assert.dom(".crm-sync-activity__details-row").exists();
+    assert.dom(".crm-sync-activity__details").exists();
   });
 
   test("keeps loaded rows and pauses automatic loading after a failure", async function (assert) {
@@ -460,14 +459,10 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
     await chooser.fillInFilter("jane");
     await chooser.selectRowByValue("jane");
     assert.strictEqual(chooser.header().name(), "jane");
-    const outcome = selectKit(".crm-sync-activity__outcome-filter");
-    const provider = selectKit(".crm-sync-activity__provider-filter");
-    assert.strictEqual(outcome.header().name(), "All");
-    assert.strictEqual(provider.header().name(), "All");
-    await outcome.expand();
-    await outcome.selectRowByValue("failed");
-    await provider.expand();
-    await provider.selectRowByValue("salesforce");
+    assert.dom('[name="outcome"] option:checked').hasText("All");
+    assert.dom('[name="provider"] option:checked').hasText("All");
+    await formKit().field("outcome").select("failed");
+    await formKit().field("provider").select("salesforce");
     await fillIn('[name="from"]', "2026-11-10");
     await fillIn('[name="to"]', "2026-11-11");
     await click('button[type="submit"]');

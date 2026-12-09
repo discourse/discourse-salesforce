@@ -32,23 +32,6 @@
   }
 }
 
-.salesforce-sync-configurations__table {
-  @include viewport.until(md) {
-    .d-table__cell.--controls {
-      position: static;
-      display: block;
-      width: auto;
-      padding-block-start: var(--space-2);
-      text-align: start;
-    }
-
-    .d-table__cell-actions {
-      flex-wrap: wrap;
-      justify-content: flex-start;
-    }
-  }
-}
-
 .sync-configuration-heading {
   display: flex;
   align-items: center;
@@ -59,24 +42,12 @@
     margin: 0;
   }
 
+  // special inline name form
   &__form {
     display: flex;
     flex-direction: row;
     align-items: flex-start;
     gap: var(--space-2);
-    width: min(100%, 26em);
-    margin: 0;
-
-    > .form-kit__field {
-      flex: 1;
-      min-width: 0;
-      margin: 0;
-    }
-
-    .form-kit__control-input {
-      width: 100%;
-      box-sizing: border-box;
-    }
   }
 
   &__actions {
@@ -86,6 +57,105 @@
   }
 }
 
+@mixin mapping-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) 1.75em minmax(0, 1fr) minmax(0, 0.7fr)
+    2em;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.salesforce-sync-configuration {
+  &__mappings {
+    width: 100%;
+  }
+
+  &__mapping-headings {
+    display: none;
+    color: var(--primary-high);
+    padding-block-end: var(--space-2);
+    margin-block-end: var(--space-2);
+    border-bottom: var(--d-table-border-top-height) solid
+      var(--table-border-color);
+
+    @include viewport.from(lg) {
+      @include mapping-grid;
+    }
+  }
+
+  &__locked-mapping {
+    display: grid;
+    gap: var(--space-2);
+    padding-block-end: var(--space-4);
+    color: var(--primary-medium);
+
+    @include viewport.until(md) {
+      margin-block-end: var(--space-4);
+      border-block-end: 1px solid var(--token-color-border-default);
+    }
+
+    @include viewport.from(lg) {
+      @include mapping-grid;
+    }
+
+    code {
+      background: none;
+      padding: 0;
+    }
+  }
+
+  &__mapping-arrow {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    color: var(--primary-medium);
+    height: 100%;
+
+    @include viewport.from(lg) {
+      display: flex;
+    }
+  }
+
+  &__mapping-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: start;
+
+    @include viewport.until(md) {
+      padding-block-end: var(--space-4);
+      border-block-end: 1px solid var(--token-color-border-default);
+
+      > * {
+        grid-column: 1;
+      }
+    }
+
+    @include viewport.from(lg) {
+      @include mapping-grid;
+
+      .form-kit__container-title {
+        display: none;
+      }
+    }
+  }
+
+  &__remove {
+    @include viewport.until(md) {
+      grid-column: 2;
+    }
+  }
+
+  &__mapping-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-1);
+  }
+}
+
+// these need to be revisit; not accessible and too much handmade
 .salesforce-sync-configuration__mapping-row .form-kit__control-menu-trigger,
 .salesforce-field-menu .form-kit__control-menu-trigger,
 .salesforce-source-menu .form-kit__control-menu-trigger {
@@ -109,126 +179,6 @@
 
   .d-icon {
     flex-shrink: 0;
-  }
-}
-
-.salesforce-sync-configuration {
-  &__mappings {
-    width: 100%;
-  }
-
-  &__mapping-headings {
-    display: none;
-    color: var(--primary-high);
-    padding-block-end: var(--space-2);
-    margin-block-end: var(--space-2);
-    border-bottom: var(--d-table-border-top-height) solid
-      var(--table-border-color);
-  }
-
-  &__locked-mapping {
-    display: grid;
-    gap: var(--space-2);
-    padding-block-end: var(--space-4);
-    color: var(--primary-medium);
-
-    @include viewport.until(md) {
-      margin-block-end: var(--space-4);
-      border-block-end: 1px solid var(--token-color-border-default);
-    }
-
-    code {
-      background: none;
-      padding: 0;
-    }
-  }
-
-  &__email-help {
-    color: var(--primary-high);
-    font-size: var(--font-down-1);
-  }
-
-  &__mapping-arrow {
-    display: none;
-    justify-content: center;
-    align-items: center;
-    color: var(--primary-medium);
-  }
-
-  &__mapping-source {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-width: 0;
-  }
-
-  &__mapping-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-3);
-    align-items: start;
-
-    @include viewport.until(md) {
-      padding-block-end: var(--space-4);
-      border-block-end: 1px solid var(--token-color-border-default);
-    }
-
-    > .form-kit__field {
-      grid-column: 1;
-      min-width: 0;
-      margin: 0;
-    }
-  }
-
-  &__remove {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  &__mapping-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-block-start: var(--space-1);
-  }
-
-  @include viewport.from(lg) {
-    &__mapping-headings,
-    &__locked-mapping,
-    &__mapping-row {
-      display: grid;
-      grid-template-columns:
-        minmax(0, 1fr) 1.75em minmax(0, 1fr) minmax(0, 0.7fr)
-        2em;
-      gap: var(--space-3);
-      align-items: end;
-    }
-
-    &__mapping-arrow {
-      display: flex;
-    }
-
-    &__mapping-row > &__mapping-arrow {
-      min-height: 2.25em;
-    }
-
-    &__email-help {
-      grid-column: 1 / -1;
-    }
-
-    &__mapping-row {
-      > .form-kit__field {
-        grid-column: auto;
-      }
-
-      .form-kit__container-title {
-        display: none;
-      }
-    }
-
-    &__remove {
-      grid-column: 5;
-    }
   }
 }
 

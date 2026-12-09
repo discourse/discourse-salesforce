@@ -671,16 +671,24 @@ export default class CrmOutboundSyncConfiguration extends Component {
                   </span>
                 </div>
                 <div class="salesforce-sync-configuration__locked-mapping">
-                  <span>{{dIcon "lock"}}
-                    {{i18n "salesforce.guided_sync.email"}}</span>
+                  <span>
+                    {{dIcon "lock"}}
+                    <span>{{i18n "salesforce.guided_sync.email"}}</span>
+                    <DTooltip
+                      aria-label={{i18n "salesforce.guided_sync.matching_help"}}
+                      @icon="far-circle-question"
+                      @identifier="salesforce-push-matching"
+                    >
+                      <:content>{{i18n
+                          "salesforce.guided_sync.matching_help"
+                        }}</:content>
+                    </DTooltip>
+                  </span>
                   <span
                     class="salesforce-sync-configuration__mapping-arrow"
                   >{{dIcon "arrow-right"}}</span>
                   <code>{{this.emailField}}</code>
                   <span>{{i18n "salesforce.guided_sync.fixed_mapping"}}</span>
-                  <div class="salesforce-sync-configuration__email-help">
-                    {{i18n "salesforce.guided_sync.matching_help"}}
-                  </div>
                 </div>
                 <form.Collection
                   id="control-mappings"

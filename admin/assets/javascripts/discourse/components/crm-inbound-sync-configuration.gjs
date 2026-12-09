@@ -315,7 +315,6 @@ export default class CrmInboundSyncConfiguration extends Component {
       ...attributes
     >
       <SyncConfigurationHeading
-        class="crm-pull-configuration__heading"
         @editable={{@onSave}}
         @onApply={{this.applyName}}
         @title={{this.title}}

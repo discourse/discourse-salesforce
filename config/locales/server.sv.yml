@@ -110,7 +110,6 @@ sv:
     error:
       connection:
         authentication: "Autentiseringen mot Salesforce misslyckades. Kontrollera API-uppgifterna och att integrationsanvändarens app har godkänts. Försök sedan igen."
-        permissions: "Salesforce nekade åtkomst. Kontrollera integrationsanvändarens behörigheter för objekt och fält och försök sedan igen."
         rate_limit: "Gränsen för Salesforce API-anrop har nåtts. Försök igen senare."
         temporary: "Det gick inte att nå Salesforce eller så är tjänsten tillfälligt otillgänglig. Försök igen om en stund."
         invalid_response: "Salesforce skickade ett oväntat svar. Kontrollera serverloggarna och försök sedan igen."

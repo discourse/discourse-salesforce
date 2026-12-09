@@ -9,7 +9,7 @@
 
   &__status {
     color: var(--primary-high);
-    font-size: var(--font-down-1);
+    font-size: var(--font-down-1-rem);
 
     &.--error {
       color: var(--danger);
@@ -92,7 +92,8 @@
 
     @include viewport.until(md) {
       margin-block-end: var(--space-4);
-      border-block-end: 1px solid var(--token-color-border-default);
+      border-block-end: var(--table-border-width) solid
+        var(--table-border-color);
     }
 
     @include viewport.from(lg) {
@@ -125,7 +126,8 @@
 
     @include viewport.until(md) {
       padding-block-end: var(--space-4);
-      border-block-end: 1px solid var(--token-color-border-default);
+      border-block-end: var(--table-border-width) solid
+        var(--table-border-color);
 
       > * {
         grid-column: 1;
@@ -245,7 +247,7 @@
     color: var(--primary-high);
     background: var(--primary-very-low);
     font-family: var(--font-family);
-    font-size: var(--font-down-1);
+    font-size: var(--font-down-1-rem);
   }
 
   &__selected-badge {
@@ -258,7 +260,7 @@
 
   &__description {
     color: var(--primary-high);
-    font-size: var(--font-down-1);
+    font-size: var(--font-down-1-rem);
     white-space: normal;
   }
 }
@@ -278,18 +280,18 @@
 
   &__group {
     margin: 0;
-    padding: 0.65em var(--d-sidebar-row-horizontal-padding);
+    padding: 0.65em var(--space-1);
     border-block-start: 1px solid var(--token-color-border-default);
     background: var(--primary-very-low);
     color: var(--primary-high);
-    font-size: var(--font-down-1);
+    font-size: var(--font-down-1-rem);
     font-weight: var(--token-font-weight-semibold);
     line-height: var(--line-height-large);
   }
 
   &__option {
     width: 100%;
-    padding: 0.65em var(--d-sidebar-row-horizontal-padding);
+    padding: 0.65em var(--space-1);
     text-align: start;
     white-space: normal;
     overflow-wrap: anywhere;

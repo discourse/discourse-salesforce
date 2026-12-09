@@ -1,22 +1,18 @@
-import { click, fillIn, find } from "@ember/test-helpers";
+import { click, find } from "@ember/test-helpers";
+import selectKit from "discourse/tests/helpers/select-kit-helper";
+
+const CHOOSER = '[data-name="group_ids"] .group-chooser';
 
 export default async function selectSyncGroups(...names) {
-  const selectedItem =
-    '[data-name="group_ids"] .d-multi-select-trigger__selected-item';
-  while (find(selectedItem)) {
-    await click(selectedItem);
-  }
-  if (!find(".d-multi-select__search-input")) {
-    await click('[data-name="group_ids"] .d-multi-select-trigger__expand-btn');
+  const chooser = selectKit(CHOOSER);
+  await chooser.expand();
+  while (find(`${CHOOSER} .selected-content .selected-choice`)) {
+    await click(`${CHOOSER} .selected-content .selected-choice`);
   }
   for (const name of names) {
-    await fillIn(".d-multi-select__search-input", name);
-    await click(".d-multi-select__result");
+    await chooser.emptyFilter();
+    await chooser.fillInFilter(name);
+    await chooser.selectRowByName(name);
   }
-  // Clicking the form heading closes the group menu in either sync form.
-  await click(
-    find(".salesforce-sync-configuration__heading")
-      ? ".salesforce-sync-configuration__heading"
-      : ".crm-pull-configuration__heading"
-  );
+  await chooser.collapse();
 }

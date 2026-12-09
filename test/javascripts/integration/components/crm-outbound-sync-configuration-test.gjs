@@ -127,19 +127,16 @@ module(
         </template>
       );
       await selectSyncGroups("customers");
-      await click('[data-name="target"] .form-kit__control-menu-trigger');
       assert
-        .dom('.form-kit__control-menu-item[data-value="salesforce:Lead"]')
+        .dom('[data-name="target"] option[value="salesforce:Lead"]')
         .hasText("Salesforce - Leads", "labels Salesforce Leads");
       assert
-        .dom('.form-kit__control-menu-item[data-value="salesforce:Contact"]')
+        .dom('[data-name="target"] option[value="salesforce:Contact"]')
         .hasText("Salesforce - Contacts", "labels Salesforce Contacts");
       assert
-        .dom('.form-kit__control-menu-item[data-value="hubspot:contact"]')
+        .dom('[data-name="target"] option[value="hubspot:contact"]')
         .hasText("HubSpot - Contacts", "offers HubSpot Contacts");
-      await click(
-        '.form-kit__control-menu-item[data-value="hubspot:contact"] button'
-      );
+      await fillInput('[data-name="target"] select', "hubspot:contact");
       assert.strictEqual(
         requests.at(-1).provider,
         "hubspot",
@@ -193,14 +190,13 @@ module(
         </template>
       );
       assert
-        .dom('[data-name="target"] .form-kit__control-menu-trigger')
-        .hasText("HubSpot - Contacts", "defaults to the available provider");
-      await click('[data-name="target"] .form-kit__control-menu-trigger');
+        .dom('[data-name="target"] select')
+        .hasValue("hubspot:contact", "defaults to the available provider");
       assert
-        .dom(".form-kit__control-menu-item")
+        .dom('[data-name="target"] option')
         .exists({ count: 1 }, "hides unconfigured provider targets");
       assert
-        .dom('.form-kit__control-menu-item[data-value="hubspot:contact"]')
+        .dom('[data-name="target"] option[value="hubspot:contact"]')
         .exists("retains the configured target");
     });
 

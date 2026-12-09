@@ -2,7 +2,6 @@ import Component from "@glimmer/component";
 import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { eq } from "discourse/truth-helpers";
-import DButton from "discourse/ui-kit/d-button";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
@@ -195,26 +194,21 @@ export default class CrmPullMappings extends Component {
                     @name="policy"
                     @onSet={{fn this.setRow "policy"}}
                     @title={{i18n "salesforce.guided_sync.pull.existing_value"}}
-                    @type="menu"
+                    @type="select"
                     as |field|
                   >
-                    <field.Control
-                      @selection={{if
-                        (eq row.policy "keep")
-                        this.keepLabel
-                        this.overwriteLabel
-                      }}
-                      as |menu|
-                    >
-                      <menu.Item
+                    <field.Control @includeNone={{false}} as |select|>
+                      <select.Option
                         @value="overwrite"
-                      >{{this.overwriteLabel}}</menu.Item>
-                      <menu.Item @value="keep">{{this.keepLabel}}</menu.Item>
+                      >{{this.overwriteLabel}}</select.Option>
+                      <select.Option
+                        @value="keep"
+                      >{{this.keepLabel}}</select.Option>
                     </field.Control>
                   </collection.Field>
                 {{/if}}
               {{/unless}}
-              <DButton
+              <@form.Button
                 class="btn-transparent salesforce-sync-configuration__remove"
                 data-test-remove-mapping={{row.id}}
                 @action={{fn this.removeRow index}}
@@ -225,14 +219,14 @@ export default class CrmPullMappings extends Component {
           </@form.Collection>
         </div>
         <div class="salesforce-sync-configuration__actions --spread">
-          <DButton
+          <@form.Button
             class="btn-flat"
             data-test-add-pull-field
             @action={{this.addRow}}
             @icon="plus"
             @label="salesforce.guided_sync.add_mapping"
           />
-          <DButton
+          <@form.Button
             class="btn-flat"
             data-test-refresh-pull-fields
             @action={{fn @onRefresh true}}

@@ -241,21 +241,21 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     await click(".dialog-footer .btn-danger");
     await click('[data-test-configuration="contact"] button');
     assert
-      .dom('[data-name="target"] .form-kit__control-menu-trigger')
-      .hasText("Salesforce - Contacts", "loads the Contact target");
+      .dom('[data-name="target"] select')
+      .hasValue("salesforce:Contact", "loads the Contact target");
     assert
       .dom('[data-name="group_ids"]')
       .includesText("customers", "preserves the independent Contact group");
     assert
-      .dom('[data-name="schedule"] .form-kit__control-menu-trigger')
-      .hasText("weekly", "preserves the independent Contact schedule");
+      .dom('[data-name="schedule"] select')
+      .hasValue("weekly", "preserves the independent Contact schedule");
     await click(".d-floating-control-bar .btn-default");
     await click(".dialog-footer .btn-danger");
     await click(NEW_MENU);
     await click(newOption("users"));
     assert
-      .dom('[data-name="target"] .form-kit__control-menu-trigger')
-      .hasText("Salesforce - Leads", "starts a new Lead configuration");
+      .dom('[data-name="target"] select')
+      .hasValue("salesforce:Lead", "starts a new Lead configuration");
     assert
       .dom(".salesforce-sync-configuration__heading")
       .includesText(
@@ -352,9 +352,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     assert
       .dom(".salesforce-sync-configuration__heading")
       .includesText("Contact sync");
-    assert
-      .dom('[data-name="target"] .form-kit__control-menu-trigger')
-      .hasText("Salesforce - Contacts");
+    assert.dom('[data-name="target"] select').hasValue("salesforce:Contact");
     await click(".d-floating-control-bar .btn-default");
     await click(".dialog-footer .btn-danger");
     assert.true(closed, "clears the deep link when closing the editor");

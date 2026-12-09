@@ -45,7 +45,9 @@ module PageObjects
       end
 
       def choose_policy(property, value)
-        choose_menu_item("[data-test-mapping=\"#{property}\"] [data-name$=\".policy\"]", value)
+        PageObjects::Components::FormKitField.new(
+          "[data-test-mapping=\"#{property}\"] [data-name$=\".policy\"]",
+        ).select(value)
         self
       end
 
@@ -63,8 +65,8 @@ module PageObjects
         self
       end
 
-      def has_schedule?(label)
-        has_css?('[data-name="schedule"] .form-kit__control-menu-trigger', text: label)
+      def has_schedule?(value)
+        has_css?("[data-name=\"schedule\"] option[value=\"#{value}\"]:checked")
       end
 
       def save

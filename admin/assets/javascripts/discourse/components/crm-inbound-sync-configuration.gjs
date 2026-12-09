@@ -332,109 +332,84 @@ export default class CrmInboundSyncConfiguration extends Component {
         @validateOn="submit"
         as |form|
       >
-        <section
-          class="crm-pull-configuration__section"
-          aria-labelledby="crm-pull-what-title"
+        <form.Section
+          @subtitle={{this.targetDescription}}
+          @title={{i18n "salesforce.guided_sync.pull.what_title"}}
         >
-          <h3 id="crm-pull-what-title">{{i18n
-              "salesforce.guided_sync.pull.what_title"
-            }}</h3>
-          <p
-            class="crm-pull-configuration__description"
-            data-test-pull-description
-          >{{this.targetDescription}}</p>
-          <div class="crm-pull-configuration__pull-fields">
-            <form.Field
-              @disabled={{@record.id}}
-              @name="target"
-              @onSet={{this.selectTarget}}
-              @title={{i18n "salesforce.guided_sync.pull_target"}}
-              @type="menu"
-              @validation="required"
-              as |field|
-            >
-              <field.Control @selection={{this.selectedTargetLabel}} as |menu|>
-                {{#each this.targets key="id" as |target|}}
-                  <menu.Item
-                    data-test-pull-target={{target.id}}
-                    disabled={{target.configured}}
-                    @value={{target.id}}
-                  >{{target.label}}</menu.Item>
-                {{/each}}
-              </field.Control>
-            </form.Field>
-          </div>
-        </section>
-        <section
-          class="crm-pull-configuration__section"
-          aria-labelledby="crm-pull-behavior-title"
+          <form.Field
+            @disabled={{@record.id}}
+            @name="target"
+            @onSet={{this.selectTarget}}
+            @title={{i18n "salesforce.guided_sync.pull_target"}}
+            @type="menu"
+            @validation="required"
+            as |field|
+          >
+            <field.Control @selection={{this.selectedTargetLabel}} as |menu|>
+              {{#each this.targets key="id" as |target|}}
+                <menu.Item
+                  data-test-pull-target={{target.id}}
+                  disabled={{target.configured}}
+                  @value={{target.id}}
+                >{{target.label}}</menu.Item>
+              {{/each}}
+            </field.Control>
+          </form.Field>
+        </form.Section>
+        <form.Section
+          data-test-pull-behavior
+          @subtitle={{unless
+            this.target.storeOnly
+            (i18n "salesforce.guided_sync.pull.user_pull_note")
+          }}
+          @title={{i18n "salesforce.guided_sync.pull.behavior_title"}}
         >
-          <h3 id="crm-pull-behavior-title">{{i18n
-              "salesforce.guided_sync.pull.behavior_title"
-            }}</h3>
-          {{#unless this.target.storeOnly}}
-            <p
-              class="crm-pull-configuration__description"
-              data-test-user-pull-note
-            >{{i18n "salesforce.guided_sync.pull.user_pull_note"}}</p>
-          {{/unless}}
-          <div class="crm-pull-configuration__behavior-fields">
-            <form.Field
-              @format="full"
-              @name="backfill"
-              @onSet={{this.setConfiguration}}
-              @title={{i18n "salesforce.guided_sync.pull.backfill"}}
-              @type="checkbox"
-              as |field|
-            >
-              <field.Control />
-            </form.Field>
-            <form.Field
-              @format="full"
-              @helpText={{this.scheduleTiming}}
-              @name="schedule"
-              @onSet={{this.setConfiguration}}
-              @title={{i18n "salesforce.guided_sync.pull.schedule"}}
-              @tooltip={{i18n "salesforce.guided_sync.pull.schedule_help"}}
-              @type="menu"
-              @validation="required"
-              as |field|
-            >
-              <field.Control
-                @selection={{this.configuration.schedule}}
-                as |menu|
-              >
-                <menu.Item @value="hourly">{{i18n
-                    "salesforce.guided_sync.schedules.hourly"
-                  }}</menu.Item>
-                <menu.Item @value="daily">{{i18n
-                    "salesforce.guided_sync.schedules.daily"
-                  }}</menu.Item>
-                <menu.Item @value="weekly">{{i18n
-                    "salesforce.guided_sync.schedules.weekly"
-                  }}</menu.Item>
-                <menu.Item @value="manual">{{i18n
-                    "salesforce.guided_sync.schedules.manual"
-                  }}</menu.Item>
-              </field.Control>
-            </form.Field>
-          </div>
-        </section>
-        <section
-          class="crm-pull-configuration__section"
-          aria-labelledby="crm-pull-mapping-title"
+          <form.Field
+            @format="full"
+            @name="backfill"
+            @onSet={{this.setConfiguration}}
+            @title={{i18n "salesforce.guided_sync.pull.backfill"}}
+            @type="checkbox"
+            as |field|
+          >
+            <field.Control />
+          </form.Field>
+          <form.Field
+            @format="full"
+            @helpText={{this.scheduleTiming}}
+            @name="schedule"
+            @onSet={{this.setConfiguration}}
+            @title={{i18n "salesforce.guided_sync.pull.schedule"}}
+            @tooltip={{i18n "salesforce.guided_sync.pull.schedule_help"}}
+            @type="select"
+            @validation="required"
+            as |field|
+          >
+            <field.Control as |select|>
+              <select.Option @value="hourly">{{i18n
+                  "salesforce.guided_sync.schedules.hourly"
+                }}</select.Option>
+              <select.Option @value="daily">{{i18n
+                  "salesforce.guided_sync.schedules.daily"
+                }}</select.Option>
+              <select.Option @value="weekly">{{i18n
+                  "salesforce.guided_sync.schedules.weekly"
+                }}</select.Option>
+              <select.Option @value="manual">{{i18n
+                  "salesforce.guided_sync.schedules.manual"
+                }}</select.Option>
+            </field.Control>
+          </form.Field>
+        </form.Section>
+        <form.Section
+          @subtitle={{i18n "salesforce.guided_sync.pull.mapping_description"}}
+          @title={{i18n "salesforce.guided_sync.pull.mapping_title"}}
           {{announceFieldAccess
             this.a11y
             this.fields.error
             this.accessWarnings
           }}
         >
-          <h3 id="crm-pull-mapping-title">{{i18n
-              "salesforce.guided_sync.pull.mapping_title"
-            }}</h3>
-          <p class="crm-pull-configuration__description">{{i18n
-              "salesforce.guided_sync.pull.mapping_description"
-            }}</p>
           {{#each this.accessWarnings as |warning|}}
             <form.Alert @type="warning">{{warning}}</form.Alert>
           {{/each}}
@@ -452,7 +427,7 @@ export default class CrmInboundSyncConfiguration extends Component {
             @rows={{this.configuration.pull_mappings}}
             @storeOnly={{this.target.storeOnly}}
           />
-        </section>
+        </form.Section>
         <CrmEditorSaveBar
           @submitButton={{form.Submit}}
           @title={{this.title}}

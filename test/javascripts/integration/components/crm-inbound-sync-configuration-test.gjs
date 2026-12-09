@@ -1,4 +1,4 @@
-import { click, render } from "@ember/test-helpers";
+import { click, fillIn, render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import DialogHolder from "discourse/dialog-holder/components/dialog-holder";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
@@ -185,9 +185,9 @@ module(
       );
 
       assert.deepEqual(
-        [
-          ...document.querySelectorAll(".crm-pull-configuration__section h3"),
-        ].map((heading) => heading.textContent.trim()),
+        [...document.querySelectorAll(".form-kit__section-title")].map(
+          (heading) => heading.textContent.trim()
+        ),
         ["What to pull", "When to pull", "Fields to pull"],
         "asks what, then when, then which fields"
       );
@@ -219,7 +219,7 @@ module(
         .dom('[data-name="pull_mappings.1.source"]')
         .includesText("Website URL", "copies the website by default");
       assert
-        .dom("[data-test-user-pull-note]")
+        .dom("[data-test-pull-behavior] .form-kit__section-subtitle")
         .exists("notes that users are also matched individually");
       await click('[data-name="target"] .form-kit__control-menu-trigger');
       assert
@@ -328,7 +328,7 @@ module(
       await click("[data-test-add-pull-field]");
       await chooseSource(2, "jobtitle");
       await chooseDestination(2, "user_field_7");
-      await chooseMenuItem('[data-name="pull_mappings.2.policy"]', "keep");
+      await fillIn('[data-name="pull_mappings.2.policy"] select', "keep");
       await chooseDestination(0, "user_field_7");
       assert
         .dom('[data-name="pull_mappings.2.destination"]')

@@ -86,47 +86,6 @@
   }
 }
 
-.salesforce-sync-configuration__section,
-.crm-pull-configuration__section {
-  min-width: 0;
-  padding-block: var(--space-6);
-  border-block-end: 1px solid var(--token-color-border-default);
-
-  > h3 {
-    margin-block: 0 0.35em;
-  }
-
-  > .salesforce-sync-configuration__description,
-  > .crm-pull-configuration__description {
-    margin-block: 0 var(--space-4);
-    color: var(--primary-high);
-  }
-}
-
-.salesforce-sync-configuration__behavior-fields,
-.crm-pull-configuration__behavior-fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-
-  > .form-kit__field {
-    margin: 0;
-  }
-}
-
-.salesforce-sync-configuration__group-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-
-  .d-multi-select-trigger {
-    max-width: 100%;
-    min-width: 0;
-  }
-}
-
-.salesforce-sync-configuration__scope-fields .form-kit__control-menu-trigger,
 .salesforce-sync-configuration__mapping-row .form-kit__control-menu-trigger,
 .salesforce-field-menu .form-kit__control-menu-trigger,
 .salesforce-source-menu .form-kit__control-menu-trigger,
@@ -155,18 +114,6 @@
 }
 
 .salesforce-sync-configuration {
-  &__scope-fields {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--space-6);
-
-    > .form-kit__field {
-      min-width: 0;
-      margin: 0;
-    }
-  }
-
   &__mapping-headings {
     display: none;
     color: var(--primary-medium);
@@ -458,16 +405,6 @@
     height: min(24rem, 60dvh);
     min-height: 0;
     scrollbar-gutter: stable;
-  }
-}
-
-.crm-pull-configuration__pull-fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-
-  > .form-kit__field {
-    margin: 0;
   }
 }
 

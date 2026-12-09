@@ -56,6 +56,7 @@ RSpec.describe "Salesforce pull configuration" do
       type: "Pull users from CRM",
       scope: "All users",
     )
+    configurations_page.open_new_menu
     expect(configurations_page).to have_pull_disabled
   end
 end

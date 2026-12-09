@@ -48,6 +48,7 @@ RSpec.describe "HubSpot sync configuration" do
       type: "Pull companies from CRM",
       scope: "Companies of pulled contacts",
     )
+    configurations_page.open_new_menu
     expect(configurations_page).to have_pull_disabled
     expect(DiscourseCrm::SyncConfiguration.find_by(object: "company")).to have_attributes(
       kind: "companies",

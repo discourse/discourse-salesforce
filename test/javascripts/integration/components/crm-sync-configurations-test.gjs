@@ -10,6 +10,9 @@ import {
 } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
 import selectSyncGroups from "../../helpers/select-sync-groups";
 
+const NEW_MENU = ".salesforce-sync-configurations__new";
+const newOption = (id) => `[data-test-new-option="${id}"]`;
+
 module("Integration | Component | CrmSyncConfigurations", function (hooks) {
   setupRenderingTest(hooks);
   hooks.beforeEach(function () {
@@ -248,7 +251,8 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       .hasText("weekly", "preserves the independent Contact schedule");
     await click(".d-floating-control-bar .btn-default");
     await click(".dialog-footer .btn-danger");
-    await click("[data-test-sync-users]");
+    await click(NEW_MENU);
+    await click(newOption("users"));
     assert
       .dom('[data-name="target"] .form-kit__control-menu-trigger')
       .hasText("Salesforce - Leads", "starts a new Lead configuration");
@@ -260,11 +264,10 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       );
     await click(".d-floating-control-bar .btn-default");
     await click(".dialog-footer .btn-danger");
+    await click(NEW_MENU);
+    assert.dom(newOption("posts")).isDisabled("post syncing is not available");
     assert
-      .dom("[data-test-sync-posts]")
-      .isDisabled("post syncing is not available");
-    assert
-      .dom("[data-test-sync-posts]")
+      .dom(newOption("posts"))
       .includesText("Coming soon", "explains its availability");
   });
 
@@ -488,7 +491,11 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     );
     assert
       .dom("[data-test-pull-crm]")
-      .hasText("Pull from CRM", "offers the objects not pulled yet");
+      .doesNotExist("shows the landing cards only before anything is set up");
+    await click(NEW_MENU);
+    assert
+      .dom(newOption("pull"))
+      .isNotDisabled("offers the objects not pulled yet");
     assert
       .dom('[data-test-configuration="hubspot"]')
       .includesText("Pull users from CRM", "labels the type");
@@ -500,7 +507,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
         '[data-test-configuration="hubspot"] [data-test-configuration-scope]'
       )
       .includesText("All users", "pulls apply to every user");
-    await click("[data-test-pull-crm]");
+    await click(newOption("pull"));
     assert
       .dom(".crm-pull-configuration .d-page-subheader__title")
       .hasText(
@@ -526,11 +533,11 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
         />
       </template>
     );
-    assert
-      .dom("[data-test-pull-crm]")
-      .isDisabled("allows one pull per CRM object");
-    assert.dom("[data-test-pull-crm]").hasText("Already configured");
-    await click('[data-test-configuration="hubspot-contact"] button');
+    await click(NEW_MENU);
+    assert.dom(newOption("pull")).isDisabled("allows one pull per CRM object");
+    assert.dom(newOption("pull")).hasAttribute("title", "Already configured");
+    await click(NEW_MENU);
+    await click('[data-test-configure="hubspot-contact"]');
     assert
       .dom(".crm-pull-configuration")
       .exists("opens saved pulls in the pull editor");
@@ -593,8 +600,10 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
         />
       </template>
     );
-    assert.dom("[data-test-sync-users]").isNotDisabled();
-    assert.dom("[data-test-pull-crm]").isDisabled();
+    await click(NEW_MENU);
+    assert.dom(newOption("users")).isNotDisabled();
+    assert.dom(newOption("pull")).isDisabled();
+    await click(NEW_MENU);
     assert
       .dom('[data-test-configuration="push"]')
       .doesNotIncludeText("Restore it or create a replacement");

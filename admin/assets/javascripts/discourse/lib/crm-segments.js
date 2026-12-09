@@ -104,12 +104,6 @@ export function flairGroups(ids, groups) {
   );
 }
 
-export function flairVisibility(segment, groups) {
-  return flairGroups(segment.flair_group_ids, groups)
-    .map((group) => group.name)
-    .join(", ");
-}
-
 export function configurationProperties(properties, configurationId) {
   return properties.filter(
     (property) => String(property.configuration_id) === String(configurationId)
@@ -119,20 +113,6 @@ export function configurationProperties(properties, configurationId) {
 export function propertyLabel(propertyId, properties) {
   const known = properties.find((item) => item.id === propertyId);
   return known ? known.label : propertyId.split(".").slice(1).join(".");
-}
-
-export function describeConditions(segment, properties) {
-  const match = Object.keys(segment.conditions)[0];
-  const parts = segment.conditions[match].map((condition) =>
-    i18n(`${PREFIX}.operators.${condition.operator}_sentence`, {
-      property: propertyLabel(
-        `${condition.object}.${condition.property}`,
-        properties
-      ),
-      value: condition.value,
-    })
-  );
-  return parts.join(i18n(`${PREFIX}.join_${match}`));
 }
 
 export function saveSegment(id, payload) {

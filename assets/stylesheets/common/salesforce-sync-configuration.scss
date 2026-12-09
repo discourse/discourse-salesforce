@@ -6,10 +6,33 @@
       color: var(--primary-medium);
     }
   }
+
+  &__status {
+    color: var(--primary-high);
+    font-size: var(--font-down-1);
+
+    &.--error {
+      color: var(--danger);
+    }
+  }
+
+  &__muted {
+    color: var(--primary-medium);
+  }
+
+  &__age {
+    margin-inline-start: var(--space-1);
+    color: var(--primary-medium);
+  }
+
+  &__scope {
+    @include viewport.until(md) {
+      text-align: end;
+    }
+  }
 }
 
-.salesforce-sync-configurations__table,
-.crm-segments__table {
+.salesforce-sync-configurations__table {
   @include viewport.until(md) {
     .d-table__cell.--controls {
       position: static;
@@ -526,28 +549,6 @@
         margin-inline-end: 0;
       }
     }
-  }
-}
-
-.crm-segments {
-  margin-block-start: var(--space-8);
-
-  &__status {
-    color: var(--primary-high);
-    font-size: var(--font-down-1);
-
-    &.--error {
-      color: var(--danger);
-    }
-  }
-
-  &__muted {
-    color: var(--primary-medium);
-  }
-
-  &__age {
-    margin-inline-start: var(--space-1);
-    color: var(--primary-medium);
   }
 }
 

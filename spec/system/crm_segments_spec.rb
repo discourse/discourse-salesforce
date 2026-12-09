@@ -153,7 +153,7 @@ RSpec.describe "Define CRM segments" do
 
     segments_page.save
 
-    expect(segments_page).to have_segment("Enterprise customers", flair: "admins")
+    expect(segments_page).to have_segment("Enterprise customers")
 
     page.refresh
     segments_page.open_segment("Enterprise customers")

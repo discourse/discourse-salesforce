@@ -173,7 +173,6 @@ en:
             salesforce_lead: "Pull Salesforce leads"
             salesforce_contact: "Pull Salesforce contacts"
           what_title: "What to pull"
-          what_description: "Records are matched to users by any of their email addresses. Only records that match a user are stored."
           behavior_title: "When to pull"
           user_pull_note: "Users are always matched individually when they join or change their email."
           backfill: "Pull all records now"

@@ -106,7 +106,7 @@ export default class CrmInboundSyncConfiguration extends Component {
   }
 
   get targetDescription() {
-    return i18n(this.target.description || `${PREFIX}.what_description`);
+    return i18n(this.target.description || `${PREFIX}.mapping_description`);
   }
 
   get targets() {
@@ -333,30 +333,6 @@ export default class CrmInboundSyncConfiguration extends Component {
         as |form|
       >
         <form.Section
-          @subtitle={{this.targetDescription}}
-          @title={{i18n "salesforce.guided_sync.pull.what_title"}}
-        >
-          <form.Field
-            @disabled={{@record.id}}
-            @name="target"
-            @onSet={{this.selectTarget}}
-            @title={{i18n "salesforce.guided_sync.pull_target"}}
-            @type="menu"
-            @validation="required"
-            as |field|
-          >
-            <field.Control @selection={{this.selectedTargetLabel}} as |menu|>
-              {{#each this.targets key="id" as |target|}}
-                <menu.Item
-                  data-test-pull-target={{target.id}}
-                  disabled={{target.configured}}
-                  @value={{target.id}}
-                >{{target.label}}</menu.Item>
-              {{/each}}
-            </field.Control>
-          </form.Field>
-        </form.Section>
-        <form.Section
           data-test-pull-behavior
           @subtitle={{unless
             this.target.storeOnly
@@ -365,7 +341,6 @@ export default class CrmInboundSyncConfiguration extends Component {
           @title={{i18n "salesforce.guided_sync.pull.behavior_title"}}
         >
           <form.Field
-            @format="full"
             @name="backfill"
             @onSet={{this.setConfiguration}}
             @title={{i18n "salesforce.guided_sync.pull.backfill"}}
@@ -375,8 +350,7 @@ export default class CrmInboundSyncConfiguration extends Component {
             <field.Control />
           </form.Field>
           <form.Field
-            @format="full"
-            @helpText={{this.scheduleTiming}}
+            @description={{this.scheduleTiming}}
             @name="schedule"
             @onSet={{this.setConfiguration}}
             @title={{i18n "salesforce.guided_sync.pull.schedule"}}
@@ -402,14 +376,33 @@ export default class CrmInboundSyncConfiguration extends Component {
           </form.Field>
         </form.Section>
         <form.Section
-          @subtitle={{i18n "salesforce.guided_sync.pull.mapping_description"}}
-          @title={{i18n "salesforce.guided_sync.pull.mapping_title"}}
+          @subtitle={{this.targetDescription}}
+          @title={{i18n "salesforce.guided_sync.pull.what_title"}}
           {{announceFieldAccess
             this.a11y
             this.fields.error
             this.accessWarnings
           }}
         >
+          <form.Field
+            @disabled={{@record.id}}
+            @name="target"
+            @onSet={{this.selectTarget}}
+            @title={{i18n "salesforce.guided_sync.pull_target"}}
+            @type="menu"
+            @validation="required"
+            as |field|
+          >
+            <field.Control @selection={{this.selectedTargetLabel}} as |menu|>
+              {{#each this.targets key="id" as |target|}}
+                <menu.Item
+                  data-test-pull-target={{target.id}}
+                  disabled={{target.configured}}
+                  @value={{target.id}}
+                >{{target.label}}</menu.Item>
+              {{/each}}
+            </field.Control>
+          </form.Field>
           {{#each this.accessWarnings as |warning|}}
             <form.Alert @type="warning">{{warning}}</form.Alert>
           {{/each}}

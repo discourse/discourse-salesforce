@@ -540,10 +540,56 @@ export default class CrmOutboundSyncConfiguration extends Component {
         as |form|
       >
         <form.Section
+          @subtitle={{i18n "salesforce.guided_sync.behavior_description"}}
+          @title={{i18n "salesforce.guided_sync.behavior_title"}}
+        >
+          <form.Field
+            @format="full"
+            @name="backfill"
+            @onSet={{this.setConfiguration}}
+            @title={{this.backfillLabel}}
+            @type="checkbox"
+            as |field|
+          >
+            <field.Control />
+          </form.Field>
+          <form.Field
+            class="salesforce-sync-configuration__schedule"
+            @description={{this.scheduleTiming}}
+            @name="schedule"
+            @onSet={{this.setConfiguration}}
+            @title={{i18n "salesforce.guided_sync.schedule"}}
+            @tooltip={{i18n "salesforce.guided_sync.schedule_help"}}
+            @type="select"
+            @validation="required"
+            as |field|
+          >
+            <field.Control as |select|>
+              <select.Option @value="hourly">{{i18n
+                  "salesforce.guided_sync.schedules.hourly"
+                }}</select.Option>
+              <select.Option @value="daily">{{i18n
+                  "salesforce.guided_sync.schedules.daily"
+                }}</select.Option>
+              <select.Option @value="weekly">{{i18n
+                  "salesforce.guided_sync.schedules.weekly"
+                }}</select.Option>
+              <select.Option @value="manual">{{i18n
+                  "salesforce.guided_sync.schedules.manual"
+                }}</select.Option>
+            </field.Control>
+          </form.Field>
+        </form.Section>
+        <form.Section
           @subtitle={{i18n "salesforce.guided_sync.scope_description"}}
           @title={{i18n "salesforce.guided_sync.scope_title"}}
+          {{announceFieldAccess
+            this.a11y
+            this.fieldsError
+            this.accessWarnings
+            this.mappingWarnings
+          }}
         >
-
           <form.Field
             @format="full"
             @helpText={{this.groupHelpText}}
@@ -579,228 +625,186 @@ export default class CrmOutboundSyncConfiguration extends Component {
               {{/each}}
             </field.Control>
           </form.Field>
-        </form.Section>
-        <form.Section
-          @subtitle={{i18n "salesforce.guided_sync.behavior_description"}}
-          @title={{i18n "salesforce.guided_sync.behavior_title"}}
-        >
-
-          <form.Field
-            @format="full"
-            @name="backfill"
-            @onSet={{this.setConfiguration}}
-            @title={{this.backfillLabel}}
-            @type="checkbox"
-            as |field|
-          >
-            <field.Control />
-          </form.Field>
-          <form.Field
-            class="salesforce-sync-configuration__schedule"
-            @format="full"
-            @helpText={{this.scheduleTiming}}
-            @name="schedule"
-            @onSet={{this.setConfiguration}}
-            @title={{i18n "salesforce.guided_sync.schedule"}}
-            @tooltip={{i18n "salesforce.guided_sync.schedule_help"}}
-            @type="select"
-            @validation="required"
-            as |field|
-          >
-            <field.Control as |select|>
-              <select.Option @value="hourly">{{i18n
-                  "salesforce.guided_sync.schedules.hourly"
-                }}</select.Option>
-              <select.Option @value="daily">{{i18n
-                  "salesforce.guided_sync.schedules.daily"
-                }}</select.Option>
-              <select.Option @value="weekly">{{i18n
-                  "salesforce.guided_sync.schedules.weekly"
-                }}</select.Option>
-              <select.Option @value="manual">{{i18n
-                  "salesforce.guided_sync.schedules.manual"
-                }}</select.Option>
-            </field.Control>
-          </form.Field>
-        </form.Section>
-        <form.Section
-          @subtitle={{i18n "salesforce.guided_sync.mapping_description"}}
-          @title={{i18n "salesforce.guided_sync.mapping_title"}}
-          {{announceFieldAccess
-            this.a11y
-            this.fieldsError
-            this.accessWarnings
-            this.mappingWarnings
-          }}
-        >
           {{#each this.accessWarnings as |warning|}}
             <form.Alert @type="warning">{{warning}}</form.Alert>
           {{/each}}
           {{#each this.mappingWarnings as |warning|}}
             <form.Alert @type="warning">{{warning}}</form.Alert>
           {{/each}}
-          <DConditionalLoadingSpinner
-            data-test-fields-loading
-            aria-busy={{this.loadingFields}}
-            @condition={{this.loadingFields}}
+          <form.Container
+            @direction="column"
+            @format="full"
+            @subtitle={{i18n "salesforce.guided_sync.mapping_description"}}
+            @title={{i18n "salesforce.guided_sync.mapping_title"}}
           >
-            {{#if this.fieldsError}}
-              <CrmFieldLoadError
-                @alert={{form.Alert}}
-                @error={{this.fieldsError}}
-                @retry={{fn this.refreshFields true}}
-              />
-            {{else}}
-              <div class="salesforce-sync-configuration__mapping-headings">
-                <span>{{i18n "salesforce.guided_sync.discourse_field"}}</span>
-                <span></span>
-                <span>{{i18n "salesforce.guided_sync.salesforce_field"}}</span>
-                <span>{{i18n "salesforce.guided_sync.existing_value"}}
-                  <DTooltip
-                    aria-label={{i18n "salesforce.guided_sync.existing_value"}}
-                    @icon="far-circle-question"
-                    @identifier="salesforce-field-policy"
-                  >
-                    <:content>{{i18n
-                        "salesforce.guided_sync.policy_help"
-                      }}</:content>
-                  </DTooltip>
-                </span>
-              </div>
-              <div class="salesforce-sync-configuration__locked-mapping">
-                <span>{{dIcon "lock"}}
-                  {{i18n "salesforce.guided_sync.email"}}</span>
-                <span
-                  class="salesforce-sync-configuration__mapping-arrow"
-                >{{dIcon "arrow-right"}}</span>
-                <code>{{this.emailField}}</code>
-                <span>{{i18n "salesforce.guided_sync.fixed_mapping"}}</span>
-                <div class="salesforce-sync-configuration__email-help">
-                  {{i18n "salesforce.guided_sync.matching_help"}}
+            <DConditionalLoadingSpinner
+              class="salesforce-sync-configuration__mappings"
+              data-test-fields-loading
+              aria-busy={{this.loadingFields}}
+              @condition={{this.loadingFields}}
+            >
+              {{#if this.fieldsError}}
+                <CrmFieldLoadError
+                  @alert={{form.Alert}}
+                  @error={{this.fieldsError}}
+                  @retry={{fn this.refreshFields true}}
+                />
+              {{else}}
+                <div class="salesforce-sync-configuration__mapping-headings">
+                  <span>{{i18n "salesforce.guided_sync.discourse_field"}}</span>
+                  <span></span>
+                  <span>{{i18n
+                      "salesforce.guided_sync.salesforce_field"
+                    }}</span>
+                  <span>{{i18n "salesforce.guided_sync.existing_value"}}
+                    <DTooltip
+                      aria-label={{i18n
+                        "salesforce.guided_sync.existing_value"
+                      }}
+                      @icon="far-circle-question"
+                      @identifier="salesforce-field-policy"
+                    >
+                      <:content>{{i18n
+                          "salesforce.guided_sync.policy_help"
+                        }}</:content>
+                    </DTooltip>
+                  </span>
                 </div>
-              </div>
-              <form.Collection
-                id="control-mappings"
-                @name="mappings"
-                as |collection index mapping|
-              >
-                <div
-                  class="salesforce-sync-configuration__mapping-row"
-                  data-test-mapping={{mapping.id}}
+                <div class="salesforce-sync-configuration__locked-mapping">
+                  <span>{{dIcon "lock"}}
+                    {{i18n "salesforce.guided_sync.email"}}</span>
+                  <span
+                    class="salesforce-sync-configuration__mapping-arrow"
+                  >{{dIcon "arrow-right"}}</span>
+                  <code>{{this.emailField}}</code>
+                  <span>{{i18n "salesforce.guided_sync.fixed_mapping"}}</span>
+                  <div class="salesforce-sync-configuration__email-help">
+                    {{i18n "salesforce.guided_sync.matching_help"}}
+                  </div>
+                </div>
+                <form.Collection
+                  id="control-mappings"
+                  @name="mappings"
+                  as |collection index mapping|
                 >
-                  <div class="salesforce-sync-configuration__mapping-source">
+                  <div
+                    class="salesforce-sync-configuration__mapping-row"
+                    data-test-mapping={{mapping.id}}
+                  >
+                    <div class="salesforce-sync-configuration__mapping-source">
+                      <collection.Field
+                        @format="full"
+                        @name="source"
+                        @onSet={{fn this.setMapping "source"}}
+                        @validate={{this.validateSource}}
+                        @title={{i18n "salesforce.guided_sync.discourse_field"}}
+                        @type="menu"
+                        @validation="required"
+                        as |field|
+                      >
+                        <CrmSourceMenu
+                          @control={{field.Control}}
+                          @sources={{this.sources}}
+                          @value={{mapping.source}}
+                        />
+                      </collection.Field>
+                      {{#if (eq mapping.source "static")}}
+                        <collection.Field
+                          @format="full"
+                          @name="value"
+                          @showTitle={{false}}
+                          @onSet={{fn this.setMapping "value"}}
+                          @validate={{this.validateStaticValue}}
+                          @title={{i18n "salesforce.guided_sync.static_value"}}
+                          @type="input"
+                          @validation="required"
+                          as |field|
+                        >
+                          <field.Control
+                            aria-label={{i18n
+                              "salesforce.guided_sync.static_value"
+                            }}
+                            maxlength="1000"
+                            placeholder={{i18n
+                              "salesforce.guided_sync.static_value"
+                            }}
+                          />
+                        </collection.Field>
+                      {{/if}}
+                    </div>
+                    <span
+                      class="salesforce-sync-configuration__mapping-arrow"
+                    >{{dIcon "arrow-right"}}</span>
                     <collection.Field
+                      @description={{if
+                        mapping.moved
+                        (i18n "salesforce.guided_sync.field_moved")
+                      }}
                       @format="full"
-                      @name="source"
-                      @onSet={{fn this.setMapping "source"}}
-                      @validate={{this.validateSource}}
-                      @title={{i18n "salesforce.guided_sync.discourse_field"}}
+                      @name="destination"
+                      @onSet={{fn this.setMapping "destination"}}
+                      @validate={{this.validateDestination}}
+                      @title={{i18n "salesforce.guided_sync.salesforce_field"}}
                       @type="menu"
                       @validation="required"
                       as |field|
                     >
-                      <CrmSourceMenu
+                      <CrmFieldMenu
                         @control={{field.Control}}
+                        @value={{mapping.destination}}
+                        @fields={{this.fields}}
+                        @mappings={{this.configuration.mappings}}
+                        @mappingId={{mapping.id}}
                         @sources={{this.sources}}
-                        @value={{mapping.source}}
                       />
                     </collection.Field>
-                    {{#if (eq mapping.source "static")}}
-                      <collection.Field
-                        @format="full"
-                        @name="value"
-                        @showTitle={{false}}
-                        @onSet={{fn this.setMapping "value"}}
-                        @validate={{this.validateStaticValue}}
-                        @title={{i18n "salesforce.guided_sync.static_value"}}
-                        @type="input"
-                        @validation="required"
-                        as |field|
-                      >
-                        <field.Control
-                          aria-label={{i18n
-                            "salesforce.guided_sync.static_value"
-                          }}
-                          maxlength="1000"
-                          placeholder={{i18n
-                            "salesforce.guided_sync.static_value"
-                          }}
-                        />
-                      </collection.Field>
-                    {{/if}}
-                  </div>
-                  <span
-                    class="salesforce-sync-configuration__mapping-arrow"
-                  >{{dIcon "arrow-right"}}</span>
-                  <collection.Field
-                    @description={{if
-                      mapping.moved
-                      (i18n "salesforce.guided_sync.field_moved")
-                    }}
-                    @format="full"
-                    @name="destination"
-                    @onSet={{fn this.setMapping "destination"}}
-                    @validate={{this.validateDestination}}
-                    @title={{i18n "salesforce.guided_sync.salesforce_field"}}
-                    @type="menu"
-                    @validation="required"
-                    as |field|
-                  >
-                    <CrmFieldMenu
-                      @control={{field.Control}}
-                      @value={{mapping.destination}}
-                      @fields={{this.fields}}
-                      @mappings={{this.configuration.mappings}}
-                      @mappingId={{mapping.id}}
-                      @sources={{this.sources}}
+                    <collection.Field
+                      @format="full"
+                      @name="policy"
+                      @onSet={{fn this.setMapping "policy"}}
+                      @title={{i18n "salesforce.guided_sync.existing_value"}}
+                      @type="select"
+                      @validation="required"
+                      as |field|
+                    >
+                      <field.Control as |select|>
+                        <select.Option
+                          @value="keep"
+                        >{{this.providerName}}</select.Option>
+                        <select.Option @value="overwrite">{{i18n
+                            "salesforce.guided_sync.overwrite"
+                          }}</select.Option>
+                      </field.Control>
+                    </collection.Field>
+                    <form.Button
+                      class="btn-transparent salesforce-sync-configuration__remove"
+                      data-test-remove-mapping={{mapping.id}}
+                      @action={{fn this.removeMapping index}}
+                      @icon="trash-can"
+                      @title="salesforce.guided_sync.remove_mapping"
                     />
-                  </collection.Field>
-                  <collection.Field
-                    @format="full"
-                    @name="policy"
-                    @onSet={{fn this.setMapping "policy"}}
-                    @title={{i18n "salesforce.guided_sync.existing_value"}}
-                    @type="select"
-                    @validation="required"
-                    as |field|
-                  >
-                    <field.Control as |select|>
-                      <select.Option
-                        @value="keep"
-                      >{{this.providerName}}</select.Option>
-                      <select.Option @value="overwrite">{{i18n
-                          "salesforce.guided_sync.overwrite"
-                        }}</select.Option>
-                    </field.Control>
-                  </collection.Field>
+                  </div>
+                </form.Collection>
+                <div class="salesforce-sync-configuration__mapping-actions">
                   <form.Button
-                    class="btn-transparent salesforce-sync-configuration__remove"
-                    data-test-remove-mapping={{mapping.id}}
-                    @action={{fn this.removeMapping index}}
-                    @icon="trash-can"
-                    @title="salesforce.guided_sync.remove_mapping"
+                    class="btn-flat"
+                    data-test-add-mapping
+                    @action={{this.addMapping}}
+                    @icon="plus"
+                    @label="salesforce.guided_sync.add_mapping"
+                  />
+                  <form.Button
+                    class="btn-flat"
+                    data-test-refresh-fields
+                    @action={{fn this.refreshFields true}}
+                    @disabled={{this.loadingFields}}
+                    @icon="arrows-rotate"
+                    @label="salesforce.guided_sync.refresh_fields"
                   />
                 </div>
-              </form.Collection>
-              <div class="salesforce-sync-configuration__mapping-actions">
-                <form.Button
-                  class="btn-flat"
-                  data-test-add-mapping
-                  @action={{this.addMapping}}
-                  @icon="plus"
-                  @label="salesforce.guided_sync.add_mapping"
-                />
-                <form.Button
-                  class="btn-flat"
-                  data-test-refresh-fields
-                  @action={{fn this.refreshFields true}}
-                  @disabled={{this.loadingFields}}
-                  @icon="arrows-rotate"
-                  @label="salesforce.guided_sync.refresh_fields"
-                />
-              </div>
-            {{/if}}
-          </DConditionalLoadingSpinner>
+              {{/if}}
+            </DConditionalLoadingSpinner>
+          </form.Container>
         </form.Section>
         <CrmEditorSaveBar
           @submitButton={{form.Submit}}

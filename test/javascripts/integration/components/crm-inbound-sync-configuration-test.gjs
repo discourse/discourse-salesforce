@@ -188,8 +188,8 @@ module(
         [...document.querySelectorAll(".form-kit__section-title")].map(
           (heading) => heading.textContent.trim()
         ),
-        ["What to pull", "When to pull", "Fields to pull"],
-        "asks what, then when, then which fields"
+        ["When to pull", "What to pull"],
+        "asks when, then what and which fields"
       );
       assert
         .dom(".d-page-subheader__title")

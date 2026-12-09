@@ -4,9 +4,12 @@ import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { cancel, next } from "@ember/runloop";
 import { service } from "@ember/service";
+import { trustHTML } from "@ember/template";
 import Form from "discourse/components/form";
 import DTooltip from "discourse/float-kit/components/d-tooltip";
 import { ajax } from "discourse/lib/ajax";
+import getURL from "discourse/lib/get-url";
+import { escapeExpression } from "discourse/lib/utilities";
 import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
@@ -45,7 +48,6 @@ export default class CrmOutboundSyncConfiguration extends Component {
   @tracked configuration = structuredClone(
     this.args.record || createSyncConfiguration(this.args.targets?.[0])
   );
-  @tracked createdGroups = [];
   @tracked hasCustomName = Boolean(
     this.configuration.name && this.configuration.name !== this.defaultTitle
   );
@@ -96,23 +98,25 @@ export default class CrmOutboundSyncConfiguration extends Component {
   }
 
   get groups() {
-    return [...(this.args.groups || []), ...this.createdGroups].reduce(
-      (groups, group) => {
-        if (!groups.some((item) => String(item.id) === String(group.id))) {
-          groups.push({
-            ...group,
-            label: Number.isInteger(group.user_count)
-              ? i18n(`${PREFIX}.group_option`, {
-                  name: group.name,
-                  count: group.user_count,
-                })
-              : group.name,
-          });
-        }
-        return groups;
-      },
-      []
-    );
+    return (this.args.groups || []).reduce((groups, group) => {
+      if (!groups.some((item) => String(item.id) === String(group.id))) {
+        groups.push({
+          ...group,
+          label: Number.isInteger(group.user_count)
+            ? i18n(`${PREFIX}.group_option`, {
+                name: group.name,
+                count: group.user_count,
+              })
+            : group.name,
+        });
+      }
+      return groups;
+    }, []);
+  }
+
+  get groupHelpText() {
+    const link = `<a href="${getURL("/g/custom/new?source=crm")}" rel="noopener noreferrer" target="_blank" data-test-new-group-link><span>${escapeExpression(i18n(`${PREFIX}.new_group`))}</span></a>`;
+    return trustHTML(i18n(`${PREFIX}.new_group_help`, { create_link: link }));
   }
 
   get selectedGroups() {
@@ -222,11 +226,6 @@ export default class CrmOutboundSyncConfiguration extends Component {
         ? "save_and_send"
         : "save_changes"
     }`;
-  }
-
-  @action
-  rememberGroup(group) {
-    this.createdGroups = [...this.createdGroups, group];
   }
 
   @action
@@ -545,6 +544,7 @@ export default class CrmOutboundSyncConfiguration extends Component {
           <div class="salesforce-sync-configuration__scope-fields">
             <form.Field
               @format="full"
+              @helpText={{this.groupHelpText}}
               @name="group_ids"
               @title={{i18n "salesforce.guided_sync.group"}}
               @type="custom"
@@ -555,7 +555,6 @@ export default class CrmOutboundSyncConfiguration extends Component {
                 <CrmGroupSelect
                   @groups={{this.groups}}
                   @onChange={{this.selectGroups}}
-                  @onCreated={{this.rememberGroup}}
                   @selection={{this.selectedGroups}}
                 />
               </field.Control>

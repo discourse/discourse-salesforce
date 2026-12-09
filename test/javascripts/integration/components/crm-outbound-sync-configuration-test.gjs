@@ -11,7 +11,6 @@ import {
 } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import sinon from "sinon";
-import ModalContainer from "discourse/components/modal-container";
 import DialogHolder from "discourse/dialog-holder/components/dialog-holder";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender from "discourse/tests/helpers/create-pretender";
@@ -405,107 +404,6 @@ module(
         .hasText("Send users as contacts", "recognizes the shortened default");
       await selectSyncGroups(groupName);
       assert.dom(".d-page-subheader__title").hasText(this.record.name);
-    });
-
-    test("creates a group in a modal and adds it to the selected groups", async function (assert) {
-      pretender.post("/admin/groups", (request) => {
-        assert.strictEqual(
-          new URLSearchParams(request.requestBody).get("group[name]"),
-          "new_customers",
-          "submits the group name to core"
-        );
-        const params = new URLSearchParams(request.requestBody);
-        assert.deepEqual(
-          Object.fromEntries(
-            [...params].filter(([key]) => key !== "group[name]")
-          ),
-          {
-            "group[visibility_level]": "4",
-            "group[members_visibility_level]": "4",
-            "group[public_admission]": "false",
-            "group[public_exit]": "false",
-            "group[allow_membership_requests]": "false",
-            "group[mentionable_level]": "0",
-            "group[messageable_level]": "0",
-            "group[assignable_level]": "0",
-          },
-          "creates an invite-only group with owner visibility and no posting or assignment access"
-        );
-        return [
-          200,
-          { "Content-Type": "application/json" },
-          JSON.stringify({ basic_group: { id: 1234, name: "new_customers" } }),
-        ];
-      });
-      await render(
-        <template>
-          <CrmOutboundSyncConfiguration
-            @targets={{this.targets}}
-            @groups={{this.groups}}
-          /><ModalContainer />
-        </template>
-      );
-      await selectSyncGroups("customers", "partners");
-      if (!find("[data-test-create-group]")) {
-        await click('[data-name="group_ids"] .d-multi-select-trigger');
-      }
-      await click("[data-test-create-group]");
-      await fillInput(
-        '.salesforce-create-group-modal [data-name="name"] input',
-        "new_customers"
-      );
-      await click('.salesforce-create-group-modal button[type="submit"]');
-      assert
-        .dom(".salesforce-create-group-modal")
-        .doesNotExist("closes after creation");
-      assert
-        .dom('[data-name="group_ids"] .d-multi-select-trigger__selected-item')
-        .exists(
-          { count: 3 },
-          "preserves existing selections and adds the group"
-        );
-      assert
-        .dom('[data-name="group_ids"]')
-        .includesText("new_customers", "selects the created group");
-    });
-
-    test("group creation errors keep the modal open and cancel preserves the selection", async function (assert) {
-      pretender.post("/admin/groups", () => [
-        422,
-        { "Content-Type": "application/json" },
-        JSON.stringify({ errors: ["Name has already been taken"] }),
-      ]);
-      await render(
-        <template>
-          <CrmOutboundSyncConfiguration
-            @targets={{this.targets}}
-            @groups={{this.groups}}
-          /><ModalContainer />
-        </template>
-      );
-      await selectSyncGroups("customers");
-      if (!find("[data-test-create-group]")) {
-        await click('[data-name="group_ids"] .d-multi-select-trigger');
-      }
-      await click("[data-test-create-group]");
-      await fillInput(
-        '.salesforce-create-group-modal [data-name="name"] input',
-        "customers"
-      );
-      await click('.salesforce-create-group-modal button[type="submit"]');
-      assert
-        .dom(".salesforce-create-group-modal .alert-error")
-        .includesText(
-          "Name has already been taken",
-          "shows the core validation error"
-        );
-      await click(".salesforce-create-group-modal .btn-transparent");
-      assert
-        .dom('[data-name="group_ids"] .d-multi-select-trigger__selected-item')
-        .exists({ count: 1 }, "cancel does not change selected groups");
-      assert
-        .dom('[data-name="group_ids"]')
-        .includesText("customers", "keeps the original group");
     });
 
     test("empty groups remain saveable", async function (assert) {

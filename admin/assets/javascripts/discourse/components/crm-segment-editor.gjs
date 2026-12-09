@@ -1,16 +1,21 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { fn } from "@ember/helper";
+import { fn, hash } from "@ember/helper";
 import { action } from "@ember/object";
 import { cancel } from "@ember/runloop";
 import { service } from "@ember/service";
+import { trustHTML } from "@ember/template";
 import Form from "discourse/components/form";
+import { ajax } from "discourse/lib/ajax";
+import { popupAjaxError } from "discourse/lib/ajax-error";
 import discourseDebounce from "discourse/lib/debounce";
+import getURL from "discourse/lib/get-url";
+import { escapeExpression } from "discourse/lib/utilities";
+import GroupChooser from "discourse/select-kit/components/group-chooser";
 import { gt } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DMultiSelect from "discourse/ui-kit/d-multi-select";
 import { i18n } from "discourse-i18n";
-import CrmCreateGroupModal from "discourse/plugins/discourse-salesforce/discourse/components/crm-create-group-modal";
 import CrmEditorSaveBar from "discourse/plugins/discourse-salesforce/discourse/components/crm-editor-save-bar";
 import CrmFlair from "discourse/plugins/discourse-salesforce/discourse/components/crm-flair";
 import SyncConfigurationHeading from "discourse/plugins/discourse-salesforce/discourse/components/sync-configuration-heading";
@@ -30,9 +35,8 @@ const PREVIEW_DELAY = 300;
 
 export default class CrmSegmentEditor extends Component {
   @service a11y;
-  @service modal;
 
-  @tracked createdGroups = [];
+  @tracked foundGroups = [];
   @tracked preview;
   @tracked segment = structuredClone(this.args.record);
   formData = this.segment;
@@ -61,7 +65,7 @@ export default class CrmSegmentEditor extends Component {
   get groups() {
     return [
       ...new Map(
-        [...this.args.groups, ...this.createdGroups].map((group) => [
+        [...this.args.groups, ...this.foundGroups].map((group) => [
           String(group.id),
           group,
         ])
@@ -69,16 +73,19 @@ export default class CrmSegmentEditor extends Component {
     ];
   }
 
-  get selectedGroupName() {
-    return (
-      this.groups.find(
-        (group) => String(group.id) === String(this.segment.group_id)
-      )?.name ?? i18n(`${PREFIX}.choose_group`)
-    );
-  }
-
   get syncGroups() {
     return this.groups.filter((group) => !group.automatic);
+  }
+
+  get selectedGroupIds() {
+    return this.segment.group_id ? [this.segment.group_id] : [];
+  }
+
+  get groupHelpText() {
+    const link = `<a href="${getURL("/g/custom/new?source=crm")}" rel="noopener noreferrer" target="_blank" data-test-new-group-link><span>${escapeExpression(i18n("salesforce.guided_sync.new_group"))}</span></a>`;
+    return trustHTML(
+      i18n("salesforce.guided_sync.new_group_help", { create_link: link })
+    );
   }
 
   get selectedFlairGroups() {
@@ -201,10 +208,13 @@ export default class CrmSegmentEditor extends Component {
   }
 
   @action
-  createGroup() {
-    this.modal.show(CrmCreateGroupModal, {
-      model: { onCreated: this.groupCreated },
-    });
+  async refreshGroups() {
+    try {
+      const result = await ajax("/salesforce/admin/guided-sync/segments.json");
+      this.foundGroups = result.groups;
+    } catch (error) {
+      popupAjaxError(error);
+    }
   }
 
   @action
@@ -231,17 +241,8 @@ export default class CrmSegmentEditor extends Component {
   }
 
   @action
-  groupCreated(group) {
-    this.createdGroups = [...this.createdGroups, group];
-    this.selectGroup(group.id);
-    this.a11y.announce(
-      i18n("salesforce.guided_sync.group_created", { name: group.name })
-    );
-  }
-
-  @action
-  selectGroup(value) {
-    const groupId = value == null ? null : Number(value);
+  selectGroup(ids) {
+    const groupId = ids[0] ?? null;
     if (String(groupId) === String(this.segment.group_id)) {
       return;
     }
@@ -589,28 +590,26 @@ export default class CrmSegmentEditor extends Component {
             <form.Field
               @format="large"
               @description={{i18n "salesforce.guided_sync.segments.group_help"}}
+              @helpText={{this.groupHelpText}}
               @name="group_id"
               @showOptional={{false}}
-              @onSet={{this.selectGroup}}
               @title={{i18n "salesforce.guided_sync.segments.group"}}
-              @type="menu"
+              @type="custom"
               as |field|
             >
-              <field.Control @selection={{this.selectedGroupName}} as |menu|>
-                {{#if this.segment.group_id}}
-                  <menu.Item data-test-clear-group @value={{null}}>{{i18n
-                      "salesforce.guided_sync.segments.no_group"
-                    }}</menu.Item>
-                {{/if}}
-                {{#each this.syncGroups key="id" as |group|}}
-                  <menu.Item @value={{group.id}}>{{group.name}}</menu.Item>
-                {{/each}}
-                <menu.Divider />
-                <menu.Item
-                  data-test-create-group
-                  @action={{this.createGroup}}
-                  @icon="plus"
-                >{{i18n "salesforce.guided_sync.create_group"}}</menu.Item>
+              <field.Control>
+                <GroupChooser
+                  @content={{this.syncGroups}}
+                  @onChange={{this.selectGroup}}
+                  @onOpen={{this.refreshGroups}}
+                  @options={{hash
+                    caretDownIcon="angle-down"
+                    caretUpIcon="angle-up"
+                    maximum=1
+                    none="salesforce.guided_sync.segments.choose_group"
+                  }}
+                  @value={{this.selectedGroupIds}}
+                />
               </field.Control>
             </form.Field>
             {{#if this.segment.group_id}}

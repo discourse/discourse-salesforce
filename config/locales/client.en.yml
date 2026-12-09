@@ -301,10 +301,9 @@ en:
         scope_title: "Who to send"
         scope_description: "If a member leaves all selected groups, their record stops updating but isn’t removed."
         group: "Discourse groups"
-        create_group: "Create a group"
-        group_name: "Group name"
-        group_created: "Group %{name} created and selected."
-        create_group_help: "Creates an invite-only group with group-owner visibility for the group and its members. Mentions, messages, and assignments are disabled. The group remains if you cancel this setup. You can manage members and settings from Groups."
+        new_group: "Create a new group"
+        new_group_help: "%{create_link} in a new tab, then pick it here once it’s saved."
+        private_group_notice: "This group was defaulted to private because you’re coming from the CRM: only group owners can see it and its members, and people can only join by invitation. You can change this below."
         group_option: "%{name} · %{count} members"
         target: "Create or update"
         targets:

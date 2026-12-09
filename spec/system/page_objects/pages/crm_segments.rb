@@ -48,17 +48,19 @@ module PageObjects
       end
 
       def choose_group(group)
-        form.field("group_id").select(group.id)
+        group_chooser.expand
+        group_chooser.select_row_by_value(group.id)
         self
       end
 
       def has_group?(group)
-        form.field("group_id").has_value?(group.id.to_s)
+        group_chooser.has_selected_names?(group.name)
       end
 
       def clear_group
-        form.field("group_id").component.find(".form-kit__control-menu-trigger").click
-        find("[data-test-clear-group]").click
+        group_chooser.expand
+        group_chooser.clear
+        group_chooser.collapse
         self
       end
 
@@ -175,6 +177,10 @@ module PageObjects
 
       def form
         PageObjects::Components::FormKit.new(".crm-segment-form")
+      end
+
+      def group_chooser
+        PageObjects::Components::SelectKit.new('[data-name="group_id"] .group-chooser')
       end
     end
   end

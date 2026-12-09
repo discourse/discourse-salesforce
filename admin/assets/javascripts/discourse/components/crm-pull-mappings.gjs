@@ -1,6 +1,7 @@
 import Component from "@glimmer/component";
 import { fn } from "@ember/helper";
 import { action } from "@ember/object";
+import DTooltip from "discourse/float-kit/components/d-tooltip";
 import { eq } from "discourse/truth-helpers";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
@@ -103,6 +104,7 @@ export default class CrmPullMappings extends Component {
 
   <template>
     <DConditionalLoadingSpinner
+      class="salesforce-sync-configuration__mappings"
       data-test-pull-fields-loading
       aria-busy={{@loading}}
       @condition={{@loading}}
@@ -124,101 +126,107 @@ export default class CrmPullMappings extends Component {
         </div>
         {{#unless @storeOnly}}
           <div class="salesforce-sync-configuration__locked-mapping">
-            <span>{{dIcon "lock"}} <code>{{@emailField}}</code></span>
+            <span>
+              {{dIcon "lock"}}
+              <code>{{@emailField}}</code>
+              <DTooltip
+                aria-label={{this.matchingHelp}}
+                @icon="far-circle-question"
+                @identifier="salesforce-pull-matching"
+              >
+                <:content>{{this.matchingHelp}}</:content>
+              </DTooltip>
+            </span>
             <span class="salesforce-sync-configuration__mapping-arrow">{{dIcon
                 "arrow-right"
               }}</span>
             <span>{{i18n "salesforce.guided_sync.email"}}</span>
             <span>{{i18n "salesforce.guided_sync.fixed_mapping"}}</span>
-            <p
-              class="salesforce-sync-configuration__email-help"
-            >{{this.matchingHelp}}</p>
           </div>
         {{/unless}}
-        <div
-          class="salesforce-sync-configuration__mapping-list"
+        <@form.Collection
           id="control-{{@name}}"
+          @name={{@name}}
+          as |collection index row|
         >
-          <@form.Collection @name={{@name}} as |collection index row|>
-            <div
-              class="salesforce-sync-configuration__mapping-row"
-              data-test-mapping={{row.source}}
+          <div
+            class="salesforce-sync-configuration__mapping-row"
+            data-test-mapping={{row.source}}
+          >
+            <collection.Field
+              @description={{if
+                (eq row.moved "source")
+                (i18n "salesforce.guided_sync.pull.field_moved")
+              }}
+              @format="full"
+              @name="source"
+              @onSet={{fn this.setRow "source"}}
+              @title={{i18n "salesforce.guided_sync.salesforce_field"}}
+              @type="menu"
+              @validate={{this.validateSource}}
+              @validation="required"
+              as |field|
             >
+              <CrmFieldMenu
+                @control={{field.Control}}
+                @describe={{this.describeField}}
+                @fields={{@fields}}
+                @mappingId={{row.id}}
+                @value={{row.source}}
+              />
+            </collection.Field>
+            {{#unless @storeOnly}}
+              <span class="salesforce-sync-configuration__mapping-arrow">{{dIcon
+                  "arrow-right"
+                }}</span>
               <collection.Field
                 @description={{if
-                  (eq row.moved "source")
-                  (i18n "salesforce.guided_sync.pull.field_moved")
+                  (eq row.moved "destination")
+                  (i18n "salesforce.guided_sync.pull.destination_moved")
                 }}
                 @format="full"
-                @name="source"
-                @onSet={{fn this.setRow "source"}}
-                @title={{i18n "salesforce.guided_sync.salesforce_field"}}
+                @name="destination"
+                @onSet={{fn this.setRow "destination"}}
+                @title={{i18n "salesforce.guided_sync.discourse_field"}}
                 @type="menu"
-                @validate={{this.validateSource}}
-                @validation="required"
                 as |field|
               >
-                <CrmFieldMenu
+                <CrmDestinationMenu
                   @control={{field.Control}}
-                  @describe={{this.describeField}}
-                  @fields={{@fields}}
-                  @mappingId={{row.id}}
-                  @value={{row.source}}
+                  @destinations={{this.destinationsFor row.source}}
+                  @value={{row.destination}}
                 />
               </collection.Field>
-              {{#unless @storeOnly}}
-                <span
-                  class="salesforce-sync-configuration__mapping-arrow"
-                >{{dIcon "arrow-right"}}</span>
+              {{#if row.destination}}
                 <collection.Field
-                  @description={{if
-                    (eq row.moved "destination")
-                    (i18n "salesforce.guided_sync.pull.destination_moved")
-                  }}
                   @format="full"
-                  @name="destination"
-                  @onSet={{fn this.setRow "destination"}}
-                  @title={{i18n "salesforce.guided_sync.discourse_field"}}
-                  @type="menu"
+                  @name="policy"
+                  @onSet={{fn this.setRow "policy"}}
+                  @title={{i18n "salesforce.guided_sync.pull.existing_value"}}
+                  @type="select"
                   as |field|
                 >
-                  <CrmDestinationMenu
-                    @control={{field.Control}}
-                    @destinations={{this.destinationsFor row.source}}
-                    @value={{row.destination}}
-                  />
+                  <field.Control @includeNone={{false}} as |select|>
+                    <select.Option
+                      @value="overwrite"
+                    >{{this.overwriteLabel}}</select.Option>
+                    <select.Option
+                      @value="keep"
+                    >{{this.keepLabel}}</select.Option>
+                  </field.Control>
                 </collection.Field>
-                {{#if row.destination}}
-                  <collection.Field
-                    @format="full"
-                    @name="policy"
-                    @onSet={{fn this.setRow "policy"}}
-                    @title={{i18n "salesforce.guided_sync.pull.existing_value"}}
-                    @type="select"
-                    as |field|
-                  >
-                    <field.Control @includeNone={{false}} as |select|>
-                      <select.Option
-                        @value="overwrite"
-                      >{{this.overwriteLabel}}</select.Option>
-                      <select.Option
-                        @value="keep"
-                      >{{this.keepLabel}}</select.Option>
-                    </field.Control>
-                  </collection.Field>
-                {{/if}}
-              {{/unless}}
-              <@form.Button
-                class="btn-transparent salesforce-sync-configuration__remove"
-                data-test-remove-mapping={{row.id}}
-                @action={{fn this.removeRow index}}
-                @icon="trash-can"
-                @title="salesforce.guided_sync.remove_mapping"
-              />
-            </div>
-          </@form.Collection>
-        </div>
-        <div class="salesforce-sync-configuration__actions --spread">
+              {{/if}}
+            {{/unless}}
+            <@form.Button
+              class="btn-transparent salesforce-sync-configuration__remove"
+              data-test-remove-mapping={{row.id}}
+              @action={{fn this.removeRow index}}
+              @icon="trash-can"
+              @title="salesforce.guided_sync.remove_mapping"
+            />
+          </div>
+        </@form.Collection>
+        <div class="salesforce-sync-configuration__mapping-actions">
           <@form.Button
             class="btn-flat"
             data-test-add-pull-field

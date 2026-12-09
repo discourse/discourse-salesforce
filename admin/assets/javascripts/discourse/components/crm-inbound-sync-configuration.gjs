@@ -413,20 +413,26 @@ export default class CrmInboundSyncConfiguration extends Component {
           {{#each this.accessWarnings as |warning|}}
             <form.Alert @type="warning">{{warning}}</form.Alert>
           {{/each}}
-          <CrmPullMappings
-            @destinations={{this.destinations}}
-            @emailField={{this.target.emailField}}
-            @error={{this.fields.error}}
-            @fields={{this.fields.items}}
-            @form={{form}}
-            @loading={{this.fields.loading}}
-            @name="pull_mappings"
-            @onChange={{this.setRows}}
-            @onRefresh={{this.refreshFields}}
-            @providerName={{this.target.name}}
-            @rows={{this.configuration.pull_mappings}}
-            @storeOnly={{this.target.storeOnly}}
-          />
+          <form.Container
+            @direction="column"
+            @format="full"
+            @title={{i18n "salesforce.guided_sync.mapping_title"}}
+          >
+            <CrmPullMappings
+              @destinations={{this.destinations}}
+              @emailField={{this.target.emailField}}
+              @error={{this.fields.error}}
+              @fields={{this.fields.items}}
+              @form={{form}}
+              @loading={{this.fields.loading}}
+              @name="pull_mappings"
+              @onChange={{this.setRows}}
+              @onRefresh={{this.refreshFields}}
+              @providerName={{this.target.name}}
+              @rows={{this.configuration.pull_mappings}}
+              @storeOnly={{this.target.storeOnly}}
+            />
+          </form.Container>
         </form.Section>
         <CrmEditorSaveBar
           @submitButton={{form.Submit}}

@@ -88,8 +88,7 @@
 
 .salesforce-sync-configuration__mapping-row .form-kit__control-menu-trigger,
 .salesforce-field-menu .form-kit__control-menu-trigger,
-.salesforce-source-menu .form-kit__control-menu-trigger,
-.crm-segment-editor .form-kit__control-menu-trigger {
+.salesforce-source-menu .form-kit__control-menu-trigger {
   display: flex;
   justify-content: space-between;
   width: 100%;
@@ -114,22 +113,29 @@
 }
 
 .salesforce-sync-configuration {
+  &__mappings {
+    width: 100%;
+  }
+
   &__mapping-headings {
     display: none;
-    color: var(--primary-medium);
-    font-size: var(--font-down-1);
-    font-weight: var(--token-font-weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
-    padding-block: var(--space-3);
-    border-block-end: 1px solid var(--token-color-border-default);
+    color: var(--primary-high);
+    padding-block-end: var(--space-2);
+    margin-block-end: var(--space-2);
+    border-bottom: var(--d-table-border-top-height) solid
+      var(--table-border-color);
   }
 
   &__locked-mapping {
     display: grid;
     gap: var(--space-2);
+    padding-block-end: var(--space-4);
     color: var(--primary-medium);
-    margin-block: var(--space-2);
+
+    @include viewport.until(md) {
+      margin-block-end: var(--space-4);
+      border-block-end: 1px solid var(--token-color-border-default);
+    }
 
     code {
       background: none;
@@ -137,37 +143,35 @@
     }
   }
 
-  &__mapping-arrow {
-    display: none;
-    color: var(--primary-medium);
-    justify-self: center;
-    align-self: center;
-  }
-
   &__email-help {
-    grid-column: 1 / -1;
-    margin: 0;
     color: var(--primary-high);
     font-size: var(--font-down-1);
   }
 
-  &__mapping-list {
-    display: grid;
-    width: 100%;
+  &__mapping-arrow {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    color: var(--primary-medium);
+  }
 
-    // Rows have their own padding and divider, so FormKit's collection gutter would double the gap.
-    .form-kit__collection {
-      gap: 0;
-    }
+  &__mapping-source {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
   }
 
   &__mapping-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-3);
-    padding-block: var(--space-3);
-    border-block-end: 1px solid var(--token-color-border-default);
     align-items: start;
+
+    @include viewport.until(md) {
+      padding-block-end: var(--space-4);
+      border-block-end: 1px solid var(--token-color-border-default);
+    }
 
     > .form-kit__field {
       grid-column: 1;
@@ -176,36 +180,16 @@
     }
   }
 
-  &__mapping-source {
-    display: grid;
-    gap: var(--space-2);
-    min-width: 0;
-
-    .form-kit__field {
-      margin: 0;
-      min-width: 0;
-    }
-  }
-
   &__remove {
     grid-column: 2;
     grid-row: 1;
-    justify-self: center;
-    align-self: start;
-    width: 2.5rem;
-    min-height: 2.5rem;
   }
 
-  &__actions {
+  &__mapping-actions {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
-    margin-block: var(--space-5);
-
-    &.--spread {
-      justify-content: space-between;
-    }
+    gap: var(--space-2);
+    margin-block-start: var(--space-1);
   }
 
   @include viewport.from(lg) {
@@ -217,31 +201,33 @@
         minmax(0, 1fr) 1.75em minmax(0, 1fr) minmax(0, 0.7fr)
         2em;
       gap: var(--space-3);
-      align-items: start;
+      align-items: end;
     }
 
     &__mapping-arrow {
-      display: inline-flex;
+      display: flex;
     }
 
     &__mapping-row > &__mapping-arrow {
-      align-self: start;
-      align-items: center;
-      min-height: 2.5rem;
+      min-height: 2.25em;
     }
 
-    &__mapping-row > .form-kit__field {
-      grid-column: auto;
+    &__email-help {
+      grid-column: 1 / -1;
     }
 
-    &__mapping-row .form-kit__container-title {
-      display: none;
+    &__mapping-row {
+      > .form-kit__field {
+        grid-column: auto;
+      }
+
+      .form-kit__container-title {
+        display: none;
+      }
     }
 
     &__remove {
       grid-column: 5;
-      width: auto;
-      margin: 0;
     }
   }
 }

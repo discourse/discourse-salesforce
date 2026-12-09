@@ -653,9 +653,7 @@ export default class CrmOutboundSyncConfiguration extends Component {
             {{else}}
               <div class="salesforce-sync-configuration__mapping-headings">
                 <span>{{i18n "salesforce.guided_sync.discourse_field"}}</span>
-                <span
-                  class="salesforce-sync-configuration__arrow-heading"
-                ></span>
+                <span></span>
                 <span>{{i18n "salesforce.guided_sync.salesforce_field"}}</span>
                 <span>{{i18n "salesforce.guided_sync.existing_value"}}
                   <DTooltip
@@ -677,115 +675,114 @@ export default class CrmOutboundSyncConfiguration extends Component {
                 >{{dIcon "arrow-right"}}</span>
                 <code>{{this.emailField}}</code>
                 <span>{{i18n "salesforce.guided_sync.fixed_mapping"}}</span>
-                <p class="salesforce-sync-configuration__email-help">{{i18n
-                    "salesforce.guided_sync.matching_help"
-                  }}</p>
+                <div class="salesforce-sync-configuration__email-help">
+                  {{i18n "salesforce.guided_sync.matching_help"}}
+                </div>
               </div>
-              <div
-                class="salesforce-sync-configuration__mapping-list"
+              <form.Collection
                 id="control-mappings"
+                @name="mappings"
+                as |collection index mapping|
               >
-                <form.Collection @name="mappings" as |collection index mapping|>
-                  <div
-                    class="salesforce-sync-configuration__mapping-row"
-                    data-test-mapping={{mapping.id}}
-                  >
-                    <div class="salesforce-sync-configuration__mapping-source">
-                      <collection.Field
-                        @format="full"
-                        @name="source"
-                        @onSet={{fn this.setMapping "source"}}
-                        @validate={{this.validateSource}}
-                        @title={{i18n "salesforce.guided_sync.discourse_field"}}
-                        @type="menu"
-                        @validation="required"
-                        as |field|
-                      >
-                        <CrmSourceMenu
-                          @control={{field.Control}}
-                          @sources={{this.sources}}
-                          @value={{mapping.source}}
-                        />
-                      </collection.Field>
-                      {{#if (eq mapping.source "static")}}
-                        <collection.Field
-                          @format="full"
-                          @name="value"
-                          @showTitle={{false}}
-                          @onSet={{fn this.setMapping "value"}}
-                          @validate={{this.validateStaticValue}}
-                          @title={{i18n "salesforce.guided_sync.static_value"}}
-                          @type="input"
-                          @validation="required"
-                          as |field|
-                        >
-                          <field.Control
-                            aria-label={{i18n
-                              "salesforce.guided_sync.static_value"
-                            }}
-                            maxlength="1000"
-                            placeholder={{i18n
-                              "salesforce.guided_sync.static_value"
-                            }}
-                          />
-                        </collection.Field>
-                      {{/if}}
-                    </div>
-                    <span
-                      class="salesforce-sync-configuration__mapping-arrow"
-                    >{{dIcon "arrow-right"}}</span>
+                <div
+                  class="salesforce-sync-configuration__mapping-row"
+                  data-test-mapping={{mapping.id}}
+                >
+                  <div class="salesforce-sync-configuration__mapping-source">
                     <collection.Field
-                      @description={{if
-                        mapping.moved
-                        (i18n "salesforce.guided_sync.field_moved")
-                      }}
                       @format="full"
-                      @name="destination"
-                      @onSet={{fn this.setMapping "destination"}}
-                      @validate={{this.validateDestination}}
-                      @title={{i18n "salesforce.guided_sync.salesforce_field"}}
+                      @name="source"
+                      @onSet={{fn this.setMapping "source"}}
+                      @validate={{this.validateSource}}
+                      @title={{i18n "salesforce.guided_sync.discourse_field"}}
                       @type="menu"
                       @validation="required"
                       as |field|
                     >
-                      <CrmFieldMenu
+                      <CrmSourceMenu
                         @control={{field.Control}}
-                        @value={{mapping.destination}}
-                        @fields={{this.fields}}
-                        @mappings={{this.configuration.mappings}}
-                        @mappingId={{mapping.id}}
                         @sources={{this.sources}}
+                        @value={{mapping.source}}
                       />
                     </collection.Field>
-                    <collection.Field
-                      @format="full"
-                      @name="policy"
-                      @onSet={{fn this.setMapping "policy"}}
-                      @title={{i18n "salesforce.guided_sync.existing_value"}}
-                      @type="select"
-                      @validation="required"
-                      as |field|
-                    >
-                      <field.Control as |select|>
-                        <select.Option
-                          @value="keep"
-                        >{{this.providerName}}</select.Option>
-                        <select.Option @value="overwrite">{{i18n
-                            "salesforce.guided_sync.overwrite"
-                          }}</select.Option>
-                      </field.Control>
-                    </collection.Field>
-                    <form.Button
-                      class="btn-transparent salesforce-sync-configuration__remove"
-                      data-test-remove-mapping={{mapping.id}}
-                      @action={{fn this.removeMapping index}}
-                      @icon="trash-can"
-                      @title="salesforce.guided_sync.remove_mapping"
-                    />
+                    {{#if (eq mapping.source "static")}}
+                      <collection.Field
+                        @format="full"
+                        @name="value"
+                        @showTitle={{false}}
+                        @onSet={{fn this.setMapping "value"}}
+                        @validate={{this.validateStaticValue}}
+                        @title={{i18n "salesforce.guided_sync.static_value"}}
+                        @type="input"
+                        @validation="required"
+                        as |field|
+                      >
+                        <field.Control
+                          aria-label={{i18n
+                            "salesforce.guided_sync.static_value"
+                          }}
+                          maxlength="1000"
+                          placeholder={{i18n
+                            "salesforce.guided_sync.static_value"
+                          }}
+                        />
+                      </collection.Field>
+                    {{/if}}
                   </div>
-                </form.Collection>
-              </div>
-              <div class="salesforce-sync-configuration__actions --spread">
+                  <span
+                    class="salesforce-sync-configuration__mapping-arrow"
+                  >{{dIcon "arrow-right"}}</span>
+                  <collection.Field
+                    @description={{if
+                      mapping.moved
+                      (i18n "salesforce.guided_sync.field_moved")
+                    }}
+                    @format="full"
+                    @name="destination"
+                    @onSet={{fn this.setMapping "destination"}}
+                    @validate={{this.validateDestination}}
+                    @title={{i18n "salesforce.guided_sync.salesforce_field"}}
+                    @type="menu"
+                    @validation="required"
+                    as |field|
+                  >
+                    <CrmFieldMenu
+                      @control={{field.Control}}
+                      @value={{mapping.destination}}
+                      @fields={{this.fields}}
+                      @mappings={{this.configuration.mappings}}
+                      @mappingId={{mapping.id}}
+                      @sources={{this.sources}}
+                    />
+                  </collection.Field>
+                  <collection.Field
+                    @format="full"
+                    @name="policy"
+                    @onSet={{fn this.setMapping "policy"}}
+                    @title={{i18n "salesforce.guided_sync.existing_value"}}
+                    @type="select"
+                    @validation="required"
+                    as |field|
+                  >
+                    <field.Control as |select|>
+                      <select.Option
+                        @value="keep"
+                      >{{this.providerName}}</select.Option>
+                      <select.Option @value="overwrite">{{i18n
+                          "salesforce.guided_sync.overwrite"
+                        }}</select.Option>
+                    </field.Control>
+                  </collection.Field>
+                  <form.Button
+                    class="btn-transparent salesforce-sync-configuration__remove"
+                    data-test-remove-mapping={{mapping.id}}
+                    @action={{fn this.removeMapping index}}
+                    @icon="trash-can"
+                    @title="salesforce.guided_sync.remove_mapping"
+                  />
+                </div>
+              </form.Collection>
+              <div class="salesforce-sync-configuration__mapping-actions">
                 <form.Button
                   class="btn-flat"
                   data-test-add-mapping

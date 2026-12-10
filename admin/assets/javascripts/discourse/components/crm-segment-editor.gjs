@@ -41,6 +41,7 @@ export default class CrmSegmentEditor extends Component {
   @tracked segment = structuredClone(this.args.record);
   formData = this.segment;
 
+  #closing = false;
   #form;
   #nextConditionId =
     Math.max(0, ...this.segment.conditions.map((item) => Number(item.id))) + 1;
@@ -56,6 +57,14 @@ export default class CrmSegmentEditor extends Component {
     super.willDestroy(...arguments);
     this.#previewRequest++;
     cancel(this.#previewTimer);
+  }
+
+  get isNew() {
+    return !this.args.record?.id;
+  }
+
+  get isDirty() {
+    return this.#form?.isDirty;
   }
 
   get title() {
@@ -173,9 +182,9 @@ export default class CrmSegmentEditor extends Component {
   }
 
   get submitLabel() {
-    return this.args.record?.id
-      ? "salesforce.guided_sync.save_changes"
-      : `${PREFIX}.save`;
+    return this.isNew
+      ? `${PREFIX}.create`
+      : "salesforce.guided_sync.save_changes";
   }
 
   @action
@@ -192,8 +201,14 @@ export default class CrmSegmentEditor extends Component {
   }
 
   @action
-  allowNavigation() {
-    return false;
+  confirmLeave() {
+    return !this.#closing;
+  }
+
+  @action
+  close() {
+    this.#closing = true;
+    return this.args.onClose?.();
   }
 
   @action
@@ -297,7 +312,9 @@ export default class CrmSegmentEditor extends Component {
       return;
     }
     if (await this.args.onSave({ ...this.segment, name: this.title })) {
+      this.#form.commit();
       this.a11y.announce(i18n(`${PREFIX}.saved`));
+      await this.close();
     }
   }
 
@@ -408,7 +425,8 @@ export default class CrmSegmentEditor extends Component {
       <Form
         class="crm-segment-form"
         @data={{this.formData}}
-        @onDirtyCheck={{this.allowNavigation}}
+        @commitOnSubmit={{false}}
+        @onDirtyCheck={{this.confirmLeave}}
         @onRegisterApi={{this.registerForm}}
         @onSubmit={{this.save}}
         @validate={{this.validateSegment}}
@@ -736,8 +754,10 @@ export default class CrmSegmentEditor extends Component {
           @submitButton={{form.Submit}}
           @title={{this.title}}
           @submitLabel={{this.submitLabel}}
+          @isDirty={{this.isDirty}}
+          @isNew={{this.isNew}}
           @onSubmit={{this.submitForm}}
-          @onDiscard={{@onCancel}}
+          @onDiscard={{if @onClose this.close}}
         />
       </Form>
     </div>

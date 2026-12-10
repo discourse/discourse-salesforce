@@ -295,6 +295,92 @@ module(
         .includesText("Website", "keeps the other defaults");
     });
 
+    test("a new pull cancels without confirmation after its defaults are adjusted", async function (assert) {
+      pretender.get("/salesforce/admin/hubspot/properties.json", () =>
+        json({
+          properties: HUBSPOT_PROPERTIES.contact,
+          destinations: DESTINATIONS.filter(({ id }) => id !== "name"),
+        })
+      );
+      this.record = createPullConfiguration({
+        provider: "hubspot",
+        object: "contact",
+      });
+      let closed = 0;
+      this.close = () => closed++;
+      await render(
+        <template>
+          <CrmInboundSyncConfiguration
+            @record={{this.record}}
+            @targets={{this.targets}}
+            @onSave={{this.save}}
+            @onClose={{this.close}}
+          /><DialogHolder />
+        </template>
+      );
+      assert
+        .dom('[data-name="pull_mappings.0.destination"]')
+        .includesText("Don’t copy", "adjusts the default rows");
+      assert
+        .dom(".d-floating-control-bar .btn-default")
+        .hasText("Cancel", "offers to cancel rather than discard changes");
+      assert
+        .dom("#crm-editor-save")
+        .hasText("Create and pull", "offers to create rather than save");
+      await click(".d-floating-control-bar .btn-default");
+      assert.dom(".dialog-body").doesNotExist("has nothing to confirm");
+      assert.strictEqual(closed, 1, "closes immediately");
+
+      await click('[data-name="backfill"] input');
+      assert
+        .dom("#crm-editor-save")
+        .hasText(
+          "Create configuration",
+          "drops the pull when it is turned off"
+        );
+      await click(".d-floating-control-bar .btn-default");
+      assert
+        .dom(".dialog-body")
+        .includesText(
+          "It has not been created yet",
+          "confirms once something was changed"
+        );
+      await click(".dialog-footer .btn-default");
+      assert.strictEqual(closed, 1, "Keep editing preserves the pull");
+    });
+
+    test("a saved pull offers to save only once it has changes", async function (assert) {
+      this.record = {
+        ...createPullConfiguration({ provider: "hubspot", object: "contact" }),
+        id: 7,
+        name: "Pull HubSpot contacts",
+      };
+      let closed = 0;
+      this.close = () => closed++;
+      await render(
+        <template>
+          <CrmInboundSyncConfiguration
+            @record={{this.record}}
+            @targets={{this.targets}}
+            @onSave={{this.save}}
+            @onClose={{this.close}}
+          />
+        </template>
+      );
+      assert
+        .dom(".d-floating-control-bar")
+        .doesNotExist("has nothing to save yet");
+      await click('[data-name="backfill"] input');
+      assert
+        .dom(".d-floating-control-bar .btn-default")
+        .hasText("Discard changes", "offers to discard the changes");
+      assert
+        .dom("#crm-editor-save")
+        .hasText("Save configuration", "offers to save the changes");
+      await click("#crm-editor-save");
+      assert.strictEqual(closed, 1, "closes after saving");
+    });
+
     test("copies fields into compatible Discourse fields and moves duplicates between rows", async function (assert) {
       this.record = {
         ...createPullConfiguration({ provider: "hubspot", object: "contact" }),

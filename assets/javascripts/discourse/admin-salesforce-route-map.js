@@ -4,6 +4,23 @@ export default {
 
   map() {
     this.route("salesforce-activity", { path: "activity" });
-    this.route("salesforce-configurations", { path: "configurations" });
+    this.route(
+      "salesforce-configurations",
+      { path: "configurations" },
+      function () {
+        this.route("users", function () {
+          this.route("new");
+          this.route("edit", { path: "/:id/edit" });
+        });
+        this.route("pulls", function () {
+          this.route("new");
+          this.route("edit", { path: "/:id/edit" });
+        });
+        this.route("segments", function () {
+          this.route("new");
+          this.route("edit", { path: "/:id/edit" });
+        });
+      }
+    );
   },
 };

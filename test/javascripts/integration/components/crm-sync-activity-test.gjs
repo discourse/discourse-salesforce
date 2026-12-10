@@ -65,7 +65,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
       .dom(".crm-sync-activity__configuration a")
       .hasAttribute(
         "href",
-        "/admin/plugins/discourse-salesforce/configurations?configuration=12"
+        "/admin/plugins/discourse-salesforce/configurations/users/12/edit"
       );
     assert.dom(".crm-sync-activity__details").doesNotIncludeText("jane");
     await click("tbody tr:last-child button");
@@ -192,6 +192,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
         {
           id: 7,
           username: null,
+          configuration: { id: 9, name: "Pull companies" },
           provider: "hubspot",
           reason: "missing_companies_summary",
           summary_count: 2,
@@ -238,6 +239,13 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
       .dom("tbody tr:nth-child(6) .crm-sync-activity__reason")
       .hasText("1200 checks found no changes");
     assert.dom("tbody tr:nth-child(6) a").hasText("Scheduled contacts");
+    assert
+      .dom("tbody tr:last-child a")
+      .hasAttribute(
+        "href",
+        "/admin/plugins/discourse-salesforce/configurations/pulls/9/edit",
+        "links a pull to its own page"
+      );
     assert
       .dom("tbody tr:last-child .crm-sync-activity__reason")
       .hasText("2 referenced companies were missing");

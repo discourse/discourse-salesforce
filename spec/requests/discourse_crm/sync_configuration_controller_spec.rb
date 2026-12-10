@@ -57,11 +57,25 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       expect(response.headers["X-Discourse-Route"]).to eq("discourse_crm/sync_configuration/index")
     end
 
+    it "renders the admin application when opening a new or edit page directly" do
+      sign_in(admin)
+
+      %w[users pulls segments].each do |type|
+        get "/admin/plugins/discourse-salesforce/configurations/#{type}/new"
+        expect(response).to have_http_status(:ok)
+
+        get "/admin/plugins/discourse-salesforce/configurations/#{type}/1/edit"
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
     it "rejects non-admin users" do
       sign_in(user)
 
       get "/admin/plugins/discourse-salesforce/configurations"
+      expect(response).to have_http_status(:not_found)
 
+      get "/admin/plugins/discourse-salesforce/configurations/pulls/new"
       expect(response).to have_http_status(:not_found)
     end
   end
@@ -974,6 +988,7 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       expect(DiscourseCrm::SyncConfiguration.all).to be_empty
     end
   end
+
   context "with a HubSpot outbound flow" do
     include_context "with hubspot spec helper"
 

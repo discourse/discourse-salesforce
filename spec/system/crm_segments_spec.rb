@@ -97,6 +97,11 @@ RSpec.describe "Define CRM segments" do
   it "lets an admin define a segment, see who it matches and pick a group for it" do
     segments_page.visit.define_segment
 
+    expect(page).to have_current_path(
+      "/admin/plugins/discourse-salesforce/configurations/segments/new",
+    )
+    expect(segments_page).to have_standalone_page
+    expect(segments_page).to have_save_bar(cancel: "Cancel", save: "Create segment")
     expect(segments_page).to have_no_configuration_selector
 
     segments_page
@@ -139,11 +144,18 @@ RSpec.describe "Define CRM segments" do
   end
 
   it "lets an admin edit a segment's removal and flair settings" do
-    Fabricate(:crm_segment, configuration:, name: "Enterprise customers", group_id: group.id)
+    segment =
+      Fabricate(:crm_segment, configuration:, name: "Enterprise customers", group_id: group.id)
+
+    segments_page.visit.open_segment("Enterprise customers")
+
+    expect(page).to have_current_path(
+      "/admin/plugins/discourse-salesforce/configurations/segments/#{segment.id}/edit",
+    )
+    expect(segments_page).to have_standalone_page
+    expect(segments_page).to have_no_save_bar
 
     segments_page
-      .visit
-      .open_segment("Enterprise customers")
       .enable_removal
       .enable_flair
       .choose_flair_text("company.plan_tier")

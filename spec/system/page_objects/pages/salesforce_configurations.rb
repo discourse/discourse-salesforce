@@ -10,6 +10,26 @@ module PageObjects
         self
       end
 
+      def visit_users_page_for(configuration)
+        page.visit(
+          "/admin/plugins/discourse-salesforce/configurations/users/#{configuration.id}/edit",
+        )
+        self
+      end
+
+      def start_sending_users
+        start_new("users", "[data-test-sync-users]")
+      end
+
+      def return_through_history(steps)
+        page.execute_script("history.go(-#{steps})")
+        self
+      end
+
+      def has_configuration_name?(name)
+        has_css?(".d-page-subheader__title", text: name)
+      end
+
       def start_pull
         start_new("pull", "[data-test-pull-crm]")
       end
@@ -72,6 +92,34 @@ module PageObjects
       def save
         find("#crm-editor-save").click
         self
+      end
+
+      def cancel
+        find(".d-floating-control-bar .btn-default").click
+        self
+      end
+
+      def go_back
+        find(".back-button", text: "Back to configurations").click
+        self
+      end
+
+      def has_standalone_page?
+        has_css?(".back-button", text: "Back to configurations") &&
+          has_no_css?(".admin-plugin-config-page__top-nav-item")
+      end
+
+      def has_save_bar?(cancel:, save:)
+        has_css?(".d-floating-control-bar .btn-default", text: cancel) &&
+          has_css?("#crm-editor-save", text: save)
+      end
+
+      def has_no_save_bar?
+        has_no_css?(".d-floating-control-bar")
+      end
+
+      def has_list?
+        has_css?(".salesforce-sync-configurations")
       end
 
       def has_configuration?(name, type:, scope:)

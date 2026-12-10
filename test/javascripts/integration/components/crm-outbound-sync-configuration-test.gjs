@@ -4,6 +4,7 @@ import {
   fillIn as fillInput,
   find,
   findAll,
+  focus,
   render,
   settled,
   triggerKeyEvent,
@@ -438,7 +439,7 @@ module(
             @targets={{this.targets}}
             @groups={{this.groups}}
             @onSave={{this.save}}
-            @onCancel={{this.cancel}}
+            @onClose={{this.cancel}}
           />
         </template>
       );
@@ -462,39 +463,202 @@ module(
       assert.dom(".d-floating-control-bar .btn-default").isEnabled();
     });
 
-    test("Cancel confirms before discarding configuration changes", async function (assert) {
-      let canceled = 0;
-      this.cancel = () => canceled++;
+    test("a new configuration cancels without confirmation until something is entered", async function (assert) {
+      let closed = 0;
+      this.close = () => closed++;
       await render(
         <template>
           <CrmOutboundSyncConfiguration
             @targets={{this.targets}}
             @groups={{this.groups}}
-            @onCancel={{this.cancel}}
+            @onClose={{this.close}}
           /><DialogHolder />
         </template>
       );
+      assert
+        .dom(".d-floating-control-bar .btn-default")
+        .hasText("Cancel", "offers to cancel rather than discard changes");
+      assert
+        .dom("#crm-editor-save")
+        .hasText("Create and send", "offers to create rather than save");
+      await click(".d-floating-control-bar .btn-default");
+      assert.dom(".dialog-body").doesNotExist("has nothing to confirm");
+      assert.strictEqual(closed, 1, "closes immediately");
+
       await selectSyncGroups("customers");
       await click(".d-floating-control-bar .btn-default");
-      assert.strictEqual(canceled, 0, "does not cancel immediately");
+      assert.strictEqual(closed, 1, "does not close immediately");
+      assert
+        .dom(".dialog-body")
+        .includesText(
+          "It has not been created yet. What you entered will be lost.",
+          "explains that the configuration will not be created"
+        );
+      await click(".dialog-footer .btn-default");
+      assert.strictEqual(closed, 1, "Keep editing preserves the configuration");
+      assert
+        .dom('[data-name="group_ids"]')
+        .includesText("customers", "retains entered values");
+      await click(".d-floating-control-bar .btn-default");
+      await click(".dialog-footer .btn-danger");
+      assert.strictEqual(closed, 2, "only closes after confirmation");
+    });
+
+    test("a saved configuration offers to save or discard only once it has changes", async function (assert) {
+      this.record = {
+        ...createSyncConfiguration(),
+        id: "saved",
+        name: "Lead sync",
+        group_ids: [3],
+        groups: ["partners"],
+      };
+      let closed = 0;
+      this.close = () => closed++;
+      this.save = () => false;
+      await render(
+        <template>
+          <CrmOutboundSyncConfiguration
+            @targets={{this.targets}}
+            @record={{this.record}}
+            @groups={{this.groups}}
+            @onSave={{this.save}}
+            @onClose={{this.close}}
+          /><DialogHolder />
+        </template>
+      );
+      assert
+        .dom(".d-floating-control-bar")
+        .doesNotExist("has nothing to save yet");
+
+      await selectSyncGroups("customers");
+      assert
+        .dom(".d-floating-control-bar .btn-default")
+        .hasText("Discard changes", "offers to discard the changes");
+      assert
+        .dom("#crm-editor-save")
+        .hasText("Save configuration", "offers to save the changes");
+
+      await click("#crm-editor-save");
+      assert
+        .dom(".d-floating-control-bar")
+        .exists("keeps the changes available after a refused save");
+      assert.strictEqual(closed, 0, "stays open after a refused save");
+
+      await click(".d-floating-control-bar .btn-default");
       assert
         .dom(".dialog-body")
         .includesText(
           "Your unsaved configuration changes will be lost.",
           "explains what will be discarded"
         );
-      await click(".dialog-footer .btn-default");
-      assert.strictEqual(
-        canceled,
-        0,
-        "Keep editing preserves the configuration"
-      );
-      assert
-        .dom('[data-name="group_ids"]')
-        .includesText("customers", "retains edited values");
-      await click(".d-floating-control-bar .btn-default");
       await click(".dialog-footer .btn-danger");
-      assert.strictEqual(canceled, 1, "only discards after confirmation");
+      assert.strictEqual(closed, 1, "closes after confirmation");
+    });
+
+    test("closes after a successful save", async function (assert) {
+      let closed = 0;
+      this.close = () => closed++;
+      this.save = () => true;
+      await render(
+        <template>
+          <CrmOutboundSyncConfiguration
+            @targets={{this.targets}}
+            @groups={{this.groups}}
+            @onSave={{this.save}}
+            @onClose={{this.close}}
+          />
+        </template>
+      );
+      await selectSyncGroups("customers");
+      await click("#crm-editor-save");
+      assert.strictEqual(closed, 1, "closes once the save succeeds");
+    });
+
+    test("keeps the save pending until the editor has closed", async function (assert) {
+      const closing = Promise.withResolvers();
+      let saves = 0;
+      this.save = () => {
+        saves++;
+        return true;
+      };
+      this.close = () => closing.promise;
+      await render(
+        <template>
+          <CrmOutboundSyncConfiguration
+            @targets={{this.targets}}
+            @groups={{this.groups}}
+            @onSave={{this.save}}
+            @onClose={{this.close}}
+          />
+        </template>
+      );
+      await selectSyncGroups("customers");
+      find("#crm-editor-save").click();
+      try {
+        await waitUntil(() => saves === 1);
+        await waitUntil(() => find("#crm-editor-save").disabled);
+        find(".salesforce-sync-configuration__form input[type=submit]").click();
+        assert
+          .dom(".d-floating-control-bar .btn-default")
+          .isDisabled("cannot cancel a configuration that was created");
+      } finally {
+        closing.resolve();
+        await settled();
+      }
+      assert.strictEqual(saves, 1, "does not create the configuration twice");
+    });
+
+    test("pressing Enter does not save a configuration that has no changes", async function (assert) {
+      this.record = {
+        ...createSyncConfiguration(),
+        id: "saved",
+        name: "Lead sync",
+        group_ids: [3],
+        groups: ["partners"],
+      };
+      let saves = 0;
+      this.save = () => {
+        saves++;
+        return true;
+      };
+      this.close = () => {};
+      await render(
+        <template>
+          <CrmOutboundSyncConfiguration
+            @targets={{this.targets}}
+            @record={{this.record}}
+            @groups={{this.groups}}
+            @onSave={{this.save}}
+            @onClose={{this.close}}
+          />
+        </template>
+      );
+      find(".salesforce-sync-configuration__form input[type=submit]").click();
+      await settled();
+      assert.strictEqual(saves, 0, "has nothing to save");
+    });
+
+    test("keeps the configuration name focused while typing", async function (assert) {
+      this.save = () => {};
+      await render(
+        <template>
+          <CrmOutboundSyncConfiguration
+            @targets={{this.targets}}
+            @groups={{this.groups}}
+            @onSave={{this.save}}
+          />
+        </template>
+      );
+      await click("[data-test-edit-name]");
+      const selector = '[data-name="name"] input';
+      await focus(selector);
+      await fillInput(selector, "New");
+      assert.dom(selector).isFocused("stays focused after the first change");
+      await fillInput(selector, "New configuration name");
+      assert.dom(selector).isFocused("stays focused after later changes");
+      assert
+        .dom(selector)
+        .hasValue("New configuration name", "keeps what was typed");
     });
 
     test("validates required groups and incomplete rows when Save is clicked", async function (assert) {
@@ -821,11 +985,11 @@ module(
           />
         </template>
       );
-      assert.dom("#crm-editor-save").hasText("Save and send");
+      assert.dom("#crm-editor-save").hasText("Create and send");
       await click('[data-name="backfill"] input');
-      assert.dom("#crm-editor-save").hasText("Save configuration");
+      assert.dom("#crm-editor-save").hasText("Create configuration");
       await click('[data-name="backfill"] input');
-      assert.dom("#crm-editor-save").hasText("Save and send");
+      assert.dom("#crm-editor-save").hasText("Create and send");
       await selectSyncGroups("unknown");
       assert
         .dom('[data-name="backfill"]')

@@ -63,6 +63,7 @@ export default class CrmOutboundSyncConfiguration extends Component {
     target: `${this.configuration.provider || "salesforce"}:${this.configuration.object}`,
   };
 
+  #closing = false;
   #fieldsRequest = 0;
 
   #form;
@@ -79,6 +80,14 @@ export default class CrmOutboundSyncConfiguration extends Component {
   willDestroy() {
     super.willDestroy(...arguments);
     cancel(this.#initialLoad);
+  }
+
+  get isNew() {
+    return !this.args.record?.id;
+  }
+
+  get isDirty() {
+    return this.#form?.isDirty;
   }
 
   get title() {
@@ -218,11 +227,12 @@ export default class CrmOutboundSyncConfiguration extends Component {
   }
 
   get submitLabel() {
-    return `${PREFIX}.${
-      !this.args.record?.id && this.configuration.backfill
-        ? "save_and_send"
-        : "save_changes"
-    }`;
+    if (!this.isNew) {
+      return `${PREFIX}.save_changes`;
+    }
+    return this.configuration.backfill
+      ? `${PREFIX}.create_and_send`
+      : `${PREFIX}.create_configuration`;
   }
 
   @action
@@ -354,7 +364,9 @@ export default class CrmOutboundSyncConfiguration extends Component {
       name: this.title,
     });
     if (result === true) {
+      this.#form.commit();
       this.a11y.announce(i18n(`${PREFIX}.save_success`));
+      await this.close();
     } else if (result?.mappingError) {
       const { index, message } = result.mappingError;
       this.#savedMappingErrorPath = `mappings.${index}.destination`;
@@ -366,8 +378,14 @@ export default class CrmOutboundSyncConfiguration extends Component {
   }
 
   @action
-  allowNavigation() {
-    return false;
+  confirmLeave() {
+    return !this.#closing;
+  }
+
+  @action
+  close() {
+    this.#closing = true;
+    return this.args.onClose?.();
   }
 
   @action
@@ -532,7 +550,8 @@ export default class CrmOutboundSyncConfiguration extends Component {
       <Form
         class="salesforce-sync-configuration__form"
         @data={{this.formData}}
-        @onDirtyCheck={{this.allowNavigation}}
+        @commitOnSubmit={{false}}
+        @onDirtyCheck={{this.confirmLeave}}
         @onRegisterApi={{this.registerForm}}
         @onSubmit={{this.save}}
         @validate={{this.validateConfiguration}}
@@ -818,8 +837,10 @@ export default class CrmOutboundSyncConfiguration extends Component {
           @submitButton={{form.Submit}}
           @title={{this.title}}
           @submitLabel={{this.submitLabel}}
+          @isDirty={{this.isDirty}}
+          @isNew={{this.isNew}}
           @onSubmit={{this.submitForm}}
-          @onDiscard={{@onCancel}}
+          @onDiscard={{if @onClose this.close}}
         />
       </Form>
 

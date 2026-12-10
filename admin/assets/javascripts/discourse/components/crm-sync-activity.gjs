@@ -57,9 +57,11 @@ export default class CrmSyncActivity extends Component {
   outcomeLabel = (attempt) =>
     i18n(`salesforce.activity.outcomes.${attempt.outcome}`);
 
-  configurationUrl = (configuration) =>
+  configurationUrl = (attempt) =>
     getURL(
-      `/admin/plugins/discourse-salesforce/configurations?configuration=${configuration.id}`
+      `/admin/plugins/discourse-salesforce/configurations/${
+        attempt.direction === "inbound" ? "pulls" : "users"
+      }/${attempt.configuration.id}/edit`
     );
 
   usernames = (username) => (username ? [username] : []);
@@ -315,7 +317,7 @@ export default class CrmSyncActivity extends Component {
                 }}
                   {{#if attempt.configuration}}
                     <a
-                      href={{this.configurationUrl attempt.configuration}}
+                      href={{this.configurationUrl attempt}}
                     >{{attempt.configuration.name}}</a>
                   {{else}}
                     {{i18n "salesforce.activity.deleted_configuration"}}
@@ -422,9 +424,7 @@ export default class CrmSyncActivity extends Component {
                           "salesforce.activity.configuration"
                         }}:</strong>
                       <a
-                        href={{this.configurationUrl
-                          this.selected.configuration
-                        }}
+                        href={{this.configurationUrl this.selected}}
                       >{{this.selected.configuration.name}}</a>
                     {{else}}
                       {{i18n "salesforce.activity.deleted_configuration"}}

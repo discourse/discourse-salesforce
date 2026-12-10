@@ -61,6 +61,7 @@ export default class CrmInboundSyncConfiguration extends Component {
   );
   formData = this.configuration;
 
+  #closing = false;
   #form;
   // The row a refused save pointed at; any row edit can resolve it or shift its index.
   #savedMappingErrorPath;
@@ -70,6 +71,14 @@ export default class CrmInboundSyncConfiguration extends Component {
   willDestroy() {
     super.willDestroy(...arguments);
     cancel(this.#initialLoad);
+  }
+
+  get isNew() {
+    return !this.args.record?.id;
+  }
+
+  get isDirty() {
+    return this.#form?.isDirty;
   }
 
   get target() {
@@ -134,9 +143,12 @@ export default class CrmInboundSyncConfiguration extends Component {
   }
 
   get submitLabel() {
-    return !this.args.record?.id && this.configuration.backfill
-      ? `${PREFIX}.save_and_pull`
-      : "salesforce.guided_sync.save_changes";
+    if (!this.isNew) {
+      return "salesforce.guided_sync.save_changes";
+    }
+    return this.configuration.backfill
+      ? `${PREFIX}.create_and_pull`
+      : "salesforce.guided_sync.create_configuration";
   }
 
   @action
@@ -171,7 +183,7 @@ export default class CrmInboundSyncConfiguration extends Component {
         return;
       }
       this.destinations = result.destinations || [];
-      if (!this.args.record?.id) {
+      if (this.isNew) {
         this.#dropUnavailableDestinations();
       }
       this.fields = {
@@ -264,7 +276,9 @@ export default class CrmInboundSyncConfiguration extends Component {
     }
     const result = await this.args.onSave(this.#payload());
     if (result === true) {
+      this.#form.commit();
       this.a11y.announce(i18n("salesforce.guided_sync.save_success"));
+      await this.close();
     } else if (result?.mappingError) {
       const { index, message } = result.mappingError;
       this.#savedMappingErrorPath = `pull_mappings.${index}.destination`;
@@ -276,8 +290,14 @@ export default class CrmInboundSyncConfiguration extends Component {
   }
 
   @action
-  allowNavigation() {
-    return false;
+  confirmLeave() {
+    return !this.#closing;
+  }
+
+  @action
+  close() {
+    this.#closing = true;
+    return this.args.onClose?.();
   }
 
   #payload() {
@@ -300,13 +320,22 @@ export default class CrmInboundSyncConfiguration extends Component {
   // A default row can name a field this site cannot fill, such as a name set by the login provider.
   #dropUnavailableDestinations() {
     const offered = new Set(this.destinations.map(({ id }) => id));
+    const unavailable = (pullMapping) =>
+      pullMapping.destination && !offered.has(pullMapping.destination);
+    if (!this.configuration.pull_mappings.some(unavailable)) {
+      return;
+    }
+    const untouched = !this.isDirty;
     this.setRows(
       this.configuration.pull_mappings.map((pullMapping) =>
-        pullMapping.destination && !offered.has(pullMapping.destination)
+        unavailable(pullMapping)
           ? { ...pullMapping, destination: "" }
           : pullMapping
       )
     );
+    if (untouched) {
+      this.#form.commit();
+    }
   }
 
   <template>
@@ -324,7 +353,8 @@ export default class CrmInboundSyncConfiguration extends Component {
       <Form
         class="crm-pull-configuration__form"
         @data={{this.formData}}
-        @onDirtyCheck={{this.allowNavigation}}
+        @commitOnSubmit={{false}}
+        @onDirtyCheck={{this.confirmLeave}}
         @onRegisterApi={{this.registerForm}}
         @onSubmit={{this.save}}
         @validate={{this.validateConfiguration}}
@@ -430,8 +460,10 @@ export default class CrmInboundSyncConfiguration extends Component {
           @submitButton={{form.Submit}}
           @title={{this.title}}
           @submitLabel={{this.submitLabel}}
+          @isDirty={{this.isDirty}}
+          @isNew={{this.isNew}}
           @onSubmit={{this.submitForm}}
-          @onDiscard={{@onCancel}}
+          @onDiscard={{if @onClose this.close}}
         />
       </Form>
     </div>

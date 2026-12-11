@@ -26,16 +26,15 @@ lv:
           failed: "Neizdevies"
           skipped: "Izlaists"
       guided_sync:
+        configuration_type: "Tips"
+        new: "jauns"
+        edit: "Rediģēt"
+        delete: "Dzēst"
         segments:
           value: "Vērtība"
           preview_label: "Priekšskatījums"
           group: "Grupa"
           no_group: "Nav"
-          flair_everyone: "Ikviens"
-          columns:
-            group: "Grupa"
-            members: "Dalībnieki"
-        group_name: "Grupas nosaukums"
         email: "E-pasts"
         overwrite: "Discourse"
         source_groups:

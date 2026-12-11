@@ -54,12 +54,15 @@ fr:
       title: Salesforce
       guided_sync:
         all_users: "Tous les utilisateurs"
+        configuration_type: "Type"
         pull:
           destination_groups:
             custom: "Champs utilisateur"
         discard_changes: "Annuler les modifications"
         keep_editing: "Continuer à rédiger"
-        configure: "Configurer"
+        new: "Nouveaux"
+        edit: "Modifier"
+        delete: "Supprimer"
         segments:
           conditions: "Conditions"
           value: "Valeur"
@@ -69,13 +72,9 @@ fr:
           preview_label: "Prévisualiser"
           group: "Groupe"
           no_group: "Aucune"
-          flair_everyone: "Tout le monde"
-          no_flair: "Désactivé"
-          columns:
-            conditions: "Conditions"
-            group: "Groupe"
-            members: "Membres"
-        group_name: "Nom du groupe"
+          member_count:
+            one: "%{count} membre"
+            other: "%{count} membres"
         email: "E-mail"
         custom_field: "Personnalisé"
         overwrite: "Discourse"

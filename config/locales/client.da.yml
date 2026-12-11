@@ -35,10 +35,14 @@ da:
           contact: "Kontakt"
       guided_sync:
         all_users: "Alle brugere"
+        configuration_type: "Type"
         pull:
           destination_groups:
             custom: "Brugerfelter"
         keep_editing: "Fortsæt redigering"
+        new: "Nye"
+        edit: "Rediger"
+        delete: "Slet"
         segments:
           value: "værdi"
           objects:
@@ -46,11 +50,6 @@ da:
           preview_label: "Forhåndsvisning"
           group: "Gruppe"
           no_group: "Ingen"
-          flair_everyone: "Alle"
-          columns:
-            group: "Gruppe"
-            members: "Brugere"
-        group_name: "Gruppe navn"
         email: "E-mail"
         custom_field: "Tilpasset"
         overwrite: "Discourse"

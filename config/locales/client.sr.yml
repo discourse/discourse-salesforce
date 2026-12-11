@@ -21,15 +21,14 @@ sr:
           failed: "Neuspešno"
           skipped: "Preskočeno"
       guided_sync:
-        configure: "Konfiguriši"
+        configuration_type: "Tip"
+        new: "Nova"
+        edit: "Izmeni"
+        delete: "Obriši"
         segments:
           value: "Vriednost"
           group: "Grupa"
           no_group: "Ništa"
-          flair_everyone: "Svi"
-          columns:
-            group: "Grupa"
-            members: "Članovi"
         email: "Email"
         custom_field: "Posebna"
         overwrite: "Discourse"

@@ -34,12 +34,15 @@ ur:
           contact: "رابطہ"
       guided_sync:
         all_users: "تمام اراکین"
+        configuration_type: "قِسم"
         pull:
           destination_groups:
             custom: "یوزر فیلڈز"
         discard_changes: "تبدیلیوں کو مسترد کریں"
         keep_editing: "ترمیم کرتے رہیں"
-        configure: "ترتیب دیں"
+        new: "نووارد"
+        edit: "ترمیم کریں"
+        delete: "مٹائیں"
         segments:
           conditions: "شرائط"
           value: "وَیلِیو"
@@ -48,12 +51,9 @@ ur:
           preview_label: "جھلک دیکھیں"
           group: "گروپ"
           no_group: "کوئی نہیں"
-          flair_everyone: "ہر ایک"
-          columns:
-            conditions: "شرائط"
-            group: "گروپ"
-            members: "صارفین"
-        group_name: "گروپ کا نام"
+          member_count:
+            one: "%{count} رکن"
+            other: "%{count} اراکین"
         email: "ای میل"
         custom_field: "اپنی مرضی کا"
         overwrite: "Discourse"

@@ -31,7 +31,11 @@ hy:
         objects:
           contact: "Կապ"
       guided_sync:
+        configuration_type: "Տիպը"
         keep_editing: "Շարունակել խմբագրումը"
+        new: "Նոր"
+        edit: "Խմբագրել"
+        delete: "Ջնջել"
         segments:
           value: "Արժեք"
           objects:
@@ -39,11 +43,6 @@ hy:
           preview_label: "Նախադիտում"
           group: "Խմբավորել"
           no_group: "Ոչ մի"
-          flair_everyone: "Բոլորը"
-          columns:
-            group: "Խմբավորել"
-            members: "Անդամներ"
-        group_name: "Խմբի անուն"
         email: "Էլ. փոստ"
         custom_field: "Մասնավոր"
         overwrite: "Discourse"

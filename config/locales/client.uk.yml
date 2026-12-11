@@ -38,29 +38,29 @@ uk:
           imported: "%{object} імпортовано"
       guided_sync:
         all_users: "Всі користувачі"
+        configuration_type: "Тип"
         pull:
           destination_groups:
             custom: "Поля користувача"
         discard_changes: "Скасувати зміни"
         keep_editing: "Продовжити редагування"
-        configure: "Налаштувати"
+        new: "Нові"
+        edit: "Редагувати"
+        delete: "Видалити"
         segments:
           conditions: "Умови"
           value: "Значення"
           objects:
             contact: "Контакти"
-          join_all: " та "
           preview_label: "Попередній перегляд"
           group: "Група"
           no_group: "Немає"
-          flair_everyone: "Усі"
-          no_flair: "Вимк."
-          columns:
-            conditions: "Умови"
-            group: "Група"
-            members: "Учасники"
+          member_count:
+            one: "%{count} учасник"
+            few: "%{count} учасники"
+            many: "%{count} учасників"
+            other: "%{count} учасників"
         save_changes: "Зберегти конфігурацію"
-        group_name: "Назва групи"
         email: "E-mail"
         custom_field: "Користувацька"
         overwrite: "Discourse"

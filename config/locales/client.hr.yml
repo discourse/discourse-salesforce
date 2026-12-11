@@ -30,17 +30,16 @@ hr:
           skipped: "Preskočeno"
       guided_sync:
         all_users: "Svi korisnici"
+        configuration_type: "Tip"
         keep_editing: "Nastavite uređivati"
+        new: "Novo"
+        edit: "Uredi"
+        delete: "Pobriši"
         segments:
           value: "Vrijednost"
           preview_label: "Pregled"
           group: "Grupa"
           no_group: "Ništa"
-          flair_everyone: "Svi"
-          columns:
-            group: "Grupa"
-            members: "Članovi"
-        group_name: "Ime grupe"
         email: "E-mail"
         custom_field: "Posebna"
         overwrite: "Discourse"

@@ -50,12 +50,15 @@ he:
       guided_sync:
         crm_object: "עצם CRM"
         all_users: "כל המשתמשים"
+        configuration_type: "סוג"
         pull:
           destination_groups:
             custom: "שדות משתמש"
         discard_changes: "התעלמות מהשינויים"
         keep_editing: "להמשיך לערוך"
-        configure: "הגדרה"
+        new: "חדשות"
+        edit: "עריכה"
+        delete: "מחיקה"
         segments:
           conditions: "תנאים"
           value: "ערך"
@@ -64,12 +67,6 @@ he:
           preview_label: "תצוגה מקדימה"
           group: "קבוצה"
           no_group: "ללא"
-          flair_everyone: "כולם"
-          columns:
-            conditions: "תנאים"
-            group: "קבוצה"
-            members: "חברים"
-        group_name: "שם הקבוצה"
         email: "דוא״ל"
         custom_field: "מותאם"
         overwrite: "Discourse"

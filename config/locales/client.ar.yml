@@ -54,12 +54,15 @@ ar:
       title: Salesforce
       guided_sync:
         all_users: "جميع المستخدمين"
+        configuration_type: "النوع"
         pull:
           destination_groups:
             custom: "حقول المستخدم"
         discard_changes: "تجاهل التغييرين"
         keep_editing: "الاستمرار في التعديل"
-        configure: "التهيئة"
+        new: "الجديدة"
+        edit: "تعديل"
+        delete: "حذف"
         segments:
           conditions: "الشروط"
           value: "القيمة"
@@ -69,12 +72,6 @@ ar:
           preview_label: "معاينة"
           group: "المجموعة"
           no_group: "لا يوجد"
-          flair_everyone: "الجميع"
-          columns:
-            conditions: "الشروط"
-            group: "المجموعة"
-            members: "الأعضاء"
-        group_name: "اسم المجموعة"
         email: "البريد الإلكتروني"
         custom_field: "مخصَّصة"
         overwrite: "Discourse"

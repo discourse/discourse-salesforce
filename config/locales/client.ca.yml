@@ -29,6 +29,10 @@ ca:
         objects:
           contact: "Contacte"
       guided_sync:
+        configuration_type: "Tipus"
+        new: "Nou"
+        edit: "Edita"
+        delete: "Suprimeix"
         segments:
           value: "Valor"
           objects:
@@ -36,11 +40,6 @@ ca:
           preview_label: "Previsualitza"
           group: "Grup"
           no_group: "Cap"
-          flair_everyone: "Tothom"
-          columns:
-            group: "Grup"
-            members: "Membres"
-        group_name: "Nom del grup"
         email: "Correu electrònic"
         custom_field: "Personalitzat"
         overwrite: "Discourse"

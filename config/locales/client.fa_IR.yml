@@ -40,10 +40,14 @@ fa_IR:
       title: سلزفورس
       guided_sync:
         all_users: "همه کاربران"
+        configuration_type: "نوع"
         pull:
           destination_groups:
             custom: "فیلدهای کاربر"
         keep_editing: "ادامه ویرایش"
+        new: "تازه"
+        edit: "ویرایش"
+        delete: "حذف"
         segments:
           value: "مقدار"
           objects:
@@ -51,11 +55,6 @@ fa_IR:
           preview_label: "پیش‌نمایش"
           group: "گروه"
           no_group: "هیچ کدام"
-          flair_everyone: "همه"
-          columns:
-            group: "گروه"
-            members: "اعضاء"
-        group_name: "نام گروه"
         email: "ایمیل"
         custom_field: "سفارشی"
         overwrite: "Discourse"

@@ -31,7 +31,11 @@ gl:
         objects:
           contact: "Contacto"
       guided_sync:
+        configuration_type: "Tipo"
         keep_editing: "Seguir editando"
+        new: "Novo"
+        edit: "Editar"
+        delete: "Eliminar"
         segments:
           value: "Valor"
           objects:
@@ -39,11 +43,6 @@ gl:
           preview_label: "Visualizar"
           group: "Grupo"
           no_group: "Ningunha"
-          flair_everyone: "Todos"
-          columns:
-            group: "Grupo"
-            members: "Membros"
-        group_name: "Nome do grupo"
         email: "Enderezo de correo"
         custom_field: "Personalizado"
         overwrite: "Discourse"

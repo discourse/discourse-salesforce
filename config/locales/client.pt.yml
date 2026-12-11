@@ -46,7 +46,11 @@ pt:
           lead: "Lead"
       title: Salesforce
       guided_sync:
+        configuration_type: "Tipo"
         keep_editing: "Prosseguir a edição"
+        new: "Novo"
+        edit: "Editar"
+        delete: "Eliminar"
         segments:
           value: "Valor"
           objects:
@@ -54,11 +58,6 @@ pt:
           preview_label: "Pré-visualização"
           group: "Grupo"
           no_group: "Nenhuma"
-          flair_everyone: "Todos"
-          columns:
-            group: "Grupo"
-            members: "Membros"
-        group_name: "Nome do grupo"
         email: "Email"
         custom_field: "Personalizar"
         overwrite: "Discourse"

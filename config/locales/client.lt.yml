@@ -35,11 +35,15 @@ lt:
         objects:
           contact: "Susisiekite"
       guided_sync:
+        configuration_type: "Tipas"
         pull:
           destination_groups:
             custom: "Vartotojo laukai"
         discard_changes: "Atmesti pakeitimus"
         keep_editing: "Tęskite redagavimą"
+        new: "Nauji"
+        edit: "Redaguoti"
+        delete: "Pašalinti"
         segments:
           conditions: "Sąlygos"
           value: "Reikšmė"
@@ -48,14 +52,12 @@ lt:
           preview_label: "Peržiūrėti"
           group: "Grupė"
           no_group: "Nėra"
-          flair_everyone: "Visi"
-          no_flair: "Išjungta"
-          columns:
-            conditions: "Sąlygos"
-            group: "Grupė"
-            members: "Nariai"
+          member_count:
+            one: "%{count} narys"
+            few: "%{count} nariai"
+            many: "%{count} narių"
+            other: "%{count} narių"
         save_changes: "Išsaugoti konfigūraciją"
-        group_name: "Grupės pavadinimas"
         email: "E. paštas"
         custom_field: "Pasirinktinis"
         overwrite: "Discourse"

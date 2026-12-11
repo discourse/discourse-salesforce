@@ -28,17 +28,16 @@ te:
           failed: "విఫలం"
           skipped: "వదిలిన"
       guided_sync:
+        configuration_type: "రకం"
         keep_editing: "సవరించడం కొనసాగించండి"
+        new: "కొత్త "
+        edit: "సవరించండి"
+        delete: "తొలగించు"
         segments:
           value: "విలువ"
           preview_label: "ప్రివ్యూ"
           group: "సమూహం"
           no_group: "ఏదీ లేదు"
-          flair_everyone: "అందరూ"
-          columns:
-            group: "సమూహం"
-            members: "సభ్యులు"
-        group_name: "సమూహం పేరు"
         email: "మెయిల్"
         custom_field: "అనుకూల"
         overwrite: "డిస్కోర్స్"

@@ -50,12 +50,15 @@ ru:
       title: Salesforce
       guided_sync:
         all_users: "Все пользователи"
+        configuration_type: "Тип опроса"
         pull:
           destination_groups:
             custom: "Пользовательские поля"
         discard_changes: "Отменить изменения"
         keep_editing: "Продолжить редактирование"
-        configure: "Настроить"
+        new: "Новое"
+        edit: "Отредактировать"
+        delete: "Удалить"
         segments:
           conditions: "Условия"
           value: "Значение"
@@ -65,13 +68,11 @@ ru:
           preview_label: "Предпросмотр"
           group: "Группа"
           no_group: "Отсутствует"
-          flair_everyone: "Все"
-          no_flair: "Выключено"
-          columns:
-            conditions: "Условия"
-            group: "Группа"
-            members: "Участники"
-        group_name: "Название группы"
+          member_count:
+            one: "%{count} участник"
+            few: "%{count} участника"
+            many: "%{count} участников"
+            other: "%{count} участников"
         email: "Эл. почта"
         custom_field: "Другое"
         overwrite: "Discourse"

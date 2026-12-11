@@ -37,12 +37,15 @@ el:
           contact: "Επικοινωνία"
       guided_sync:
         all_users: "Όλοι οι χρήστες"
+        configuration_type: "Τύπος"
         pull:
           destination_groups:
             custom: "Πεδία χρήστη"
         discard_changes: "Απόρριψη αλλαγών"
         keep_editing: "Συνέχιση επεξεργασίας"
-        configure: "Διαμόρφωση"
+        new: "Νέος"
+        edit: "Επεξεργασία"
+        delete: "Σβήσιμο"
         segments:
           conditions: "Συνθήκες"
           value: "Τιμή"
@@ -52,13 +55,6 @@ el:
           preview_label: "Προεπισκόπηση"
           group: "Ομάδα"
           no_group: "Κανένα"
-          flair_everyone: "Όλοι"
-          no_flair: "Ανενεργό"
-          columns:
-            conditions: "Συνθήκες"
-            group: "Ομάδα"
-            members: "Μέλη"
-        group_name: "Όνομα ομάδας"
         email: "Email"
         custom_field: "Προσαρμοσμένο"
         overwrite: "Discourse"

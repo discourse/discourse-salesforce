@@ -50,12 +50,15 @@ ja:
       title: Salesforce
       guided_sync:
         all_users: "すべてのユーザー"
+        configuration_type: "タイプ"
         pull:
           destination_groups:
             custom: "ユーザーフィールド"
         discard_changes: "変更を破棄"
         keep_editing: "編集を続ける"
-        configure: "構成"
+        new: "新規"
+        edit: "編集"
+        delete: "削除"
         segments:
           value: "値"
           choose_group: "グループを選択"
@@ -64,12 +67,8 @@ ja:
           preview_label: "プレビュー"
           group: "グループ"
           no_group: "なし"
-          flair_everyone: "全員"
-          no_flair: "オフ"
-          columns:
-            group: "グループ"
-            members: "メンバー"
-        group_name: "グループ名"
+          member_count:
+            other: "%{count} 人のメンバー"
         email: "メール"
         custom_field: "カスタム"
         overwrite: "Discourse"

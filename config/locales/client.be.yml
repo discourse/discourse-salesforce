@@ -28,6 +28,10 @@ be:
         objects:
           contact: "кантакт"
       guided_sync:
+        configuration_type: "Тып"
+        new: "Новае"
+        edit: "рэдагаваць"
+        delete: "выдаляць"
         segments:
           value: "Значэнне"
           objects:
@@ -35,10 +39,6 @@ be:
           preview_label: "Перадпрагляд"
           group: "група"
           no_group: "Няма"
-          flair_everyone: "Усе"
-          columns:
-            group: "група"
-            members: "Члены"
         email: "Электронная пошта"
         overwrite: "гаворка"
         source_groups:

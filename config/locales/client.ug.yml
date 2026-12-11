@@ -31,25 +31,24 @@ ug:
           skipped: "ئاتلىدى"
       guided_sync:
         all_users: "بارلىق ئىشلەتكۈچى"
+        configuration_type: "تىپى"
         pull:
           destination_groups:
             custom: "ئىشلەتكۈچى بۆلىكى"
         discard_changes: "ئۆزگەرتىشنى تاشلىۋەت"
         keep_editing: "تەھرىرلەشنى داۋاملاشتۇر"
-        configure: "سەپلە"
+        new: "يېڭى"
+        edit: "تەھرىر"
+        delete: "ئۆچۈر"
         segments:
           conditions: "شەرت"
           value: "قىممەت"
           preview_label: "ئالدىن كۆزەت"
           group: "گۇرۇپپا"
           no_group: "يوق"
-          flair_everyone: "ھەممەيلەن"
-          no_flair: "تاقاق"
-          columns:
-            conditions: "شەرت"
-            group: "گۇرۇپپا"
-            members: "ئەزا"
-        group_name: "گۇرۇپپا ئىسمى"
+          member_count:
+            one: "%{count} ئەزا"
+            other: "%{count} ئەزا"
         email: "ئېلخەت"
         custom_field: "ئىختىيارى"
         overwrite: "Discourse"

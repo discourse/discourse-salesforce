@@ -31,22 +31,25 @@ cs:
           skipped: "Přeskočené"
       guided_sync:
         all_users: "Všichni uživatelé"
+        configuration_type: "Typ"
         pull:
           destination_groups:
             custom: "Uživatelská pole"
         discard_changes: "Zahodit změny"
         keep_editing: "Pokračovat v úpravách"
+        new: "Nový"
+        edit: "Upravit"
+        delete: "Smazat"
         segments:
           value: "Hodnota"
           preview_label: "Náhled"
           group: "Skupina"
           no_group: "Žádný"
-          flair_everyone: "Všichni"
-          no_flair: "Vypnuto"
-          columns:
-            group: "Skupina"
-            members: "Členové"
-        group_name: "Název skupiny"
+          member_count:
+            one: "%{count} člen"
+            few: "%{count} členové"
+            many: "%{count} členů"
+            other: "%{count} členů"
         email: "Emaily"
         custom_field: "Přizpůsobené"
         overwrite: "Discourse"

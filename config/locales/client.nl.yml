@@ -50,12 +50,15 @@ nl:
       title: Salesforce
       guided_sync:
         all_users: "Alle gebruikers"
+        configuration_type: "Type"
         pull:
           destination_groups:
             custom: "Gebruikersvelden"
         discard_changes: "Wijzigingen negeren"
         keep_editing: "Blijven bewerken"
-        configure: "Configureren"
+        new: "Nieuw"
+        edit: "Bewerken"
+        delete: "Verwijderen"
         segments:
           conditions: "Voorwaarden"
           value: "Waarde"
@@ -65,13 +68,9 @@ nl:
           preview_label: "Voorbeeld"
           group: "Groep"
           no_group: "Geen"
-          flair_everyone: "Iedereen"
-          no_flair: "Uit"
-          columns:
-            conditions: "Voorwaarden"
-            group: "Groep"
-            members: "Leden"
-        group_name: "Groepsnaam"
+          member_count:
+            one: "%{count} lid"
+            other: "%{count} leden"
         email: "E-mail"
         custom_field: "Aangepast"
         overwrite: "Discourse"

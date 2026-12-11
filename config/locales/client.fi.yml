@@ -50,12 +50,15 @@ fi:
       title: Salesforce
       guided_sync:
         all_users: "Kaikki käyttäjät"
+        configuration_type: "Tyyppi"
         pull:
           destination_groups:
             custom: "Käyttäjäkentät"
         discard_changes: "Hylkää muutokset"
         keep_editing: "Jatka muokkaamista"
-        configure: "Määritä"
+        new: "Uudet"
+        edit: "Muokkaa"
+        delete: "Poista"
         segments:
           value: "Arvo"
           choose_group: "Valitse ryhmä"
@@ -64,12 +67,9 @@ fi:
           preview_label: "Esikatselu"
           group: "Ryhmä"
           no_group: "Ei valittu"
-          flair_everyone: "Kaikki"
-          no_flair: "Pois käytöstä"
-          columns:
-            group: "Ryhmä"
-            members: "Jäsenet"
-        group_name: "Ryhmän nimi"
+          member_count:
+            one: "%{count} jäsen"
+            other: "%{count} jäsentä"
         email: "Sähköpostiosoite"
         custom_field: "Mukautettu"
         overwrite: "Discourse"

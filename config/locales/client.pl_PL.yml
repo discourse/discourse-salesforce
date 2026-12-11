@@ -38,29 +38,29 @@ pl_PL:
           imported: "%{object} zaimportowano"
       guided_sync:
         all_users: "Wszyscy użytkownicy"
+        configuration_type: "Typ"
         pull:
           destination_groups:
             custom: "Pola użytkownika"
         discard_changes: "Odrzuć zmiany"
         keep_editing: "Kontynuuj edycję"
-        configure: "Konfiguruj"
+        new: "Nowa"
+        edit: "Edytuj"
+        delete: "Delete"
         segments:
           conditions: "Warunki"
           value: "Wartość"
           objects:
             contact: "Dane kontaktowe"
-          join_all: " i "
           preview_label: "Podgląd"
           group: "Grupa"
           no_group: "Brak"
-          flair_everyone: "Wszyscy"
-          no_flair: "Wył."
-          columns:
-            conditions: "Warunki"
-            group: "Grupa"
-            members: "Członkowie"
+          member_count:
+            one: "%{count} członek"
+            few: "%{count} członków"
+            many: "%{count} członków"
+            other: "%{count} członków"
         save_changes: "Zapisz konfigurację"
-        group_name: "Nazwa grupy"
         email: "E-mail"
         custom_field: "Niestandardowy"
         overwrite: "Discourse"

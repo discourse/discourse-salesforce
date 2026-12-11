@@ -25,17 +25,16 @@ sl:
           success: "Uspešno"
           failed: "Spodletelo"
       guided_sync:
+        configuration_type: "Tip"
         keep_editing: "Nadaljuj z urejanjem"
+        new: "Nova"
+        edit: "Uredi"
+        delete: "Izbriši"
         segments:
           value: "Stanje"
           preview_label: "Predogled"
           group: "Skupina"
           no_group: "Brez"
-          flair_everyone: "Vsi"
-          columns:
-            group: "Skupina"
-            members: "Člani"
-        group_name: "Ime skupine"
         email: "E-naslov"
         custom_field: "Po meri"
         overwrite: "Discourse"

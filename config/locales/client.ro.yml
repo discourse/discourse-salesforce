@@ -34,11 +34,15 @@ ro:
           contact: "Contact"
       guided_sync:
         all_users: "Toți utilizatorii"
+        configuration_type: "Tip"
         pull:
           destination_groups:
             custom: "Câmpuri utilizator"
         discard_changes: "Renunță la modificări"
         keep_editing: "Continuă editarea"
+        new: "Nou"
+        edit: "Modifică"
+        delete: "Șterge"
         segments:
           conditions: "Condiții"
           value: "Valoare"
@@ -48,12 +52,6 @@ ro:
           preview_label: "Previzualizează"
           group: "Grup"
           no_group: "Nimic"
-          flair_everyone: "Toată lumea"
-          columns:
-            conditions: "Condiții"
-            group: "Grup"
-            members: "Membri"
-        group_name: "Nume grup"
         email: "E-mail"
         custom_field: "Personalizat"
         overwrite: "Discourse"

@@ -54,12 +54,15 @@ de:
       title: Salesforce
       guided_sync:
         all_users: "Alle Benutzer"
+        configuration_type: "Art"
         pull:
           destination_groups:
             custom: "Benutzerfelder"
         discard_changes: "Änderungen verwerfen"
         keep_editing: "Weiter bearbeiten"
-        configure: "Konfigurieren"
+        new: "Neue"
+        edit: "Bearbeiten"
+        delete: "Löschen"
         segments:
           conditions: "Bedingungen"
           value: "Wert"
@@ -69,13 +72,9 @@ de:
           preview_label: "Vorschau"
           group: "Gruppe"
           no_group: "Keine Auswahl"
-          flair_everyone: "Alle"
-          no_flair: "Aus"
-          columns:
-            conditions: "Bedingungen"
-            group: "Gruppe"
-            members: "Mitglieder"
-        group_name: "Gruppenname"
+          member_count:
+            one: "%{count} Mitglied"
+            other: "%{count} Mitglieder"
         email: "E-Mail"
         custom_field: "Benutzerdefiniert"
         overwrite: "Discourse"

@@ -28,16 +28,18 @@ sq:
           failed: "Dështoi"
           skipped: "Skipped"
       guided_sync:
+        configuration_type: "Lloji"
+        new: "I Ri"
+        edit: "Redaktoni"
+        delete: "Fshij"
         segments:
           value: "Vlera"
           preview_label: "Parashikimi"
           group: "Grupi"
           no_group: "Asnjë"
-          flair_everyone: "Të gjithë"
-          columns:
-            group: "Grupi"
-            members: "Anëtarë"
-        group_name: "Emri i grupit"
+          member_count:
+            one: "%{count} anëtar"
+            other: "%{count} anëtarët"
         email: "Email"
         custom_field: "Grupet e krijuara"
         overwrite: "Discourse"

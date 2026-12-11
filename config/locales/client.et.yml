@@ -29,6 +29,10 @@ et:
         objects:
           contact: "Kontakt"
       guided_sync:
+        configuration_type: "Tüüp"
+        new: "Uus"
+        edit: "Muuda"
+        delete: "Kustuta"
         segments:
           value: "Väärtus"
           objects:
@@ -36,11 +40,6 @@ et:
           preview_label: "Eelvaade"
           group: "Rühm"
           no_group: "Pole"
-          flair_everyone: "Kõik"
-          columns:
-            group: "Rühm"
-            members: "Liikmed"
-        group_name: "Rühma nimi"
         email: "Meiliaadress"
         custom_field: "Individuaalne"
         overwrite: "Discourse"

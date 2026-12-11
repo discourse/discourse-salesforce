@@ -27,16 +27,15 @@ bg:
           failed: "Провалени"
           skipped: "Пропусни"
       guided_sync:
+        configuration_type: "Тип"
+        new: "Нова"
+        edit: "Редактиране"
+        delete: "Изтрий"
         segments:
           value: "Стойност"
           preview_label: "Преглед"
           group: "Група"
           no_group: "Без"
-          flair_everyone: "Всички"
-          columns:
-            group: "Група"
-            members: "Членове"
-        group_name: "Име на групата"
         email: "Имейл "
         custom_field: "По избор"
         overwrite: "Discourse"

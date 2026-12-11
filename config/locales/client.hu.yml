@@ -36,11 +36,15 @@ hu:
           contact: "Kapcsolat"
       guided_sync:
         all_users: "Minden felhasználó"
+        configuration_type: "Típus"
         pull:
           destination_groups:
             custom: "Felhasználói mezők"
         discard_changes: "Változások elvetése"
         keep_editing: "Szerkesztés tovább"
+        new: "Új"
+        edit: "Szerkesztés"
+        delete: "Törlés"
         segments:
           conditions: "Feltételek"
           value: "Érték"
@@ -49,13 +53,9 @@ hu:
           preview_label: "Előnézet"
           group: "Csoport"
           no_group: "Egyik sem"
-          flair_everyone: "Mindenki"
-          no_flair: "Ki"
-          columns:
-            conditions: "Feltételek"
-            group: "Csoport"
-            members: "Tagok"
-        group_name: "Csoport neve"
+          member_count:
+            one: "%{count} tag"
+            other: "%{count} tag"
         email: "E-mail"
         custom_field: "Egyéni"
         overwrite: "Discourse"

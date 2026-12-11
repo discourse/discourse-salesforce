@@ -29,17 +29,16 @@ nb_NO:
           failed: "Feilet"
           skipped: "Hoppet over"
       guided_sync:
+        configuration_type: "Type"
         keep_editing: "Fortsett å redigere"
+        new: "Ny"
+        edit: "Endre"
+        delete: "Slett"
         segments:
           value: "Verdi"
           preview_label: "Forhåndsvis"
           group: "Gruppe"
           no_group: "Ingen"
-          flair_everyone: "Alle"
-          columns:
-            group: "Gruppe"
-            members: "Medlemmer"
-        group_name: "Gruppenavn"
         email: "E-post"
         custom_field: "Egendefinert"
         overwrite: "Discourse"

@@ -27,18 +27,16 @@ th:
           failed: "ล้มเหลว"
           skipped: "ข้าม"
       guided_sync:
+        configuration_type: "ชนิด"
+        new: "ใหม่"
+        edit: "แก้ไข"
+        delete: "ลบ"
         segments:
           conditions: "เงื่อนไข"
           value: "ค่า"
           preview_label: "แสดงตัวอย่าง"
           group: "กลุ่ม"
           no_group: "ไม่มี"
-          flair_everyone: "ทุกคน"
-          columns:
-            conditions: "เงื่อนไข"
-            group: "กลุ่ม"
-            members: "สมาชิก"
-        group_name: "ชื่อกลุ่ม"
         email: "อีเมล"
         overwrite: "ดิสคอส"
         source_groups:

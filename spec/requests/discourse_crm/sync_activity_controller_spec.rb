@@ -26,6 +26,35 @@ RSpec.describe DiscourseCrm::SyncActivityController do
     end
   end
 
+  it "retries a failed reply independently and blocks unconfirmed writes" do
+    sign_in(admin)
+    topic = Fabricate(:topic)
+    Fabricate(:post, topic:)
+    reply = Fabricate(:post, topic:)
+    configuration.update!(kind: "topics", object: "Case", mappings: [])
+    topic.upsert_custom_fields(
+      Salesforce::OutboundTopicsFlow::CONFIGURATION_FIELD => configuration.id.to_s,
+    )
+    attempt =
+      DiscourseCrm::SyncAttempt.record(
+        configuration,
+        nil,
+        post_id: reply.id,
+        error: Salesforce::InvalidCredentials.new,
+      )
+
+    post "/salesforce/admin/guided-sync/activity/#{attempt.id}/retry.json"
+    expect(response).to have_http_status(:accepted)
+    expect(Jobs::CreateCaseComment.jobs.last["args"].first).to include(
+      "post_id" => reply.id,
+      "configuration_id" => configuration.id,
+    )
+
+    attempt.update!(error_class: "Salesforce::CaseDelivery::Unconfirmed")
+    post "/salesforce/admin/guided-sync/activity/#{attempt.id}/retry.json"
+    expect(response).to have_http_status(:bad_request)
+  end
+
   it "lists each configured provider once even when the filtered history is empty" do
     sign_in(admin)
     Fabricate(:sync_configuration)
@@ -171,6 +200,7 @@ RSpec.describe DiscourseCrm::SyncActivityController do
     expect(response.parsed_body["attempts"].first["configuration"]).to eq(
       "id" => configuration.id,
       "name" => configuration.name,
+      "kind" => configuration.kind,
     )
     configuration.destroy!
     get "/salesforce/admin/guided-sync/activity.json"

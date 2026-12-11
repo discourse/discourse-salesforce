@@ -106,3 +106,30 @@ RSpec.describe "salesforce:prune_dead_associations" do
     ).not_to have_been_made
   end
 end
+
+RSpec.describe "salesforce:reconcile_case_write" do
+  include_context "with salesforce spec helper"
+
+  fab!(:first_post, :post)
+  fab!(:reply) { Fabricate(:post, topic: first_post.topic) }
+
+  it "links a verified legacy Case without sending another create request" do
+    id = "500000000000001AAA"
+    first_post.upsert_custom_fields(Salesforce::CaseDelivery::PENDING_FIELD => "true")
+    stub_request(:get, "#{api_path}/Case/#{id}").to_return(
+      body: { Id: id, CaseNumber: "42", Status: "New", Description: first_post.full_url }.to_json,
+    )
+    capture_stdout { invoke_rake_task("salesforce:reconcile_case_write", first_post.id, id) }
+    expect(first_post.topic.reload.salesforce_case.uid).to eq(id)
+    expect(first_post.reload.custom_fields[Salesforce::CaseDelivery::PENDING_FIELD]).to be_nil
+  end
+
+  it "queues a legacy reply only after the operator confirms it is absent" do
+    reply.upsert_custom_fields(Salesforce::CaseDelivery::PENDING_FIELD => "true")
+    capture_stdout do
+      invoke_rake_task("salesforce:reconcile_case_write", reply.id, "confirmed_absent")
+    end
+    expect(Jobs::CreateCaseComment.jobs.last.fetch("args").first).to include("post_id" => reply.id)
+    expect(reply.reload.custom_fields[Salesforce::CaseDelivery::PENDING_FIELD]).to be_nil
+  end
+end

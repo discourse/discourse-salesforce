@@ -12,6 +12,38 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
     SiteSetting.enable_guided_sync_configuration = true
   end
 
+  def describe_topic_object(object, fields, **permissions)
+    stub_request(:get, "#{api_path}/#{object}/describe").to_return(
+      body: {
+        queryable: true,
+        createable: true,
+        updateable: false,
+        fields: fields.map { |name| { name: name, createable: true } },
+        **permissions,
+      }.to_json,
+    )
+  end
+
+  def stub_conversion_access
+    describe_topic_object(
+      "Contact",
+      %w[Id Email LastName FirstName LeadSource Description],
+      updateable: true,
+    )
+    describe_topic_object("Lead", %w[Id Email IsConverted], updateable: true)
+    %w[Account Opportunity].each { |object| describe_topic_object(object, [], updateable: true) }
+    stub_request(:get, query_path).with(
+      query: {
+        q: "SELECT MasterLabel FROM LeadStatus WHERE IsConverted = true ORDER BY SortOrder LIMIT 1",
+      },
+    ).to_return(body: { records: [{ MasterLabel: "Converted" }] }.to_json)
+    stub_request(:get, query_path).with(
+      query: {
+        q: "SELECT PermissionsConvertLeads FROM UserPermissionAccess LIMIT 1",
+      },
+    )
+  end
+
   describe "disabled experimental feature" do
     it "hides the page and blocks all configuration endpoints without changing stored data" do
       sign_in(admin)
@@ -60,7 +92,7 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
     it "renders the admin application when opening a new or edit page directly" do
       sign_in(admin)
 
-      %w[users-push users-pull segments].each do |type|
+      %w[users-push users-pull topics-push segments].each do |type|
         get "/admin/plugins/discourse-salesforce/configurations/#{type}/new"
         expect(response).to have_http_status(:ok)
 
@@ -195,6 +227,106 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       expect(response.parsed_body.fetch("providers").last).to eq(
         "name" => "hubspot",
         "credentials_configured" => true,
+      )
+    end
+  end
+
+  describe "topic access" do
+    include_context "with salesforce spec helper"
+    let(:path) { "/salesforce/admin/guided-sync/topic-access.json" }
+
+    before do
+      sign_in(admin)
+      describe_topic_object("Case", %w[CaseNumber Status Subject Description ContactId Origin])
+      describe_topic_object("CaseComment", %w[ParentId CommentBody IsPublished])
+    end
+
+    it "accepts Case creation, status refresh, and replies without Contact creation or Case editing rights" do
+      get path
+      expect(response).to have_http_status(:no_content)
+      expect(a_request(:get, "#{api_path}/Contact/describe")).not_to have_been_made
+    end
+
+    context "when Salesforce identifies the integration user" do
+      let(:user_id) { "005000000000001AAA" }
+      let(:api_response_body) do
+        {
+          access_token:,
+          instance_url:,
+          id: "https://login.salesforce.com/id/00D000000000001AAA/#{user_id}",
+        }.to_json
+      end
+
+      it "links to the authenticated user’s Setup page even when reusing the token" do
+        get path
+        stub_request(:get, "#{api_path}/Case/describe").to_return(status: 404, body: "[]")
+        get path
+        expect(response.parsed_body.dig("permission_help", "settings_link")).to eq(
+          "url" =>
+            "#{instance_url}lightning/setup/ManageUsers/page?address=%2F#{user_id}%3Fnoredirect%3D1%26isUserEntityOverride%3D1",
+          "label" => I18n.t("salesforce.access.open_integration_user"),
+        )
+      end
+    end
+
+    it "reports Case permissions first and checks reply access once Case access is available" do
+      describe_topic_object(
+        "Case",
+        %w[CaseNumber Status Subject Description ContactId Origin],
+        createable: false,
+      )
+      stub_request(:get, "#{api_path}/CaseComment/describe").to_return(status: 404, body: "[]")
+      get path
+      expect(response).to have_http_status(:bad_gateway)
+      expect(
+        response.parsed_body.fetch("permission_help").fetch("requirements").pluck("text"),
+      ).to contain_exactly(I18n.t("salesforce.access.createable", object_name: "Case"))
+      describe_topic_object("Case", %w[CaseNumber Status Subject Description ContactId Origin])
+      get path
+      expect(response).to have_http_status(:bad_gateway)
+      expect(
+        response.parsed_body.fetch("permission_help").fetch("requirements").pluck("text"),
+      ).to contain_exactly(I18n.t("salesforce.access.case_comments"))
+      describe_topic_object("CaseComment", %w[ParentId CommentBody IsPublished])
+      get path
+      expect(response).to have_http_status(:no_content)
+    end
+
+    it "checks Convert Leads and the required object rights only when conversion is requested" do
+      permission = stub_conversion_access
+      permission
+        .to_return(body: { records: [{ PermissionsConvertLeads: false }] }.to_json)
+        .then
+        .to_return(body: { records: [{ PermissionsConvertLeads: true }] }.to_json)
+      get path, params: { create_contact: true }
+      expect(permission).not_to have_been_requested
+      get path, params: { create_contact: true, convert_lead: true }
+      expect(response).to have_http_status(:bad_gateway)
+      expect(
+        response.parsed_body.fetch("permission_help").fetch("requirements").pluck("text"),
+      ).to eq([I18n.t("salesforce.access.convert_leads")])
+      get path, params: { create_contact: true, convert_lead: true }
+      expect(response).to have_http_status(:no_content)
+    end
+
+    it "explains why conversion requires access to Opportunities" do
+      stub_conversion_access.to_return(
+        body: { records: [{ PermissionsConvertLeads: true }] }.to_json,
+      )
+      describe_topic_object("Opportunity", [], createable: false, updateable: false)
+      get path, params: { create_contact: true, convert_lead: true }
+      expect(
+        response.parsed_body.fetch("permission_help").fetch("requirements").pluck("text"),
+      ).to eq([I18n.t("salesforce.access.conversion_opportunities")])
+    end
+
+    it "checks the Contact payload when automatic Contact creation is selected" do
+      describe_topic_object("Contact", %w[Id Email LastName FirstName LeadSource])
+      get path, params: { create_case_contact: true }
+      expect(
+        response.parsed_body.fetch("permission_help").fetch("requirements").pluck("text"),
+      ).to contain_exactly(
+        I18n.t("salesforce.access.create_fields", object_name: "Contact", fields: "Description"),
       )
     end
   end
@@ -390,7 +522,12 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
         expect(response.parsed_body).to eq(
           "error_type" => "permissions",
           "permission_help" => {
-            "guidance" => I18n.t("salesforce.access.introduction"),
+            "guidance" =>
+              I18n.t("salesforce.access.object_settings", object_name: object.pluralize),
+            "settings_link" => {
+              "url" => "#{instance_url}lightning/setup/PermSets/home",
+              "label" => I18n.t("salesforce.access.open_permission_sets"),
+            },
             "requirements" =>
               required_fields.map { |key| { "text" => I18n.t("salesforce.access.#{key}") } },
           },
@@ -710,7 +847,203 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       expect(response).to have_http_status(:not_found)
     end
 
-    it "rejects post sync configurations while unavailable" do
+    it "counts each matching topic once and excludes private messages and deleted topics" do
+      sign_in(admin)
+      tags = Fabricate.times(2, :tag)
+      Fabricate(:topic).tags = tags
+      Fabricate(:topic).tags = [tags.first]
+      Fabricate(:private_message_topic).tags = tags
+      Fabricate(:topic, deleted_at: 1.day.ago).tags = tags
+      Fabricate(:topic)
+      post "/salesforce/admin/guided-sync/matching-topic-count.json",
+           params: {
+             tag_names: tags.map(&:name) + ["unsaved-tag"],
+           },
+           as: :json
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq("count" => 2)
+    end
+
+    it "previews exact categories and narrows them when tags are selected" do
+      sign_in(admin)
+      category = Fabricate(:category)
+      child = Fabricate(:category, parent_category_id: category.id)
+      tag = Fabricate(:tag)
+      Fabricate(:topic, category:).tags = [tag]
+      Fabricate(:topic, category:)
+      Fabricate(:topic, category: child).tags = [tag]
+
+      post "/salesforce/admin/guided-sync/matching-topic-count.json",
+           params: {
+             category_ids: [category.id],
+             tag_names: [tag.name],
+           },
+           as: :json
+      expect(response.parsed_body).to eq("count" => 1)
+      post "/salesforce/admin/guided-sync/matching-topic-count.json",
+           params: {
+             category_ids: [category.id],
+           },
+           as: :json
+      expect(response.parsed_body).to eq("count" => Topic.listable_topics.where(category:).count)
+    end
+
+    it "saves category-only scope and rejects a missing category on edit" do
+      describe_topic_object("Case", %w[CaseNumber Status Subject Description ContactId Origin])
+      describe_topic_object("CaseComment", %w[ParentId CommentBody IsPublished])
+      sign_in(admin)
+      category = Fabricate(:category)
+      settings =
+        configuration.merge(
+          kind: "topics",
+          object: "Case",
+          group_ids: [],
+          mappings: [],
+          category_ids: [category.id],
+        )
+      post "/salesforce/admin/guided-sync/configurations.json",
+           params: {
+             configuration: settings,
+           },
+           as: :json
+      expect(response).to have_http_status(:created)
+      saved = response.parsed_body.fetch("configuration")
+      expect(saved).to include("category_ids" => [category.id], "tag_names" => [])
+      put "/salesforce/admin/guided-sync/configurations/#{saved.fetch("id")}.json",
+          params: {
+            configuration: settings.merge(category_ids: [Category.maximum(:id) + 1]),
+          },
+          as: :json
+      expect(response).to have_http_status(:bad_request)
+      expect(DiscourseCrm::SyncConfiguration.find(saved.fetch("id")).category_ids).to eq(
+        [category.id],
+      )
+    end
+
+    it "creates and edits a tag-scoped Case configuration" do
+      describe_topic_object("Case", %w[CaseNumber Status Subject Description ContactId Origin])
+      describe_topic_object("CaseComment", %w[ParentId CommentBody IsPublished])
+      describe_topic_object("Contact", %w[Id Email FirstName LastName Description LeadSource])
+      SiteSetting.tagging_enabled = true
+      sign_in(admin)
+      get "/salesforce/admin/guided-sync/configurations.json"
+      expect(response.parsed_body.fetch("topic_targets")).to eq(
+        [{ "provider" => "salesforce", "object" => "Case" }],
+      )
+      tag = Fabricate(:tag)
+      settings =
+        configuration.merge(
+          kind: "topics",
+          object: "Case",
+          group_ids: [],
+          mappings: [],
+          tag_names: [tag.name, "new-crm-tag"],
+        )
+      post "/salesforce/admin/guided-sync/configurations.json",
+           params: {
+             configuration: settings,
+           },
+           as: :json
+      expect(response).to have_http_status(:created)
+      expect(Tag.where(name: "new-crm-tag").count).to eq(1)
+      saved = response.parsed_body.fetch("configuration")
+      expect(saved.fetch("tag_names")).to eq([tag.name, "new-crm-tag"])
+      expect(saved.fetch("create_case_contact")).to be(false)
+      expect(saved.fetch("convert_lead")).to be(false)
+      put "/salesforce/admin/guided-sync/configurations/#{saved.fetch("id")}.json",
+          params: {
+            configuration: settings.merge(create_case_contact: true),
+          },
+          as: :json
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.fetch("configuration").fetch("create_case_contact")).to be(true)
+
+      put "/salesforce/admin/guided-sync/configurations/#{saved.fetch("id")}.json",
+          params: {
+            configuration: settings.merge(tag_names: []),
+          },
+          as: :json
+      expect(response).to have_http_status(:bad_request)
+      expect(DiscourseCrm::SyncConfiguration.find(saved.fetch("id")).tag_names).to eq(
+        [tag.name, "new-crm-tag"],
+      )
+
+      describe_topic_object(
+        "Case",
+        %w[CaseNumber Status Subject Description ContactId Origin],
+        createable: false,
+      )
+      put "/salesforce/admin/guided-sync/configurations/#{saved.fetch("id")}.json",
+          params: {
+            configuration: settings,
+          },
+          as: :json
+      expect(response).to have_http_status(:bad_gateway)
+      expect(response.parsed_body.fetch("error_type")).to eq("permissions")
+      expect(DiscourseCrm::SyncConfiguration.find(saved.fetch("id")).create_case_contact).to be(
+        true,
+      )
+    end
+
+    it "persists conversion only with Contact creation and rechecks permission on save" do
+      sign_in(admin)
+      SiteSetting.tagging_enabled = true
+      describe_topic_object("Case", %w[CaseNumber Status Subject Description ContactId Origin])
+      describe_topic_object("CaseComment", %w[ParentId CommentBody IsPublished])
+      permission = stub_conversion_access
+      permission
+        .to_return(body: { records: [{ PermissionsConvertLeads: false }] }.to_json)
+        .then
+        .to_return(body: { records: [{ PermissionsConvertLeads: true }] }.to_json)
+      settings =
+        configuration.merge(
+          kind: "topics",
+          object: "Case",
+          mappings: [],
+          group_ids: [],
+          tag_names: [Fabricate(:tag).name],
+          create_contact: true,
+          convert_lead: true,
+        )
+      path = "/salesforce/admin/guided-sync/configurations"
+      post "#{path}.json", params: { configuration: settings }, as: :json
+      expect(response).to have_http_status(:bad_gateway)
+      post "#{path}.json", params: { configuration: settings }, as: :json
+      expect(response).to have_http_status(:created)
+      saved = response.parsed_body.fetch("configuration")
+      expect(saved.fetch("convert_lead")).to be(true)
+      put "#{path}/#{saved.fetch("id")}.json",
+          params: {
+            configuration: settings.merge(create_contact: false),
+          },
+          as: :json
+      expect(response).to have_http_status(:ok)
+      expect(DiscourseCrm::SyncConfiguration.find(saved.fetch("id")).convert_lead?).to be(false)
+    end
+
+    it "rolls back new tags when another selected tag is invalid" do
+      SiteSetting.tagging_enabled = true
+      sign_in(admin)
+      describe_topic_object("Case", %w[CaseNumber Status Subject Description ContactId Origin])
+      describe_topic_object("CaseComment", %w[ParentId CommentBody IsPublished])
+      post "/salesforce/admin/guided-sync/configurations.json",
+           params: {
+             configuration:
+               configuration.merge(
+                 kind: "topics",
+                 object: "Case",
+                 group_ids: [],
+                 mappings: [],
+                 tag_names: %w[fresh-support-tag .],
+               ),
+           },
+           as: :json
+      expect(response).to have_http_status(:bad_request)
+      expect(Tag.exists?(name: "fresh-support-tag")).to be(false)
+      expect(DiscourseCrm::SyncConfiguration.all).to be_empty
+    end
+
+    it "rejects an unsupported kind for Case configurations" do
       sign_in(admin)
       post "/salesforce/admin/guided-sync/configurations.json",
            params: {
@@ -1022,6 +1355,7 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       expect(pull.reload).to be_inbound
 
       get "/salesforce/admin/guided-sync/configurations.json"
+      expect(response.parsed_body.fetch("topic_targets")).to be_empty
       expect(response.parsed_body["targets"]).to eq(
         [{ "provider" => "hubspot", "object" => "contact" }],
       )

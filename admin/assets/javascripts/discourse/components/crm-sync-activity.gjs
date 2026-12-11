@@ -1,9 +1,10 @@
 import Component from "@glimmer/component";
 import { cached, tracked } from "@glimmer/tracking";
 import { fn, hash } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { schedule } from "@ember/runloop";
-import DButton from "discourse/components/d-button";
+import { service } from "@ember/service";
 import Form from "discourse/components/form";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
@@ -11,15 +12,22 @@ import { longDate } from "discourse/lib/formatter";
 import getURL from "discourse/lib/get-url";
 import UserChooser from "discourse/select-kit/components/user-chooser";
 import { eq, or } from "discourse/truth-helpers";
+import DButton from "discourse/ui-kit/d-button";
 import DLoadMore from "discourse/ui-kit/d-load-more";
 import DUserLink from "discourse/ui-kit/d-user-link";
 import { i18n } from "discourse-i18n";
+import { configurationPageType } from "discourse/plugins/discourse-salesforce/discourse/lib/guided-sync-configurations";
 import {
   providerLabel,
   providerOptions,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
+import announceMessage from "discourse/plugins/discourse-salesforce/discourse/modifiers/announce-message";
 
 export default class CrmSyncActivity extends Component {
+  @service dialog;
+
+  @tracked remoteId = "";
+  @tracked resolving = false;
   @tracked result = null;
   @tracked loading = false;
   @tracked selected = null;
@@ -59,9 +67,9 @@ export default class CrmSyncActivity extends Component {
 
   configurationUrl = (attempt) =>
     getURL(
-      `/admin/plugins/discourse-salesforce/configurations/${
-        attempt.direction === "inbound" ? "users-pull" : "users-push"
-      }/${attempt.configuration.id}/edit`
+      `/admin/plugins/discourse-salesforce/configurations/${configurationPageType(
+        { kind: attempt.configuration.kind, direction: attempt.direction }
+      )}/${attempt.configuration.id}/edit`
     );
 
   usernames = (username) => (username ? [username] : []);
@@ -147,6 +155,61 @@ export default class CrmSyncActivity extends Component {
   }
 
   @action
+  async retryPost() {
+    try {
+      await ajax(
+        `/salesforce/admin/guided-sync/activity/${this.selected.id}/retry.json`,
+        { type: "POST" }
+      );
+      await this.load();
+    } catch (error) {
+      popupAjaxError(error);
+    }
+  }
+
+  @action
+  setRemoteId(event) {
+    this.remoteId = event.target.value;
+  }
+
+  @action
+  adoptRecord() {
+    return this.resolve(this.selected.id, { remote_id: this.remoteId.trim() });
+  }
+
+  @action
+  confirmMissing() {
+    const id = this.selected.id;
+    this.dialog.confirm({
+      message: i18n("salesforce.activity.reconcile_confirm"),
+      confirmButtonLabel: "salesforce.activity.reconcile_submit",
+      didConfirm: () => this.resolve(id, { confirmed_absent: true }),
+    });
+  }
+
+  async resolve(id, data) {
+    if (this.resolving) {
+      return;
+    }
+    this.resolving = true;
+    try {
+      await ajax(
+        `/salesforce/admin/guided-sync/activity/${id}/reconcile.json`,
+        {
+          type: "POST",
+          contentType: "application/json",
+          data: JSON.stringify(data),
+        }
+      );
+      await this.load();
+    } catch (error) {
+      popupAjaxError(error);
+    } finally {
+      this.resolving = false;
+    }
+  }
+
+  @action
   filter(data) {
     this.filters = data;
     return this.load();
@@ -162,6 +225,7 @@ export default class CrmSyncActivity extends Component {
 
   @action
   inspect(attempt, event) {
+    this.remoteId = "";
     const row = event.target.closest("tr");
     const top = row.getBoundingClientRect().top;
     this.selected = this.selected?.id === attempt.id ? null : attempt;
@@ -287,7 +351,7 @@ export default class CrmSyncActivity extends Component {
         <thead class="d-table__header">
           <tr class="d-table__row">
             <th class="d-table__header-cell" scope="col">{{i18n
-                "salesforce.activity.user"
+                "salesforce.activity.subject"
               }}</th>
             {{#if this.showProviderColumn}}
               <th class="d-table__header-cell" scope="col">{{i18n
@@ -308,7 +372,9 @@ export default class CrmSyncActivity extends Component {
         <tbody class="d-table__body">
           {{#each this.attempts key="id" as |attempt|}}
             <tr class="d-table__row crm-sync-activity__attempt">
-              <td class="d-table__cell --overview">{{#if
+              <td class="d-table__cell --overview">{{#if attempt.post_url}}<a
+                    href={{attempt.post_url}}
+                  >{{attempt.post_label}}</a>{{else if
                   attempt.username
                 }}<DUserLink
                     @username={{attempt.username}}
@@ -367,7 +433,12 @@ export default class CrmSyncActivity extends Component {
                     class="crm-sync-activity__outcome"
                     data-outcome={{attempt.outcome}}
                   >{{this.outcomeLabel attempt}}</span>
-                  {{#if (eq attempt.outcome "success")}}
+                  {{#if
+                    (or
+                      (eq attempt.outcome "success")
+                      (eq attempt.reason "skipped_waiting_for_contact")
+                    )
+                  }}
                     <div class="crm-sync-activity__reason">{{this.reason
                         attempt
                       }}</div>
@@ -396,41 +467,62 @@ export default class CrmSyncActivity extends Component {
               <tr
                 class="d-table__row"
                 id="crm-sync-details-{{attempt.id}}"
-                aria-live="polite"
+                {{announceMessage (this.reason this.selected)}}
               >
                 <td
                   class="d-table__cell crm-sync-activity__details"
                   data-outcome={{this.selected.outcome}}
                   colspan={{if this.showProviderColumn 5 4}}
                 >
-
-                  <div>
-                    {{#if (eq this.selected.outcome "failed")}}
-                      <strong>{{i18n "salesforce.activity.error"}}:</strong>
-                    {{/if}}
-                    {{this.reason this.selected}}
-                  </div>
-                  {{#if this.selected.rejected_email}}
-                    <div>
-                      <strong>{{i18n
-                          "salesforce.activity.rejected_email"
-                        }}:</strong>
-                      {{this.selected.rejected_email}}
-                    </div>
+                  <p>{{#if (eq this.selected.outcome "failed")}}{{i18n
+                        "salesforce.activity.error"
+                      }}:
+                    {{/if}}{{this.reason this.selected}}</p>
+                  {{#if this.selected.retryable_post}}
+                    <DButton
+                      @action={{this.retryPost}}
+                      @label="salesforce.activity.retry_post"
+                    />
                   {{/if}}
-                  <div class="crm-sync-activity__configuration">
+                  {{#if this.selected.can_reconcile_case_write}}
+                    <label for="crm-reconcile-id">{{i18n
+                        "salesforce.activity.reconcile_id"
+                      }}</label>
+                    <input
+                      type="text"
+                      id="crm-reconcile-id"
+                      value={{this.remoteId}}
+                      {{on "input" this.setRemoteId}}
+                    />
+                    <DButton
+                      data-test-adopt-record
+                      @action={{this.adoptRecord}}
+                      @disabled={{or this.resolving (eq this.remoteId "")}}
+                      @label="salesforce.activity.reconcile_adopt"
+                    />
+                    <DButton
+                      data-test-confirm-missing
+                      @action={{this.confirmMissing}}
+                      @disabled={{this.resolving}}
+                      @label="salesforce.activity.reconcile_absent"
+                    />
+                  {{/if}}
+                  {{#if this.selected.rejected_email}}
+                    <p>
+                      {{i18n "salesforce.activity.rejected_email"}}:
+                      {{this.selected.rejected_email}}
+                    </p>
+                  {{/if}}
+                  <p class="crm-sync-activity__configuration">
                     {{#if this.selected.configuration}}
-                      <strong>{{i18n
-                          "salesforce.activity.configuration"
-                        }}:</strong>
+                      {{i18n "salesforce.activity.configuration"}}:
                       <a
                         href={{this.configurationUrl this.selected}}
                       >{{this.selected.configuration.name}}</a>
                     {{else}}
                       {{i18n "salesforce.activity.deleted_configuration"}}
                     {{/if}}
-                  </div>
-
+                  </p>
                 </td>
               </tr>
             {{/if}}
@@ -443,7 +535,9 @@ export default class CrmSyncActivity extends Component {
         </tbody>
       </table>
       {{#if this.loading}}
-        <p role="status">{{i18n "loading"}}</p>
+        {{#let (i18n "loading") as |message|}}
+          <p {{announceMessage message}}>{{message}}</p>
+        {{/let}}
       {{/if}}
       {{#if this.nextBefore}}
         {{#if this.loadMoreFailed}}

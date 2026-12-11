@@ -5,7 +5,18 @@ module ::Jobs
     def execute(args)
       return unless SiteSetting.salesforce_enabled
 
-      topic = Topic.find(args[:topic_id])
+      topic = Topic.find_by(id: args[:topic_id])
+      return unless topic
+      if args[:configuration_id]
+        record =
+          ::Salesforce::Case.sync!(
+            topic,
+            configuration_id: args[:configuration_id].to_i,
+            refresh: args[:refresh] == true,
+          )
+        Jobs.enqueue(:sync_case_comments, topic_id: topic.id) if record && args[:refresh]
+        return
+      end
       sync_tags = SiteSetting.salesforce_automatic_case_sync_tags.split("|")
       return if !topic.has_salesforce_case && sync_tags.intersection(topic.tags.pluck(:name)).empty?
 

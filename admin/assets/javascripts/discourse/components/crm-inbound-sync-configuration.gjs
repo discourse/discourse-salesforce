@@ -5,8 +5,10 @@ import { cancel, next } from "@ember/runloop";
 import { service } from "@ember/service";
 import Form from "discourse/components/form";
 import { ajax } from "discourse/lib/ajax";
+import { and, not } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
 import CrmEditorSaveBar from "discourse/plugins/discourse-salesforce/discourse/components/crm-editor-save-bar";
+import CrmPermissionStatus from "discourse/plugins/discourse-salesforce/discourse/components/crm-permission-status";
 import CrmPullMappings from "discourse/plugins/discourse-salesforce/discourse/components/crm-pull-mappings";
 import SyncConfigurationHeading from "discourse/plugins/discourse-salesforce/discourse/components/sync-configuration-heading";
 import {
@@ -174,7 +176,14 @@ export default class CrmInboundSyncConfiguration extends Component {
       request !== this.#fieldsRequest ||
       provider !== this.configuration.provider ||
       object !== this.configuration.object;
-    this.fields = { ...this.fields, loading: true, error: null };
+    const retryingAccess =
+      force && Boolean(this.fields.error?.help || this.accessWarnings.length);
+    this.fields = {
+      ...this.fields,
+      loading: true,
+      error: null,
+      accessRecovered: false,
+    };
     try {
       const result = await ajax(this.target.metadataUrl, {
         data: { object, direction: "inbound", refresh: force },
@@ -197,6 +206,7 @@ export default class CrmInboundSyncConfiguration extends Component {
         })),
         accessWarnings: result.access_warnings || [],
         loaded: true,
+        accessRecovered: retryingAccess,
       };
       this.#form.removeError("pull_mappings");
     } catch (error) {
@@ -435,6 +445,12 @@ export default class CrmInboundSyncConfiguration extends Component {
           {{#each this.accessWarnings as |warning|}}
             <form.Alert @type="warning">{{warning}}</form.Alert>
           {{/each}}
+          <CrmPermissionStatus
+            @passed={{and
+              this.fields.accessRecovered
+              (not this.accessWarnings.length)
+            }}
+          />
           <form.Container
             @direction="column"
             @format="full"

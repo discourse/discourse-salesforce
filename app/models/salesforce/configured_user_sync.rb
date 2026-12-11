@@ -194,25 +194,26 @@ module Salesforce
       true
     end
 
+    class MissingLinkedRecord < Salesforce::InvalidApiResponse
+    end
+
     def linked_record(link)
       @api.get("sobjects/#{@configuration.object}/#{link.external_id}")
     rescue Salesforce::InvalidApiResponse => error
-      raise unless error.status == 404 && @configuration.object == "Lead"
       id = link.external_id
-      raise unless id.match?(/\A[a-zA-Z0-9]{15}(?:[a-zA-Z0-9]{3})?\z/)
-      query = "SELECT Id, IsDeleted, IsConverted, ConvertedContactId FROM Lead WHERE Id = '#{id}'"
+      raise unless error.status == 404 && Associations::ID_PATTERN.match?(id)
+      fields = @person == Contact ? "MasterRecordId" : "IsConverted, ConvertedContactId"
+      query = "SELECT Id, IsDeleted, #{fields} FROM #{@person::OBJECT_NAME} WHERE Id = '#{id}'"
       records = @api.get("queryAll/?q=#{CGI.escape(query)}").fetch("records")
-      deleted = records.find { |record| record["Id"] == id }
-      if deleted && deleted["IsConverted"] == true
-        return(
-          {
-            "Id" => id,
-            "IsConverted" => true,
-            "ConvertedContactId" => deleted["ConvertedContactId"],
-          }
-        )
+      record = records.find { |row| row["Id"].to_s.first(15) == id.first(15) }
+      raise MissingLinkedRecord.new("Linked record unavailable", status: 404) unless record
+      return record if @person == Lead && record["IsConverted"] == true
+      raise error unless record["IsDeleted"] == true
+      if @person == Contact
+        raise error unless record.fetch("MasterRecordId").nil?
+      else
+        raise error unless record["IsConverted"] == false
       end
-      raise error unless deleted && deleted["IsDeleted"] == true && deleted["IsConverted"] == false
       nil
     end
 

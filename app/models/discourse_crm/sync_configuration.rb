@@ -34,6 +34,8 @@ module DiscourseCrm
     before_destroy(prepend: true) { self.class.where(id: id).lock.pick(:id) }
     after_destroy { flow.removed(self) if flow.respond_to?(:removed) }
 
+    alias_attribute :create_contact, :create_case_contact
+
     enum :direction, { outbound: "outbound", inbound: "inbound" }, validate: true
 
     validates :provider, inclusion: { in: ->(_) { ProviderRegistry.definitions.keys } }
@@ -68,13 +70,13 @@ module DiscourseCrm
       end
     end
 
-    def self.available_targets(direction = "outbound")
+    def self.available_targets(direction = "outbound", kind: nil)
       enabled_providers
         .select(&:credentials?)
         .flat_map do |provider|
           provider
             .flows
-            .select { |flow| flow.direction == direction }
+            .select { |flow| flow.direction == direction && (!kind || flow.kind == kind) }
             .flat_map do |flow|
               flow.objects.map { |object| { provider: provider.key, object: object } }
             end
@@ -91,6 +93,20 @@ module DiscourseCrm
       where(active: true).merge(
         enabled.map { |definition| for_provider(definition.key) }.reduce(:or),
       )
+    end
+
+    def self.topics_matching_scope(names, category_ids)
+      return Topic.none if names.empty? && category_ids.empty?
+      topics = Topic.listable_topics
+      topics = topics.where(category_id: category_ids) if category_ids.present?
+      return topics if names.empty?
+      topics.where(id: TopicTag.where(tag_id: Tag.where(name: names)).select(:topic_id))
+    end
+
+    def matches_topic_scope?(names, category_id)
+      (tag_names.present? || category_ids.present?) &&
+        (category_ids.empty? || category_ids.include?(category_id)) &&
+        (tag_names.empty? || tag_names.intersect?(names))
     end
 
     def self.available_groups(query: nil)
@@ -123,6 +139,14 @@ module DiscourseCrm
       raise Discourse::InvalidParameters.new(:group_ids) if groups.size != ids.size
       groups
     end
+
+    def self.create_missing_tags!(names, guardian)
+      missing = names - Tag.where(name: names).pluck(:name)
+      return if missing.empty?
+      tags = DiscourseTagging.find_or_create_tags!(missing, guardian, unlimited: true)
+      raise Discourse::InvalidParameters.new(:tag_names) unless (missing - tags.map(&:name)).empty?
+    end
+    private_class_method :create_missing_tags!
 
     def self.create_or_update!(params, id:, guardian:)
       raise Discourse::InvalidAccess unless guardian.is_admin?
@@ -165,6 +189,23 @@ module DiscourseCrm
         mappings: params["mappings"],
         active: true,
       )
+      if record.kind == "topics"
+        record.tag_names = Array(params["tag_names"]).uniq
+        if params.key?("category_ids")
+          ids = params["category_ids"]
+          unless ids.is_a?(Array) && ids.size <= 100 && ids.all? { |id| id.to_s.match?(/\A\d+\z/) }
+            raise Discourse::InvalidParameters.new(:category_ids)
+          end
+          record.category_ids = ids.map(&:to_i).uniq
+        end
+        if params.key?("create_contact") || params.key?("create_case_contact")
+          record.create_contact = params.fetch("create_contact") { params["create_case_contact"] }
+        end
+        if record.provider == "salesforce"
+          record.convert_lead = params["convert_lead"] if params.key?("convert_lead")
+          record.convert_lead = false unless record.create_contact?
+        end
+      end
       record.account = definition.account
       raise Discourse::InvalidParameters.new(:configuration) if record.invalid?
 
@@ -178,6 +219,7 @@ module DiscourseCrm
       DistributedMutex.synchronize("discourse_crm_sync_configuration_mappings") do
         MappingGraph.validate!(record)
         transaction do
+          create_missing_tags!(record.tag_names, guardian) if record.kind == "topics"
           record.save!
           if previous_group_ids != new_group_ids
             record.configuration_groups.delete_all

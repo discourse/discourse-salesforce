@@ -5,6 +5,7 @@ export default <template>
     @segmentConfigurations={{@model.segmentConfigurations}}
     @segmentProperties={{@model.segmentProperties}}
     @segments={{@model.segments}}
+    @topicTargets={{@model.topic_targets}}
     @targets={{@model.targets}}
     @pullTargets={{@model.pull_targets}}
     @providers={{@model.providers}}

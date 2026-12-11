@@ -49,26 +49,30 @@ module ::Salesforce
     end
 
     def self.create!(user, acting_user: nil)
-      DistributedMutex.synchronize("salesforce_person_create_#{user.id}") do
+      DistributedMutex.synchronize(
+        "salesforce_person_create_#{user.id}",
+        validity: ConfiguredUserSync::SYNC_LOCK_VALIDITY,
+      ) do
         user.reload
         return if user.custom_fields[self::ID_FIELD].present?
 
-        if sync(user, acting_user: acting_user)
+        if sync(user, acting_user: acting_user, require_unique: block_given?)
           group.add(user)
           return user.custom_fields[self::ID_FIELD]
         end
 
-        id = Salesforce::Api.new.post("sobjects/#{self::OBJECT_NAME}", payload(user))["id"]
-
-        link!(user, id, created: true, acting_user: acting_user)
-
+        id = yield if block_given?
+        unless id
+          id = Salesforce::Api.new.post("sobjects/#{self::OBJECT_NAME}", payload(user)).fetch("id")
+          link!(user, id, created: true, acting_user: acting_user)
+        end
         group.add(user)
 
         id
       end
     end
 
-    def self.sync(user, acting_user: nil)
+    def self.sync(user, acting_user: nil, require_unique: false)
       mode = DiscourseCrm::UserEligibility.email_verified?(user) ? sync_mode : "link_only"
       sync_payload =
         if mode == "link_only"
@@ -78,7 +82,11 @@ module ::Salesforce
         end
 
       record =
-        find_by_email(user.email, fields: sync_payload.keys, require_unique: sync_payload.present?)
+        find_by_email(
+          user.email,
+          fields: sync_payload.keys,
+          require_unique: require_unique || sync_payload.present?,
+        )
       return false if record.blank?
 
       link!(user, record["Id"], created: false, acting_user: acting_user)

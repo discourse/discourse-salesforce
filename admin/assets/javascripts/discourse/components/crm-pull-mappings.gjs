@@ -158,7 +158,6 @@ export default class CrmPullMappings extends Component {
                 (eq row.moved "source")
                 (i18n "salesforce.guided_sync.pull.field_moved")
               }}
-              @format="full"
               @name="source"
               @onSet={{fn this.setRow "source"}}
               @title={{i18n "salesforce.guided_sync.salesforce_field"}}
@@ -184,7 +183,6 @@ export default class CrmPullMappings extends Component {
                   (eq row.moved "destination")
                   (i18n "salesforce.guided_sync.pull.destination_moved")
                 }}
-                @format="full"
                 @name="destination"
                 @onSet={{fn this.setRow "destination"}}
                 @title={{i18n "salesforce.guided_sync.discourse_field"}}
@@ -199,7 +197,6 @@ export default class CrmPullMappings extends Component {
               </collection.Field>
               {{#if row.destination}}
                 <collection.Field
-                  @format="full"
                   @name="policy"
                   @onSet={{fn this.setRow "policy"}}
                   @title={{i18n "salesforce.guided_sync.pull.existing_value"}}

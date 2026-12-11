@@ -9,14 +9,21 @@ module ::Jobs
       return if post_id.blank?
 
       post = Post.find_by(id: post_id, post_type: Post.types[:regular])
-      return if post.blank? || post.custom_fields[::Salesforce::CaseComment::ID_FIELD].present?
+      if post.blank? || post.is_first_post? ||
+           post.custom_fields[::Salesforce::CaseComment::ID_FIELD].present?
+        return
+      end
 
       topic = post.topic
-      return unless topic.present? && topic.has_salesforce_case
+      owner_id = topic&.salesforce_case_configuration_id
+      return if args[:configuration_id] && owner_id != args[:configuration_id].to_s
+      salesforce_case = topic&.salesforce_case
+      return unless salesforce_case
 
       begin
-        ::Salesforce::CaseComment.new(topic.salesforce_case.uid, post).create!
+        ::Salesforce::CaseComment.new(salesforce_case.uid, post).create!
       rescue Salesforce::InvalidCredentials
+        raise if owner_id
       end
     end
   end

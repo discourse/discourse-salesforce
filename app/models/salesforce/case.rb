@@ -7,15 +7,25 @@ module ::Salesforce
     belongs_to :topic
 
     def generate!
-      data = Salesforce::Api.new.post("sobjects/Case", payload)
-
-      self.uid = data["id"]
-      save!
+      api = Salesforce::Api.new
+      CaseDelivery.check_account!(topic)
+      fields = payload
+      CaseDelivery.create(topic.first_post) do
+        self.uid = api.create_record("Case", fields)
+        self.class.transaction do
+          save!
+          topic.upsert_custom_fields("has_salesforce_case" => true)
+        end
+      end
     end
 
     def sync!
-      data = Salesforce::Api.new.get("sobjects/Case/#{self.uid}")
+      api = Salesforce::Api.new
+      CaseDelivery.check_account!(topic)
+      apply_status!(api.get("sobjects/Case/#{self.uid}"))
+    end
 
+    def apply_status!(data)
       self.number = data["CaseNumber"]
       self.status = data["Status"]
       self.last_synced_at = Time.zone.now
@@ -56,6 +66,10 @@ module ::Salesforce
     end
 
     def unlink!
+      CaseDelivery.with_topic_lock(topic_id) { unlink_local! }
+    end
+
+    def unlink_local!
       with_lock do
         PostCustomField.where(
           post_id: Post.where(topic_id: topic_id).select(:id),
@@ -66,7 +80,16 @@ module ::Salesforce
           name: ::CaseMixin::HAS_SALESFORCE_CASE,
         ).delete_all
 
-        trigger_tags = SiteSetting.salesforce_automatic_case_sync_tags.split("|")
+        trigger_tags =
+          OutboundTopicsFlow.configurations.pluck(:tag_names).flatten if topic.custom_fields[
+          OutboundTopicsFlow::CONFIGURATION_FIELD
+        ]
+        TopicCustomField.where(
+          topic_id: topic_id,
+          name: [OutboundTopicsFlow::CONFIGURATION_FIELD, OutboundTopicsFlow::ACCOUNT_FIELD],
+        ).delete_all
+        trigger_tags =
+          Array(trigger_tags) + SiteSetting.salesforce_automatic_case_sync_tags.split("|")
         old_tag_names = topic.tags.pluck(:name)
         removed_tag_names =
           old_tag_names.select do |name|
@@ -94,33 +117,108 @@ module ::Salesforce
       MessageBus.publish("/topic/#{topic_id}", reload_topic: true)
     end
 
+    private :unlink_local!
+
     CASE_ID_FIELD = "salesforce_case_id"
 
-    def self.sync!(topic, acting_user: nil)
-      salesforce_case = find_or_initialize_by(topic_id: topic.id)
-      return salesforce_case.tap(&:sync!) if salesforce_case.persisted?
+    def self.sync!(topic, acting_user: nil, configuration_id: nil, refresh: true)
+      created = nil
+      CaseDelivery.with_topic_lock(topic.id) do
+        topic.reload
+        owner_id = topic.salesforce_case_configuration_id
+        return if owner_id && topic.private_message?
+        configuration = OutboundTopicsFlow.configurations.find_by(id: owner_id) if owner_id
+        return if configuration_id && configuration&.id != configuration_id
+        return if owner_id && !configuration && !acting_user
 
+        record = find_or_initialize_by(topic_id: topic.id)
+        return record if record.persisted? && !refresh && record.last_synced_at
+        if configuration && record.new_record? && !acting_user
+          unless configuration.matches_topic_scope?(topic.tags.pluck(:name), topic.category_id)
+            return
+          end
+        end
+
+        CaseDelivery.track(configuration, topic.first_post) do
+          CaseDelivery.check_account!(topic)
+          if record.new_record?
+            unless record.create_from_topic!(configuration:, acting_user:)
+              next :skipped_waiting_for_contact
+            end
+            created = record
+          end
+          record.sync!
+          created ? :case_created : :case_refreshed
+        end
+        record if record.persisted?
+      end
+    ensure
+      if created
+        Jobs.enqueue(:sync_case_comments, topic_id: topic.id)
+        DiscourseEvent.trigger(:salesforce_case_created, created, acting_user: acting_user)
+      end
+    end
+
+    def create_from_topic!(configuration:, acting_user:)
+      if configuration
+        self.contact_id =
+          self.class.guided_contact_id_for(topic.first_post, configuration, acting_user:)
+        return false if contact_id.blank?
+      else
+        self.contact_id =
+          self.class.contact_id_for(topic.user, acting_user:) ||
+            SiteSetting.salesforce_default_contact_id_for_case_sync.presence
+      end
       post = topic.first_post
       description = "#{post.full_url}\n\n#{PostContent.body_for(post, max_length: 30_000)}"
-      salesforce_case.contact_id =
-        contact_id_for(topic.user, acting_user: acting_user) ||
-          SiteSetting.salesforce_default_contact_id_for_case_sync.presence
-      salesforce_case.subject = topic.title
-      salesforce_case.description = description
-      salesforce_case.generate!
-
+      self.subject = topic.title
+      self.description = description
       begin
-        Jobs.enqueue(:sync_case_comments, topic_id: topic.id)
+        generate!
+      rescue InvalidApiResponse => error
+        unless configuration && error.sync_activity_diagnostics[:codes] == ["ENTITY_IS_DELETED"]
+          raise
+        end
 
-        topic.custom_fields["has_salesforce_case"] = true
-        topic.save_custom_fields
-
-        salesforce_case.sync!
-      ensure
-        DiscourseEvent.trigger(:salesforce_case_created, salesforce_case, acting_user: acting_user)
+        Associations.reconcile_case_contact!(topic.user, contact_id, configuration)
+        self.contact_id =
+          self.class.guided_contact_id_for(topic.first_post, configuration, acting_user:)
+        return false if contact_id.blank?
+        generate!
       end
+      true
+    end
 
-      salesforce_case
+    def self.guided_contact_id_for(post, configuration, acting_user:)
+      user = post.topic.user
+      links =
+        DiscourseCrm::RecordLink.live.where(
+          provider: "salesforce",
+          object: "Contact",
+          user_id: user.id,
+        )
+      outbound = links.where(direction: "outbound")
+      linked_id = outbound.where(account: configuration.account).pick(:external_id)
+      return linked_id if linked_id
+      legacy_id = user.salesforce_contact_id.presence
+      if legacy_id &&
+           !outbound.where(external_id: legacy_id).where.not(account: configuration.account).exists?
+        return legacy_id
+      end
+      pulled_ids =
+        links
+          .where(account: configuration.account, direction: "inbound")
+          .limit(2)
+          .pluck(:external_id)
+      return pulled_ids.first if pulled_ids.one?
+      raise AmbiguousEmailMatch.new("Contact") if pulled_ids.many?
+      return unless configuration.create_case_contact?
+      raise Discourse::InvalidParameters.new(:salesforce_instance_url) if legacy_id
+      Contact.create!(user, acting_user:) do
+        if configuration.convert_lead?
+          CaseLeadConversion.convert!(user, post, configuration, acting_user:)
+        end
+      end || user.reload.salesforce_contact_id
     end
 
     def self.contact_id_for(user, acting_user: nil)

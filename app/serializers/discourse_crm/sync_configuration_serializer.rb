@@ -19,6 +19,22 @@ module DiscourseCrm
     # AMS reserves `object` for the serialized record, so the CRM object name needs a key alias.
     attribute :crm_object, key: :object
 
+    attributes :tag_names, :category_ids, :create_contact, :create_case_contact
+
+    attribute :convert_lead
+
+    def include_convert_lead?
+      include_tag_names? && object.provider == "salesforce"
+    end
+
+    def include_tag_names?
+      object.kind == "topics"
+    end
+
+    alias include_category_ids? include_tag_names?
+    alias include_create_contact? include_tag_names?
+    alias include_create_case_contact? include_tag_names?
+
     def crm_object
       object.object
     end

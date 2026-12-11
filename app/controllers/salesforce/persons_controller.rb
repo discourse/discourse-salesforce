@@ -33,23 +33,34 @@ module Salesforce
     end
 
     def unlink_contact
+      unlink_person(Contact, :expected_contact_id)
+    end
+
+    def unlink_lead
+      unlink_person(Lead, :expected_lead_id)
+    end
+
+    private def unlink_person(person, id_param)
       params.require(:post_id)
       guardian.ensure_can_see!(sync_post)
-      expected_id = params.require(:expected_contact_id)
-      raise Discourse::InvalidParameters.new(:expected_contact_id) unless expected_id.is_a?(String)
+      expected_id = params.require(id_param)
+      raise Discourse::InvalidParameters.new(id_param) unless expected_id.is_a?(String)
 
-      removed = Associations.unlink_contact!(user: user, expected_id: expected_id)
+      removed = Associations.unlink_person!(person, user: user, expected_id: expected_id)
       if removed
         publish_person_synced(
-          Contact::ID_FIELD,
+          person::ID_FIELD,
           nil,
           expected_value: expected_id,
           group_ids: [Group::AUTO_GROUPS[:admins], Group::AUTO_GROUPS[:moderators]],
         )
       end
       head :no_content
-    rescue Associations::ContactLinkChanged
-      render json: { errors: [I18n.t("salesforce.error.contact_link_changed")] }, status: :conflict
+    rescue Associations::PersonLinkChanged
+      render json: {
+               errors: [I18n.t("salesforce.error.#{person::OBJECT_NAME.downcase}_link_changed")],
+             },
+             status: :conflict
     end
 
     def create_contact

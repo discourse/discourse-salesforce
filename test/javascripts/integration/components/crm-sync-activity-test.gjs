@@ -1,6 +1,7 @@
 import { click, fillIn, find, render, waitUntil } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import sinon from "sinon";
+import DialogHolder from "discourse/dialog-holder/components/dialog-holder";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender from "discourse/tests/helpers/create-pretender";
 import formKit from "discourse/tests/helpers/form-kit-helper";
@@ -85,6 +86,96 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
     assert
       .dom("tbody tr:nth-child(2) button")
       .hasAttribute("aria-expanded", "false");
+  });
+
+  test("offers Retry sync for a failed post and queues that attempt", async function (assert) {
+    this.model = {
+      configured_providers: ["salesforce"],
+      attempts: [
+        {
+          id: 7,
+          provider: "salesforce",
+          object: "Case",
+          direction: "outbound",
+          outcome: "failed",
+          reason: "failed",
+          configuration: { id: 15, kind: "topics", name: "Support cases" },
+          retryable_post: true,
+          created_at: "2026-11-11T08:00:00Z",
+        },
+      ],
+    };
+    pretender.post(
+      "/salesforce/admin/guided-sync/activity/7/retry.json",
+      () => {
+        assert.step("retried");
+        return [202, {}, ""];
+      }
+    );
+    pretender.get("/salesforce/admin/guided-sync/activity.json", () => [
+      200,
+      { "Content-Type": "application/json" },
+      JSON.stringify(this.model),
+    ]);
+    await render(
+      <template><CrmSyncActivity @model={{this.model}} /></template>
+    );
+    await click(".crm-sync-activity__info");
+    assert
+      .dom(".crm-sync-activity__configuration a")
+      .hasAttribute(
+        "href",
+        "/admin/plugins/discourse-salesforce/configurations/topics-push/15/edit"
+      );
+    assert.dom(".crm-sync-activity__details button").hasText("Retry sync");
+    await click(".crm-sync-activity__details button");
+    assert.verifySteps(["retried"]);
+  });
+
+  test("requires confirmation before retrying an uncertain write", async function (assert) {
+    this.model = {
+      configured_providers: ["salesforce"],
+      attempts: [
+        {
+          id: 7,
+          provider: "salesforce",
+          object: "Case",
+          outcome: "failed",
+          reason: "failed",
+          failure_reason: "Salesforce may have saved this post.",
+          can_reconcile_case_write: true,
+          created_at: "2026-11-11T08:00:00Z",
+          direction: "outbound",
+        },
+      ],
+    };
+    let submitted = [];
+    pretender.post(
+      "/salesforce/admin/guided-sync/activity/7/reconcile.json",
+      (request) => {
+        submitted.push(JSON.parse(request.requestBody));
+        return [200, {}, ""];
+      }
+    );
+    pretender.get("/salesforce/admin/guided-sync/activity.json", () => [
+      200,
+      { "Content-Type": "application/json" },
+      JSON.stringify(this.model),
+    ]);
+    await render(
+      <template>
+        <CrmSyncActivity @model={{this.model}} /><DialogHolder />
+      </template>
+    );
+    await click(".crm-sync-activity__info");
+    await click("[data-test-confirm-missing]");
+    assert.deepEqual(submitted, []);
+    await click(".dialog-footer .btn-primary");
+    assert.deepEqual(submitted, [{ confirmed_absent: true }]);
+    await click(".crm-sync-activity__info");
+    await fillIn("#crm-reconcile-id", "500000000000001AAA");
+    await click("[data-test-adopt-record]");
+    assert.deepEqual(submitted[1], { remote_id: "500000000000001AAA" });
   });
 
   test("labels historical providers and keeps disabled providers in the filter", async function (assert) {

@@ -26,6 +26,14 @@ operations continue. Lead enablement is independent of Leads group membership an
 Leads are linked but never updated. If multiple Contacts have the same email, the plugin skips
 linking and updating the ambiguous records when `fill_blank` or `overwrite` is selected.
 
+### Recovering a missing Lead
+
+If Salesforce confirms that a linked Lead was deleted, guided push checks for existing
+Leads and Contacts by email before creating a replacement. If Salesforce cannot confirm
+deletion, check the Lead in the connected organization as a Salesforce administrator.
+Once you verify the old link is stale, a Discourse admin can open the author’s post menu,
+choose **Unlink Lead**, confirm the displayed ID, and rerun the push.
+
 ### Unlinking contacts
 
 Staff allowed by `salesforce_contact_unlink_allowed_groups` can choose **Unlink Contact**
@@ -39,12 +47,34 @@ Automatic synchronization may link the user again; unlinking does not opt the us
 
 ### Creating and syncing cases
 
+In **Send topics as cases**, enabling Contact creation also exposes **Convert a matching
+Lead to a Contact if needed**. Conversion is off by default. The integration uses an
+existing Contact first. Otherwise, it can convert one unconverted Lead matching the
+author’s verified email. Multiple matches stop the sync for review. Salesforce may
+create an Account during conversion and the integration requests no Opportunity.
+Salesforce’s conversion API requires Create and Edit access to Opportunities even when no
+Opportunity is requested. Sync activity records the conversion separately from Case creation.
+
+If Salesforce rejects Case creation because a referenced record was deleted, Discourse checks
+the linked Contact. When Salesforce confirms the Contact was deleted without being merged,
+Discourse unlinks it and follows the configuration’s Contact setting again. If deletion
+cannot be confirmed, Discourse keeps the link for an administrator to review.
+
 Only admins can create and manually sync Salesforce cases by default. Enable
 `salesforce_allow_moderators_to_create_cases` to allow moderators to perform these actions
 for topics they can see. Both actions use the site's Salesforce integration credentials.
 This setting does not affect automatic case synchronization through
 `salesforce_automatic_case_sync_tags` or grant access to Salesforce configuration or manual
 Contact/Lead creation.
+
+If a guided sync reports that Salesforce may have saved a Case or reply, open the failed
+entry in **Sync activity**. Check Salesforce for the Discourse post link. If the record
+exists, enter its Salesforce ID and select **Link existing record**. If you have confirmed
+the record is missing, select **Retry a missing record** and confirm the retry.
+
+For legacy sync, run `bin/rake 'salesforce:reconcile_case_write[POST_ID,SALESFORCE_ID]'`
+to link an existing record. After verifying the write is missing in the connected Salesforce
+organization, use `confirmed_absent` in place of the Salesforce ID, then use the topic’s Case action to retry a missing Case. Missing replies are retried automatically.
 
 ### Unlinking cases
 
@@ -303,6 +333,18 @@ The endpoint passes the requested object name and a boolean that is true when th
 includes `refresh=true`. Return an array of field definitions, for example
 `[{ name: "domain", label: "Domain", source_type: "text" }]`. The response contains this
 array as `fields` along with the available Discourse `destinations`.
+
+For outbound topic sync, register a flow derived from `DiscourseCrm::OutboundTopicsFlow`.
+It handles tag matching, enrollment, paginated backfill, scheduled refresh, and post retries.
+The provider supplies its object names, topic custom field names for the account and configuration,
+delivery jobs for topics and replies, and how to identify linked and pending topics.
+Delivery jobs own remote IDs and duplicate prevention. Each provider has its own enrollment,
+so two providers can sync the same topic independently. Salesforce uses its existing Case links.
+
+On the client, register `topics[object]` with the permission-check URL and editor labels,
+as in the Salesforce provider definition. The editor checks the selected provider on entry,
+on provider changes, and when the Contact creation option changes. The provider validates
+permissions again when saving the configuration.
 
 For metadata requests, the endpoint returns HTTP 502 with `errors` and `error_type` when
 the flow raises `Faraday::Error`, `OpenSSL::PKey::RSAError`, or either built-in provider's

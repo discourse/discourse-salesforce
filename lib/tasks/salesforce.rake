@@ -43,3 +43,22 @@ task "salesforce:prune_dead_associations" => :environment do
     puts "Pruned #{counts[:users]} user links, #{counts[:posts]} post references, #{counts[:cases]} case links, and #{counts[:settings]} settings."
   end
 end
+
+desc "Resolve an uncertain legacy Case write using its Salesforce ID or confirmed_absent"
+task "salesforce:reconcile_case_write", %i[post_id resolution] => :environment do |_, args|
+  post = Post.find(args.fetch(:post_id))
+  resolution = args.fetch(:resolution)
+  absent = resolution == "confirmed_absent"
+  Salesforce::CaseReconciliation.resolve_legacy!(
+    post,
+    remote_id: absent ? nil : resolution,
+    confirmed_absent: absent,
+  )
+  if !absent
+    puts "Salesforce record linked."
+  elsif post.is_first_post?
+    puts "Pending write cleared. Use the topic’s Case action to retry."
+  else
+    puts "Reply queued for retry."
+  end
+end

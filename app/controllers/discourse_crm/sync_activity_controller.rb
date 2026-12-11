@@ -14,7 +14,10 @@ module DiscourseCrm
 
     def attempts
       records =
-        SyncAttempt.includes(:configuration, user: :user_emails).order(created_at: :desc, id: :desc)
+        SyncAttempt.includes(:configuration, post: :topic, user: :user_emails).order(
+          created_at: :desc,
+          id: :desc,
+        )
       %i[outcome provider].each do |key|
         next if params[key].blank?
         allowed = key == :outcome ? SyncAttempt::OUTCOMES : ProviderRegistry.definitions.keys
@@ -49,6 +52,13 @@ module DiscourseCrm
                attempts: serialize_data(page, SyncAttemptSerializer),
                next_before: more ? "#{page.last.created_at.utc.iso8601(6)}|#{page.last.id}" : nil,
              }
+    end
+
+    def retry_post
+      attempt = SyncAttempt.find(params[:id])
+      raise Discourse::InvalidParameters unless attempt.retryable_post?
+      attempt.configuration.flow.retry_post(attempt.post, attempt.configuration)
+      head :accepted
     end
 
     private

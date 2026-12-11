@@ -8,6 +8,33 @@ RSpec.describe ::Salesforce::PersonsController do
   fab!(:user)
   fab!(:admin)
 
+  describe "#unlink_lead" do
+    fab!(:sync_post) { Fabricate(:post, user: user) }
+    let(:params) { { user_id: user.id, post_id: sync_post.id, expected_lead_id: "old-lead" } }
+
+    it "lets an admin remove only the expected local Lead link" do
+      user.upsert_custom_fields(
+        "salesforce_lead_id" => "old-lead",
+        "salesforce_contact_id" => "contact",
+      )
+      scope = { provider: "salesforce", account: instance_url, object: "Lead", user_id: user.id }
+      link = DiscourseCrm::RecordLink.link!(**scope, external_id: "old-lead")
+      sign_in(Fabricate(:moderator))
+      delete "/salesforce/persons/lead.json", params: params
+      expect(response).to have_http_status(:forbidden)
+      sign_in(admin)
+      delete "/salesforce/persons/lead.json", params: params.merge(expected_lead_id: "other")
+      expect(response).to have_http_status(:conflict)
+      expect(link.reload.external_id).to eq("old-lead")
+      delete "/salesforce/persons/lead.json", params: params
+      expect(response).to have_http_status(:no_content)
+      expect(user.reload.salesforce_lead_id).to be_nil
+      expect(user.salesforce_contact_id).to eq("contact")
+      expect(DiscourseCrm::RecordLink.exists?(scope)).to be(false)
+      expect(a_request(:any, /salesforce\.com/)).not_to have_been_made
+    end
+  end
+
   describe "#unlink_contact" do
     fab!(:sync_post) { Fabricate(:post, user: user) }
     let(:params) do

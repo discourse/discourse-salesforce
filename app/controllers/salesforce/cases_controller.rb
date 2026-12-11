@@ -17,7 +17,21 @@ module Salesforce
 
       begin
         salesforce_case = Case.sync!(topic, acting_user: current_user)
-        render_serialized(salesforce_case, CaseSerializer)
+        if salesforce_case
+          render_serialized(salesforce_case, CaseSerializer)
+        else
+          render json: {
+                   error: I18n.t("discourse_crm.sync_activity.errors.case_waiting_for_contact"),
+                 },
+                 status: :conflict
+        end
+      rescue Salesforce::AmbiguousEmailMatch => e
+        render json: { error: e.message }, status: :unprocessable_content
+      rescue CaseDelivery::Unconfirmed
+        render json: {
+                 error: I18n.t("discourse_crm.sync_activity.errors.case_unconfirmed"),
+               },
+               status: :unprocessable_entity
       rescue Salesforce::InvalidCredentials
         render json: {
                  error: I18n.t("salesforce.error.invalid_client_credentials"),

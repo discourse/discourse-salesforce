@@ -31,6 +31,38 @@ acceptance("Salesforce Leads menu when enabled", function (needs) {
   });
 });
 
+acceptance("Salesforce Lead unlinking", function (needs) {
+  needs.user({ admin: true, staff: true });
+  needs.settings({ salesforce_enabled: true });
+  let request;
+  needs.pretender((server, helper) => {
+    request = null;
+    server.get("/t/280.json", () => {
+      const topic = cloneJSON(topicFixtures["/t/280/1.json"]);
+      topic.post_stream.posts[0].user_custom_fields = {
+        salesforce_lead_id: request ? null : "old-lead",
+      };
+      return helper.response(topic);
+    });
+    server.delete("/salesforce/persons/lead", (req) => {
+      request = new URLSearchParams(req.requestBody);
+      return helper.response(204);
+    });
+  });
+
+  test("confirms the exact Lead before removing the link", async function (assert) {
+    await visit("/t/internationalization-localization/280");
+    await click("#post_1 .show-more-actions");
+    await click("#post_1 .show-post-admin-menu");
+    await click(".unlink-salesforce-lead");
+    assert.dom("#dialog-holder").includesText("old-lead");
+    assert.strictEqual(request, null);
+    await click("#dialog-holder .btn-primary");
+    assert.strictEqual(request.get("expected_lead_id"), "old-lead");
+    assert.dom("#post_1 .salesforce-lead").doesNotExist();
+  });
+});
+
 acceptance("Salesforce contact unlinking", function (needs) {
   needs.user({ admin: false, moderator: true, staff: true });
   needs.settings({

@@ -7,6 +7,7 @@ RSpec.describe Jobs::CreateCaseComment do
 
   fab!(:topic)
   fab!(:salesforce_case) { Fabricate(:salesforce_case, topic: topic) }
+  fab!(:first_post) { Fabricate(:post, topic: topic) }
   fab!(:post) { Fabricate(:post, topic: topic) }
 
   it "will not create comment if topic not linked to Salesforce case" do

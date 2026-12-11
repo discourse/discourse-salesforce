@@ -18,6 +18,10 @@ module Salesforce
       ActiveModel::Type::Boolean.new.cast(value) ? true : false
     end
 
+    def salesforce_case_configuration_id
+      custom_fields[OutboundTopicsFlow::CONFIGURATION_FIELD]
+    end
+
     def salesforce_case
       return unless has_salesforce_case
       ::Salesforce::Case.find_by(topic_id: id)

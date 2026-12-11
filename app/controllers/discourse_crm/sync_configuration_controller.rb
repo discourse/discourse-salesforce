@@ -24,7 +24,8 @@ module DiscourseCrm
       render json: {
                configurations: serialize_data(records, SyncConfigurationSerializer),
                providers: SyncConfiguration.available_providers,
-               targets: SyncConfiguration.available_targets,
+               targets: SyncConfiguration.available_targets(kind: "users"),
+               topic_targets: SyncConfiguration.available_targets(kind: "topics"),
                pull_targets: SyncConfiguration.available_targets("inbound"),
                groups: SyncConfiguration.available_groups,
              }
@@ -45,6 +46,18 @@ module DiscourseCrm
       render_connection_error(error, provider: provider.key)
     end
 
+    def matching_topic_count
+      names = params.fetch(:tag_names, [])
+      unless names.is_a?(Array) && names.size <= 100 && names.all? { |name| name.is_a?(String) }
+        raise Discourse::InvalidParameters.new(:tag_names)
+      end
+      ids = params.fetch(:category_ids, [])
+      unless ids.is_a?(Array) && ids.size <= 100 && ids.all? { |id| id.to_s.match?(/\A[0-9]+\z/) }
+        raise Discourse::InvalidParameters.new(:category_ids)
+      end
+      render json: { count: SyncConfiguration.topics_matching_scope(names, ids).count }
+    end
+
     def groups
       render json: { groups: SyncConfiguration.available_groups(query: params[:q]) }
     end
@@ -61,6 +74,11 @@ module DiscourseCrm
             :object,
             :schedule,
             :backfill,
+            :create_contact,
+            :create_case_contact,
+            :convert_lead,
+            tag_names: [],
+            category_ids: [],
             group_ids: [],
             mappings: %i[id object source destination policy value],
           )

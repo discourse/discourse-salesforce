@@ -19,6 +19,7 @@ import { i18n } from "discourse-i18n";
 import CrmEditorSaveBar from "discourse/plugins/discourse-salesforce/discourse/components/crm-editor-save-bar";
 import CrmFieldLoadError from "discourse/plugins/discourse-salesforce/discourse/components/crm-field-load-error";
 import CrmFieldMenu from "discourse/plugins/discourse-salesforce/discourse/components/crm-field-menu";
+import CrmPermissionStatus from "discourse/plugins/discourse-salesforce/discourse/components/crm-permission-status";
 import CrmSourceMenu from "discourse/plugins/discourse-salesforce/discourse/components/crm-source-menu";
 import SyncConfigurationHeading from "discourse/plugins/discourse-salesforce/discourse/components/sync-configuration-heading";
 import {
@@ -56,6 +57,7 @@ export default class CrmOutboundSyncConfiguration extends Component {
   @tracked fieldsTarget;
   @tracked loadingFields = false;
   @tracked fieldsError;
+  @tracked accessRecovered = false;
   @tracked accessWarnings = [];
   @tracked refreshedGroups = [];
   formData = {
@@ -394,6 +396,14 @@ export default class CrmOutboundSyncConfiguration extends Component {
     const provider = this.configuration.provider || "salesforce";
     const target = this.target;
     const request = ++this.#fieldsRequest;
+    const retryingAccess =
+      force &&
+      Boolean(
+        this.fieldsError?.help ||
+        this.accessWarnings.length ||
+        this.mappingWarnings.length
+      );
+    this.accessRecovered = false;
     this.loadingFields = true;
     this.fieldsError = null;
     this.accessWarnings = [];
@@ -442,6 +452,11 @@ export default class CrmOutboundSyncConfiguration extends Component {
       this.#form.removeError("target");
       if (this.crmFields.length === 0) {
         this.fieldsError = { message: i18n(`${PREFIX}.fields_not_writable`) };
+      } else {
+        this.accessRecovered =
+          retryingAccess &&
+          !this.accessWarnings.length &&
+          !this.mappingWarnings.length;
       }
     } catch (error) {
       if (
@@ -650,6 +665,7 @@ export default class CrmOutboundSyncConfiguration extends Component {
           {{#each this.mappingWarnings as |warning|}}
             <form.Alert @type="warning">{{warning}}</form.Alert>
           {{/each}}
+          <CrmPermissionStatus @passed={{this.accessRecovered}} />
           <form.Container
             @direction="column"
             @format="full"
@@ -720,7 +736,6 @@ export default class CrmOutboundSyncConfiguration extends Component {
                   >
                     <div class="salesforce-sync-configuration__mapping-source">
                       <collection.Field
-                        @format="full"
                         @name="source"
                         @onSet={{fn this.setMapping "source"}}
                         @validate={{this.validateSource}}
@@ -737,7 +752,6 @@ export default class CrmOutboundSyncConfiguration extends Component {
                       </collection.Field>
                       {{#if (eq mapping.source "static")}}
                         <collection.Field
-                          @format="full"
                           @name="value"
                           @showTitle={{false}}
                           @onSet={{fn this.setMapping "value"}}
@@ -767,7 +781,6 @@ export default class CrmOutboundSyncConfiguration extends Component {
                         mapping.moved
                         (i18n "salesforce.guided_sync.field_moved")
                       }}
-                      @format="full"
                       @name="destination"
                       @onSet={{fn this.setMapping "destination"}}
                       @validate={{this.validateDestination}}
@@ -786,7 +799,6 @@ export default class CrmOutboundSyncConfiguration extends Component {
                       />
                     </collection.Field>
                     <collection.Field
-                      @format="full"
                       @name="policy"
                       @onSet={{fn this.setMapping "policy"}}
                       @title={{i18n "salesforce.guided_sync.existing_value"}}

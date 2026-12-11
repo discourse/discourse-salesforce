@@ -475,7 +475,6 @@ export default class CrmSegmentEditor extends Component {
               <form.Row data-test-condition={{item.id}} as |row|>
                 <row.Col @size={{4}}>
                   <collection.Field
-                    @format="full"
                     @name="property"
                     @onSet={{fn this.setCondition "property"}}
                     @showTitle={{false}}
@@ -500,7 +499,6 @@ export default class CrmSegmentEditor extends Component {
                 </row.Col>
                 <row.Col @size={{3}}>
                   <collection.Field
-                    @format="full"
                     @name="operator"
                     @onSet={{fn this.setCondition "operator"}}
                     @showTitle={{false}}
@@ -521,7 +519,6 @@ export default class CrmSegmentEditor extends Component {
                 {{#if (this.needsValue item.operator)}}
                   <row.Col @size={{4}}>
                     <collection.Field
-                      @format="full"
                       @name="value"
                       @onSet={{fn this.setCondition "value"}}
                       @showTitle={{false}}
@@ -561,7 +558,6 @@ export default class CrmSegmentEditor extends Component {
             />
           </form.Container>
           <form.Field
-            @format="full"
             @name="match"
             @onSet={{this.setField}}
             @title={{i18n "salesforce.guided_sync.segments.match"}}
@@ -595,7 +591,6 @@ export default class CrmSegmentEditor extends Component {
           @title={{i18n "salesforce.guided_sync.segments.outcomes_title"}}
         >
           <form.Field
-            @format="full"
             @name="sync_group"
             @onSet={{this.setField}}
             @title={{i18n "salesforce.guided_sync.segments.sync_group"}}
@@ -632,7 +627,6 @@ export default class CrmSegmentEditor extends Component {
             </form.Field>
             {{#if this.segment.group_id}}
               <form.Field
-                @format="full"
                 @name="remove_unmatched"
                 @onSet={{this.setField}}
                 @title={{i18n
@@ -646,7 +640,6 @@ export default class CrmSegmentEditor extends Component {
             {{/if}}
           {{/if}}
           <form.Field
-            @format="full"
             @name="flair_enabled"
             @onSet={{this.setField}}
             @title={{i18n "salesforce.guided_sync.segments.show_flair"}}

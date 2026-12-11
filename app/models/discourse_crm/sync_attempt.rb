@@ -5,14 +5,16 @@ module DiscourseCrm
     self.table_name = "crm_sync_attempts"
 
     OUTCOMES = %w[success failed skipped].freeze
+    belongs_to :post, optional: true
     belongs_to :user, optional: true
     belongs_to :configuration, class_name: "DiscourseCrm::SyncConfiguration", optional: true
 
-    def self.record(configuration, user_id, error: nil, reason: nil)
+    def self.record(configuration, user_id, error: nil, reason: nil, post_id: nil)
       transaction do
         create!(
           configuration_id: configuration.id,
           user_id: user_id,
+          post_id: post_id,
           provider: configuration.provider,
           direction: configuration.direction,
           object: configuration.object,
@@ -22,6 +24,13 @@ module DiscourseCrm
           diagnostics: error_details(error, user_id),
         )
       end
+    end
+
+    def retryable_post?
+      post.present? && configuration&.kind == "topics" && configuration.active? &&
+        configuration.provider_definition&.enabled? && !configuration.connection_changed? &&
+        (outcome == "failed" || reason == "skipped_rate_limit") &&
+        configuration.flow&.retryable_post?(self)
     end
 
     def self.users_with_latest_failure(configuration_id, user_ids)

@@ -207,12 +207,25 @@ after_initialize do
     DiscourseCrm::ConfigurationScheduler.enqueue_user(user, reason: "change", inbound: true)
   end
 
-  on(:post_created) do |post, opts|
-    next unless SiteSetting.salesforce_enabled
-    topic = post.topic
+  on(:salesforce_person_linked) do |user, object, _id, **_details|
+    ::Salesforce::OutboundTopicsFlow.resume_for_authors([user.id]) if object == "Contact"
+  end
 
+  on(:post_created) do |post, opts|
+    topic = post.topic
+    handled = DiscourseCrm::OutboundTopicsFlow.enabled.select { |flow| flow.post_created(post) }
+    next unless SiteSetting.salesforce_enabled
+    next if handled.include?(Salesforce::OutboundTopicsFlow)
+    owner_id = topic.salesforce_case_configuration_id
     if topic.has_salesforce_case
       Jobs.enqueue(:create_case_comment, post_id: post.id)
+    elsif owner_id
+      Jobs.enqueue(:sync_case, topic_id: topic.id, configuration_id: owner_id.to_i)
+    elsif SiteSetting.salesforce_automatic_case_sync_tags.present? &&
+          (
+            topic.tags.pluck(:name) & SiteSetting.salesforce_automatic_case_sync_tags.split("|")
+          ).present?
+      Jobs.enqueue(:sync_case, topic_id: topic.id)
     else
       Jobs.enqueue(:create_feed_item, post_id: post.id)
     end
@@ -228,7 +241,31 @@ after_initialize do
     Jobs.enqueue(:sync_case, topic_id: topic.id)
   end
 
-  on(:topic_created, &automatic_case_sync)
+  on(:topic_tags_changed) do |topic, changes|
+    DiscourseCrm::OutboundTopicsFlow.enabled.each do |flow|
+      configuration = flow.matching(changes[:new_tag_names], topic.category_id)
+      next unless configuration
+      next if configuration.matches_topic_scope?(changes[:old_tag_names], topic.category_id)
+      flow.enroll(topic, configuration)
+    end
+  end
+
+  on(:topic_category_changed) do |topic, previous_category|
+    names = topic.tags.pluck(:name)
+    DiscourseCrm::OutboundTopicsFlow.enabled.each do |flow|
+      configuration = flow.matching(names, topic.category_id)
+      next unless configuration
+      next if configuration.matches_topic_scope?(names, previous_category&.id)
+      flow.enroll(topic, configuration)
+    end
+  end
+
+  on(:topic_created) do |topic, *extras|
+    DiscourseCrm::OutboundTopicsFlow.enabled.each do |flow|
+      flow.enroll(topic, flow.matching(topic.tags.pluck(:name), topic.category_id))
+    end
+    automatic_case_sync.call(topic, *extras)
+  end
   on(:post_edited) { |post| automatic_case_sync.call(post.topic) }
 
   reloadable_patch do |plugin|

@@ -21,6 +21,13 @@ export async function loadConfigurations(siteSettings) {
   };
 }
 
+export function configurationPageType({ kind, direction }) {
+  if (kind === "topics") {
+    return "topics-push";
+  }
+  return direction === "inbound" ? "users-pull" : "users-push";
+}
+
 export function credentialsConfigured(providers = []) {
   return providers.some((provider) => provider.credentials_configured);
 }

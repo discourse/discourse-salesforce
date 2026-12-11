@@ -60,7 +60,7 @@ export default class CrmSyncActivity extends Component {
   configurationUrl = (attempt) =>
     getURL(
       `/admin/plugins/discourse-salesforce/configurations/${
-        attempt.direction === "inbound" ? "pulls" : "users"
+        attempt.direction === "inbound" ? "users-pull" : "users-push"
       }/${attempt.configuration.id}/edit`
     );
 

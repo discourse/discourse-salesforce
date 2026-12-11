@@ -130,8 +130,8 @@ export default class CrmSyncConfigurations extends Component {
   add(direction) {
     this.router.transitionTo(
       direction === "inbound"
-        ? `${CONFIGURATIONS_ROUTE}.pulls.new`
-        : `${CONFIGURATIONS_ROUTE}.users.new`
+        ? `${CONFIGURATIONS_ROUTE}.users-pull.new`
+        : `${CONFIGURATIONS_ROUTE}.users-push.new`
     );
   }
 
@@ -147,8 +147,8 @@ export default class CrmSyncConfigurations extends Component {
     }
     this.router.transitionTo(
       record.direction === "inbound"
-        ? `${CONFIGURATIONS_ROUTE}.pulls.edit`
-        : `${CONFIGURATIONS_ROUTE}.users.edit`,
+        ? `${CONFIGURATIONS_ROUTE}.users-pull.edit`
+        : `${CONFIGURATIONS_ROUTE}.users-push.edit`,
       record.id
     );
   }

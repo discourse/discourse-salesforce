@@ -20,7 +20,7 @@ RSpec.describe "CRM configuration pages" do
   it "lets an admin create a pull on its own page" do
     configurations_page.visit.start_pull
 
-    expect(page).to have_current_path("#{base_path}/pulls/new")
+    expect(page).to have_current_path("#{base_path}/users-pull/new")
     expect(configurations_page).to have_standalone_page
     expect(configurations_page).to have_save_bar(cancel: "Cancel", save: "Create and pull")
 
@@ -61,7 +61,7 @@ RSpec.describe "CRM configuration pages" do
 
     configurations_page.visit.open_configuration("Import contacts")
 
-    expect(page).to have_current_path("#{base_path}/pulls/#{pull.id}/edit")
+    expect(page).to have_current_path("#{base_path}/users-pull/#{pull.id}/edit")
     expect(configurations_page).to have_standalone_page
     expect(configurations_page).to have_no_save_bar
 
@@ -117,13 +117,13 @@ RSpec.describe "CRM configuration pages" do
 
     configurations_page.visit.start_sending_users
 
-    expect(page).to have_current_path("#{base_path}/users/new")
+    expect(page).to have_current_path("#{base_path}/users-push/new")
     expect(configurations_page).to have_standalone_page
     expect(configurations_page).to have_save_bar(cancel: "Cancel", save: "Create and send")
 
     configurations_page.cancel.open_configuration("Send members")
 
-    expect(page).to have_current_path("#{base_path}/users/#{push.id}/edit")
+    expect(page).to have_current_path("#{base_path}/users-push/#{push.id}/edit")
     expect(configurations_page).to have_standalone_page
     expect(configurations_page).to have_no_save_bar
 
@@ -147,7 +147,7 @@ RSpec.describe "CRM configuration pages" do
 
     configurations_page.return_through_history(2)
 
-    expect(page).to have_current_path("#{base_path}/pulls/#{contacts.id}/edit")
+    expect(page).to have_current_path("#{base_path}/users-pull/#{contacts.id}/edit")
     expect(configurations_page).to have_configuration_name("Import contacts")
     expect(configurations_page).to have_pull_object("HubSpot - Contacts")
   end
@@ -155,7 +155,7 @@ RSpec.describe "CRM configuration pages" do
   it "takes an admin to the list when the page they open has no configuration" do
     pull = Fabricate(:hubspot_sync_configuration)
 
-    configurations_page.visit_users_page_for(pull)
+    configurations_page.visit_users_push_page_for(pull)
 
     expect(page).to have_current_path(base_path)
     expect(configurations_page).to have_list

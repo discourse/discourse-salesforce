@@ -65,7 +65,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
       .dom(".crm-sync-activity__configuration a")
       .hasAttribute(
         "href",
-        "/admin/plugins/discourse-salesforce/configurations/users/12/edit"
+        "/admin/plugins/discourse-salesforce/configurations/users-push/12/edit"
       );
     assert.dom(".crm-sync-activity__details").doesNotIncludeText("jane");
     await click("tbody tr:last-child button");
@@ -243,7 +243,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
       .dom("tbody tr:last-child a")
       .hasAttribute(
         "href",
-        "/admin/plugins/discourse-salesforce/configurations/pulls/9/edit",
+        "/admin/plugins/discourse-salesforce/configurations/users-pull/9/edit",
         "links a pull to its own page"
       );
     assert

@@ -34,7 +34,7 @@ Discourse::Application.routes.draw do
   get "/admin/plugins/discourse-salesforce/configurations" =>
         "discourse_crm/sync_configuration#index",
       :constraints => AdminConstraint.new
-  %w[users pulls segments].each do |type|
+  %w[users-push users-pull segments].each do |type|
     get "/admin/plugins/discourse-salesforce/configurations/#{type}/new" =>
           "discourse_crm/sync_configuration#index",
         :constraints => AdminConstraint.new

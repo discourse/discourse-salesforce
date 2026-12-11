@@ -60,7 +60,7 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
     it "renders the admin application when opening a new or edit page directly" do
       sign_in(admin)
 
-      %w[users pulls segments].each do |type|
+      %w[users-push users-pull segments].each do |type|
         get "/admin/plugins/discourse-salesforce/configurations/#{type}/new"
         expect(response).to have_http_status(:ok)
 
@@ -75,7 +75,7 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       get "/admin/plugins/discourse-salesforce/configurations"
       expect(response).to have_http_status(:not_found)
 
-      get "/admin/plugins/discourse-salesforce/configurations/pulls/new"
+      get "/admin/plugins/discourse-salesforce/configurations/users-pull/new"
       expect(response).to have_http_status(:not_found)
     end
   end

@@ -10,9 +10,9 @@ module PageObjects
         self
       end
 
-      def visit_users_page_for(configuration)
+      def visit_users_push_page_for(configuration)
         page.visit(
-          "/admin/plugins/discourse-salesforce/configurations/users/#{configuration.id}/edit",
+          "/admin/plugins/discourse-salesforce/configurations/users-push/#{configuration.id}/edit",
         )
         self
       end

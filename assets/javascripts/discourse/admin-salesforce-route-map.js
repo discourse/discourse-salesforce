@@ -8,11 +8,11 @@ export default {
       "salesforce-configurations",
       { path: "configurations" },
       function () {
-        this.route("users", function () {
+        this.route("users-push", function () {
           this.route("new");
           this.route("edit", { path: "/:id/edit" });
         });
-        this.route("pulls", function () {
+        this.route("users-pull", function () {
           this.route("new");
           this.route("edit", { path: "/:id/edit" });
         });

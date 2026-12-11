@@ -49,7 +49,12 @@ module ::Salesforce
     def import_page(records, all_user_records: false)
       DiscourseCrm::Record.transaction do
         page = @records.store(records.map { |record| entry(record) }, all_user_records:)
-        block_given? ? yield(page) : page
+        result = block_given? ? yield(page) : page
+        if @configuration.object == "Contact"
+          affected_users = all_user_records ? page.links.pluck(:user_id) : page.changed_user_ids
+          OutboundTopicsFlow.resume_for_authors(affected_users | page.removed_user_ids)
+        end
+        result
       end
     end
 
@@ -64,8 +69,11 @@ module ::Salesforce
       end
     end
 
-    def unlink_unreturned(started_at, &block)
-      @records.unlink_unreturned(started_at, &block)
+    def unlink_unreturned(started_at)
+      @records.unlink_unreturned(started_at) do |unlinked|
+        OutboundTopicsFlow.resume_for_authors(unlinked.keys) if @configuration.object == "Contact"
+        yield unlinked if block_given?
+      end
     end
 
     private

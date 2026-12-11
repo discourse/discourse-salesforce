@@ -23,7 +23,7 @@ module ::Salesforce
     end
 
     def self.flows
-      [OutboundUsersFlow, InboundUsersFlow]
+      [OutboundUsersFlow, InboundUsersFlow, OutboundTopicsFlow]
     end
 
     def self.flow(direction, kind)

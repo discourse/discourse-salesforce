@@ -315,6 +315,71 @@ RSpec.describe Jobs::SyncSalesforceUser do
     expect(update).to have_been_requested.once
   end
 
+  context "when a linked Contact returns 404" do
+    let(:old_id) { "003000000000001AAA" }
+    let(:new_id) { "003000000000002AAA" }
+    let(:deleted_records) { [{ Id: old_id, IsDeleted: true, MasterRecordId: nil }] }
+
+    before do
+      configuration.update!(
+        object: "Contact",
+        mappings: [{ "source" => "last", "destination" => "LastName", "policy" => "keep" }],
+      )
+      user.salesforce_contact_id = old_id
+      DiscourseCrm::RecordLink.link!(
+        provider: "salesforce",
+        account: instance_url,
+        object: "Contact",
+        user_id: user.id,
+        external_id: old_id,
+      )
+      stub_request(:get, "#{api_path}/Contact/describe").to_return(body: { fields: fields }.to_json)
+      stub_request(:get, "#{api_path}/Contact/#{old_id}").to_return(status: 404, body: "[]")
+      stub_request(:get, query_all_path).with(
+        query: {
+          q: "SELECT Id, IsDeleted, MasterRecordId FROM Contact WHERE Id = '#{old_id}'",
+        },
+      ).to_return(body: { records: deleted_records }.to_json)
+    end
+
+    it "relinks to a unique email match after a confirmed deletion" do
+      stub_salesforce_person_lookup(
+        "Contact",
+        user.email,
+        fields: %w[LastName],
+        record: {
+          Id: new_id,
+          LastName: "Morgan",
+        },
+      )
+      run_sync
+      expect(configuration.record_link_for(user.id).external_id).to eq(new_id)
+      expect(user.reload.salesforce_contact_id).to eq(new_id)
+      expect(a_request(:post, "#{api_path}/Contact")).not_to have_been_made
+    end
+
+    it "creates a replacement when there is no email match" do
+      stub_salesforce_person_lookup("Contact", user.email, fields: %w[LastName])
+      stub_request(:post, "#{api_path}/Contact").to_return(
+        status: 201,
+        body: { id: new_id }.to_json,
+      )
+      run_sync
+      expect(configuration.record_link_for(user.id).external_id).to eq(new_id)
+      expect(user.reload.salesforce_contact_id).to eq(new_id)
+    end
+
+    context "when Salesforce cannot confirm deletion" do
+      let(:deleted_records) { [] }
+
+      it "keeps the link and reports the lookup failure" do
+        expect { run_sync }.to raise_error(Salesforce::InvalidApiResponse)
+        expect(configuration.record_link_for(user.id).external_id).to eq(old_id)
+        expect(a_request(:post, "#{api_path}/Contact")).not_to have_been_made
+      end
+    end
+  end
+
   it "recreates a confirmed deleted Lead and relinks subsequent retries" do
     old_id = "00Qbm00000v6wJpEAI"
     DiscourseCrm::RecordLink.link!(
@@ -424,7 +489,11 @@ RSpec.describe Jobs::SyncSalesforceUser do
             ],
           }.to_json,
         )
-    expect { run_sync }.to raise_error(Salesforce::InvalidApiResponse)
+    expect { run_sync }.to raise_error(Salesforce::ConfiguredUserSync::MissingLinkedRecord)
+    attempt = DiscourseCrm::SyncAttempt.where(configuration_id: configuration.id).last
+    expect(DiscourseCrm::FailureReason.for(attempt)).to eq(
+      I18n.t("discourse_crm.sync_activity.errors.missing_person_link"),
+    )
     expect { run_sync }.not_to raise_error
     expect(lookup).to have_been_requested.twice
     expect(a_request(:post, "#{api_path}/Lead")).not_to have_been_made

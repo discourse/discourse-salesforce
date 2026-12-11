@@ -6,53 +6,101 @@ module ::Salesforce
     ID_PATTERN = /\A[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?\z/
     ID_PREFIXES = { "Case" => "500", "Contact" => "003", "Lead" => "00Q" }.freeze
 
-    class ContactLinkChanged < StandardError
+    class PersonLinkChanged < StandardError
     end
 
+    ContactLinkChanged = PersonLinkChanged
+
     def self.unlink_contact!(user:, expected_id:)
+      unlink_person!(Contact, user:, expected_id:)
+    end
+
+    def self.reconcile_case_contact!(user, id, configuration)
+      if configuration.connection_changed?
+        raise Discourse::InvalidParameters.new(:salesforce_instance_url)
+      end
+      if ID_PATTERN.match?(id.to_s) && id.start_with?("003")
+        query = "SELECT Id, IsDeleted, MasterRecordId FROM Contact WHERE Id = '#{id}'"
+        records = Api.new.query(query, include_deleted: true).fetch("records")
+        record = records.find { |row| matching_id?(row["Id"], id) }
+      end
+      unless record && record["IsDeleted"] == true && record.fetch("MasterRecordId", false).nil?
+        raise ConfiguredUserSync::MissingLinkedRecord.new(
+                "Contact deletion unconfirmed",
+                status: 404,
+              )
+      end
+
+      unlink_person!(Contact, user:, expected_id: id, deleted_in: configuration.account)
+      user.reload
+    end
+
+    def self.unlink_person!(person, user:, expected_id:, deleted_in: nil)
       DistributedMutex.synchronize(
         "salesforce_person_create_#{user.id}",
         validity: ConfiguredUserSync::SYNC_LOCK_VALIDITY,
       ) do
         UserCustomField.transaction do
-          fields = UserCustomField.where(user_id: user.id, name: Contact::ID_FIELD)
+          fields = UserCustomField.where(user_id: user.id, name: person::ID_FIELD)
           scope = {
             provider: "salesforce",
             account: SiteSetting.salesforce_instance_url,
-            object: Contact::OBJECT_NAME,
+            object: person::OBJECT_NAME,
             user_id: user.id,
           }
+          if deleted_in && deleted_in != scope[:account]
+            raise Discourse::InvalidParameters.new(:salesforce_instance_url)
+          end
           link = DiscourseCrm::RecordLink.where(**scope, direction: "outbound").live.first
           if fields.where.not(value: expected_id).exists? ||
                (link && link.external_id != expected_id)
-            raise ContactLinkChanged
+            raise PersonLinkChanged
           end
 
           removed_fields = fields.where(value: expected_id).delete_all
           removed_link = DiscourseCrm::RecordLink.unlink!(**scope, external_id: expected_id)
+          unlink_deleted_pull!(scope, expected_id) if deleted_in
           next false unless removed_fields > 0 || removed_link
 
           configuration_ids =
             DiscourseCrm::SyncConfiguration.for_provider("salesforce").where(
-              object: Contact::OBJECT_NAME,
+              object: person::OBJECT_NAME,
             )
           DiscourseCrm::SyncState.where(
             configuration_id: configuration_ids.select(:id),
             user_id: user.id,
           ).update_all(fingerprint: nil)
-          Contact.group.presence&.bulk_remove([user.id])
+          person.group.presence&.bulk_remove([user.id])
           true
         end
       end
     end
 
-    def self.prune_dead!(api: Api.new)
+    def self.unlink_deleted_pull!(scope, id)
+      removed =
+        DiscourseCrm::RecordLink.where(**scope, direction: "inbound", external_id: id).delete_all
+      return if removed.zero?
+
+      object_scope = scope.except(:user_id)
+      DiscourseCrm::Record
+        .where(**object_scope, external_id: id)
+        .where
+        .missing(:record_links)
+        .delete_all
+      DiscourseCrm::SyncConfiguration
+        .user_pulls
+        .where(**object_scope)
+        .each { |pull| pull.evaluate_segments_later(user_ids: [scope.fetch(:user_id)]) }
+    end
+    private_class_method :unlink_deleted_pull!
+
+    def self.prune_dead!(api: Api.new, &on_pending_case)
       counts = { users: 0, posts: 0, cases: 0, settings: 0 }
 
       counts[:users] += prune_user_links(api, Contact)
       counts[:users] += prune_user_links(api, Lead) if Salesforce.leads_enabled?
       counts[:settings] = prune_default_contact(api)
-      case_counts = prune_cases(api)
+      case_counts = prune_cases(api, &on_pending_case)
       counts.merge!(case_counts) { |_, total, count| total + count }
 
       counts
@@ -178,6 +226,18 @@ module ::Salesforce
         ActiveRecord::Base.transaction do
           current_rows = Case.lock.where(id: candidate_uids.keys).pluck(:id, :uid, :topic_id)
           current_rows.select! { |id, uid, _| candidate_uids[id] == uid }
+          # Keep the original Case and account available for reconciliation.
+          pending_topics =
+            Post
+              .with_deleted
+              .where(
+                topic_id: current_rows.map(&:last),
+                id: PostCustomField.where(name: CaseDelivery::PENDING_FIELD).select(:post_id),
+              )
+              .distinct
+              .pluck(:topic_id)
+          pending_topics.each { |topic_id| yield topic_id } if block_given?
+          current_rows.reject! { |_, _, topic_id| pending_topics.include?(topic_id) }
           next if current_rows.empty?
 
           case_ids = current_rows.map(&:first)
@@ -189,7 +249,11 @@ module ::Salesforce
           next if orphaned_topic_ids.empty?
 
           TopicCustomField.where(
-            name: ::CaseMixin::HAS_SALESFORCE_CASE,
+            name: [
+              ::CaseMixin::HAS_SALESFORCE_CASE,
+              OutboundTopicsFlow::CONFIGURATION_FIELD,
+              OutboundTopicsFlow::ACCOUNT_FIELD,
+            ],
             topic_id: orphaned_topic_ids,
           ).delete_all
           counts[:posts] += PostCustomField.where(
@@ -245,6 +309,5 @@ module ::Salesforce
     def self.matching_id?(returned_id, requested_id)
       ID_PATTERN.match?(returned_id.to_s) && returned_id.first(15) == requested_id.first(15)
     end
-    private_class_method :matching_id?
   end
 end

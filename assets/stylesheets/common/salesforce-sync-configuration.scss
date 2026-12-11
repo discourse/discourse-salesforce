@@ -1,12 +1,6 @@
 @use "lib/viewport";
 
 .salesforce-sync-configurations {
-  &__coming-soon {
-    .admin-section-landing-item__title {
-      color: var(--primary-medium);
-    }
-  }
-
   &__status {
     color: var(--primary-high);
     font-size: var(--font-down-1-rem);
@@ -421,6 +415,18 @@
   }
 }
 
+.crm-permission-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--token-color-text-subtle);
+  font-size: var(--font-down-1);
+
+  .d-icon {
+    color: var(--success);
+  }
+}
+
 .crm-field-load-error {
   display: grid;
   overflow-wrap: anywhere;
@@ -436,7 +442,54 @@
     margin-block: var(--space-2) 0;
   }
 
+  &__settings-link {
+    display: inline-block;
+    margin-block-start: var(--space-3);
+  }
+
   &__retry {
     justify-self: start;
+  }
+}
+
+.crm-topic-sync-configuration {
+  &__intro,
+  .form-kit {
+    max-width: 44rem;
+  }
+
+  &__intro {
+    margin-block: 0 var(--space-5);
+    color: var(--token-color-text-subtle);
+  }
+
+  &__scope-help {
+    margin: 0;
+    color: var(--token-color-text-subtle);
+  }
+
+  &__access-error {
+    align-self: stretch;
+  }
+
+  &__section {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--token-color-border-default);
+
+    // SelectKit switches to a viewport-sized popup at 450px but can retain
+    // its inline desktop min-width when the viewport shrinks.
+    @media (width <= 450px) {
+      .select-kit-body {
+        min-width: 0 !important;
+      }
+    }
+
+    h3 {
+      margin: 0;
+    }
   }
 }

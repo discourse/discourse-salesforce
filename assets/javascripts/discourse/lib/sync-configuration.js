@@ -47,6 +47,10 @@ export function guidedSyncEnabled(siteSettings) {
   );
 }
 
+export function topicTarget({ provider, object }) {
+  return providers.get(provider)?.topics?.[object];
+}
+
 export function outboundTarget(provider, object) {
   const definition = providers.get(provider);
   return { ...definition, ...definition.targets[object] };
@@ -79,6 +83,21 @@ export function targetLabel(provider, object) {
     return `${definition?.name || provider} - ${object}`;
   }
   return i18n(`salesforce.guided_sync.targets.${provider}.${translationKey}`);
+}
+
+export function createTopicConfiguration(target) {
+  return {
+    provider: target.provider,
+    direction: "outbound",
+    object: target.object,
+    kind: "topics",
+    name: i18n(topicTarget(target).defaultName),
+    tag_names: [],
+    category_ids: [],
+    create_contact: false,
+    backfill: false,
+    schedule: "manual",
+  };
 }
 
 export function createSyncConfiguration(

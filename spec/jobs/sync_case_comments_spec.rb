@@ -18,6 +18,12 @@ RSpec.describe Jobs::SyncCaseComments do
     described_class.new.execute(topic_id: topic.id)
   end
 
+  it "ignores queued comment work after a linked topic is deleted" do
+    topic.trash!
+    ::Salesforce::CaseComment.any_instance.expects(:create!).never
+    described_class.new.execute(topic_id: topic.id, configuration_id: 1)
+  end
+
   it "creates multiple case comment objects on Salesforce" do
     topic.custom_fields["has_salesforce_case"] = true
     topic.save_custom_fields

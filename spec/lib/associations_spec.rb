@@ -430,6 +430,48 @@ RSpec.describe ::Salesforce::Associations do
       expect(contacts_group.users.exists?(stale_user.id)).to eq(true)
     end
 
+    it "allows an explicit backfill in a new organization after pruning the previous Case" do
+      SiteSetting.enable_guided_sync_configuration = true
+      topic = Fabricate(:salesforce_case, uid: dead_case_id).topic
+      configuration =
+        Fabricate(
+          :sync_configuration,
+          kind: "topics",
+          object: "Case",
+          mappings: [],
+          category_ids: [topic.category_id],
+          backfill: true,
+        )
+      topic.upsert_custom_fields(
+        ::CaseMixin::HAS_SALESFORCE_CASE => true,
+        Salesforce::OutboundTopicsFlow::CONFIGURATION_FIELD => configuration.id.to_s,
+        Salesforce::OutboundTopicsFlow::ACCOUNT_FIELD => "https://previous.example.com",
+        "other_provider_id" => "42",
+      )
+      stub_request(:get, "#{instance_url}services/data/v49.0/composite/sobjects/Case").with(
+        query: {
+          fields: "Id",
+          ids: dead_case_id,
+        },
+      ).to_return(body: [nil].to_json)
+
+      described_class.prune_dead!
+
+      expect(topic.reload.salesforce_case_configuration_id).to be_nil
+      expect(topic.custom_fields[Salesforce::OutboundTopicsFlow::ACCOUNT_FIELD]).to be_nil
+      expect(topic.custom_fields["other_provider_id"]).to eq("42")
+      expect(Jobs::SyncCase.jobs).to be_empty
+
+      Jobs::DiscourseCrm::SyncOutboundTopics.new.execute(
+        configuration_id: configuration.id,
+        reason: "backfill",
+      )
+      expect(Jobs::SyncCase.jobs.sole["args"].first).to include(
+        "topic_id" => topic.id,
+        "configuration_id" => configuration.id,
+      )
+    end
+
     it "preserves case metadata when a live replacement appears during lookup" do
       dead_case = Fabricate(:salesforce_case, uid: dead_case_id)
       dead_case.topic.upsert_custom_fields(::CaseMixin::HAS_SALESFORCE_CASE => true)

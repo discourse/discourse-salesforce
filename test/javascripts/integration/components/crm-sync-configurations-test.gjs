@@ -1,12 +1,22 @@
-import { click, render } from "@ember/test-helpers";
+import {
+  click,
+  fillIn,
+  find,
+  render,
+  rerender,
+  waitUntil,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import DialogHolder from "discourse/dialog-holder/components/dialog-holder";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender from "discourse/tests/helpers/create-pretender";
+import selectKit from "discourse/tests/helpers/select-kit-helper";
 import CrmSyncConfigurations from "discourse/plugins/discourse-salesforce/discourse/components/crm-sync-configurations";
+import CrmTopicSyncConfiguration from "discourse/plugins/discourse-salesforce/discourse/components/crm-topic-sync-configuration";
 import {
   createPullConfiguration,
   createSyncConfiguration,
+  createTopicConfiguration,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
 
 const NEW_MENU = ".salesforce-sync-configurations__new";
@@ -15,6 +25,14 @@ const newOption = (id) => `[data-test-new-option="${id}"]`;
 module("Integration | Component | CrmSyncConfigurations", function (hooks) {
   setupRenderingTest(hooks);
   hooks.beforeEach(function () {
+    pretender.get("/salesforce/admin/guided-sync/topic-access.json", () => [
+      204,
+      {},
+      "",
+    ]);
+    this.topicTargets = [{ provider: "salesforce", object: "Case" }];
+    this.record = createTopicConfiguration(this.topicTargets[0]);
+    this.onClose = () => {};
     this.targets = [
       { provider: "salesforce", object: "Lead" },
       { provider: "salesforce", object: "Contact" },
@@ -84,11 +102,319 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       .doesNotExist();
   });
 
-  test("offers each kind of configuration before anything is set up", async function (assert) {
+  test("previews and saves a category without requiring tags", async function (assert) {
+    const category = this.site.categories[0];
+    this.onSave = (data) => {
+      assert.deepEqual(data.category_ids, [category.id]);
+      assert.deepEqual(data.tag_names, []);
+      assert.step("saved");
+    };
+    pretender.post(
+      "/salesforce/admin/guided-sync/matching-topic-count.json",
+      (request) => {
+        assert.deepEqual(JSON.parse(request.requestBody), {
+          category_ids: [category.id],
+          tag_names: [],
+        });
+        return [200, { "Content-Type": "application/json" }, '{"count":3}'];
+      }
+    );
+    await render(
+      <template>
+        <CrmTopicSyncConfiguration
+          @record={{this.record}}
+          @targets={{this.topicTargets}}
+          @onSave={{this.onSave}}
+          @onClose={{this.onClose}}
+        />
+      </template>
+    );
+    await click("#crm-editor-save");
+    assert
+      .dom(".form-kit__errors-summary")
+      .includesText("Select at least one category or tag");
+    assert
+      .dom(".category-selector .select-kit-header")
+      .hasAttribute("aria-label", "Topics in any of these categories");
+    const chooser = selectKit(".category-selector");
+    await chooser.expand();
+    await chooser.selectRowByValue(category.id);
+    assert
+      .dom('[data-name="tag_names"] .form-kit__container-help-text')
+      .hasText("3 existing topics match this selection");
+    assert
+      .dom('[data-name="backfill"] label')
+      .hasText("Include existing topics");
+    await click("#crm-editor-save");
+    assert.verifySteps(["saved"]);
+  });
+
+  test("waits for access and topic count checks before saving a backfill choice", async function (assert) {
+    this.record = {
+      provider: "salesforce",
+      object: "Case",
+      tag_names: ["support"],
+      schedule: "manual",
+      backfill: true,
+    };
+    this.topicTargets = [this.record];
+    this.onSave = ({ backfill }) => {
+      assert.false(backfill);
+      assert.step("saved");
+    };
+    let countRequest;
+    pretender.post(
+      "/salesforce/admin/guided-sync/matching-topic-count.json",
+      (request) => {
+        countRequest = request;
+        return [200, { "Content-Type": "application/json" }, '{"count":0}'];
+      },
+      true
+    );
+    let pending;
+    pretender.get(
+      "/salesforce/admin/guided-sync/topic-access.json",
+      (request) => {
+        pending = request;
+        return [204, {}, ""];
+      },
+      true
+    );
+
+    const rendering = render(
+      <template>
+        <CrmTopicSyncConfiguration
+          @record={{this.record}}
+          @targets={{this.topicTargets}}
+          @onSave={{this.onSave}}
+          @onClose={{this.onClose}}
+        />
+      </template>
+    );
+    await waitUntil(() => pending && countRequest && find("#crm-editor-save"));
+    assert.dom('[data-name="schedule"] select').isEnabled();
+    assert.dom(".crm-topic-sync-configuration .spinner").doesNotExist();
+    find("#crm-editor-save").click();
+    await waitUntil(
+      () => find(".d-floating-control-bar .btn-default").disabled
+    );
+    assert.dom(".form-kit__errors-summary").doesNotExist();
+    assert.verifySteps([]);
+    pretender.resolve(pending);
+    await rerender();
+    assert.verifySteps([]);
+    pretender.resolve(countRequest);
+    await rendering;
+    await waitUntil(
+      () => !find(".d-floating-control-bar .btn-default").disabled
+    );
+    assert.dom(".crm-permission-status").doesNotExist();
+    assert.verifySteps(["saved"]);
+  });
+
+  test("Lead conversion is opt-in, checks access, and clears when Contact creation is disabled", async function (assert) {
+    this.record = {
+      provider: "salesforce",
+      object: "Case",
+      tag_names: ["support"],
+      schedule: "manual",
+    };
+    this.topicTargets = [this.record];
+    let saved, checked;
+    this.onSave = (data) => {
+      saved = data;
+    };
+    pretender.post(
+      "/salesforce/admin/guided-sync/matching-topic-count.json",
+      () => [200, { "Content-Type": "application/json" }, '{"count":0}']
+    );
+    pretender.get(
+      "/salesforce/admin/guided-sync/topic-access.json",
+      (request) => {
+        checked = request.queryParams.convert_lead;
+        return [204, {}, ""];
+      }
+    );
+    await render(
+      <template>
+        <CrmTopicSyncConfiguration
+          @record={{this.record}}
+          @targets={{this.topicTargets}}
+          @onSave={{this.onSave}}
+          @onClose={{this.onClose}}
+        />
+      </template>
+    );
+    const create = '[data-name="create_contact"] input';
+    const convert = '[data-name="convert_lead"] input';
+    assert.dom(convert).doesNotExist();
+    await click(create);
+    assert.dom(convert).isNotChecked();
+    await click(convert);
+    assert.strictEqual(checked, "true");
+    await click("#crm-editor-save");
+    assert.true(saved.convert_lead);
+    await click(create);
+    assert.dom(convert).doesNotExist();
+    await click(create);
+    assert.dom(convert).isNotChecked();
+    await click("#crm-editor-save");
+    assert.false(saved.convert_lead);
+  });
+
+  test("rechecks topic permissions after Contact creation is enabled and lets the admin retry", async function (assert) {
+    this.topicTargets = [{ provider: "salesforce", object: "Case" }];
+    let granted = false;
+    pretender.get(
+      "/salesforce/admin/guided-sync/topic-access.json",
+      (request) => {
+        if (granted || request.queryParams.create_contact === "false") {
+          return [204, {}, ""];
+        }
+        return [
+          502,
+          { "Content-Type": "application/json" },
+          JSON.stringify({
+            errors: ["Contact access is missing"],
+            permission_help: {
+              guidance: "Check Salesforce",
+              settings_link: {
+                url: "https://demo.my.salesforce.com/lightning/setup/PermSets/home",
+                label: "Open Salesforce Permission Sets",
+              },
+              requirements: [{ text: "Create Contacts" }],
+            },
+          }),
+        ];
+      }
+    );
+    await render(
+      <template>
+        <CrmTopicSyncConfiguration
+          @record={{this.record}}
+          @targets={{this.topicTargets}}
+          @onClose={{this.onClose}}
+          @onSave={{this.onSave}}
+        />
+      </template>
+    );
+    assert.dom(".crm-field-load-error").doesNotExist();
+    assert.dom(".crm-permission-status").doesNotExist();
+    await click('[data-name="create_contact"] input');
+    assert.dom(".crm-field-load-error").includesText("Create Contacts");
+    assert
+      .dom(".crm-field-load-error a")
+      .hasText("Open Salesforce Permission Sets")
+      .hasAttribute(
+        "href",
+        "https://demo.my.salesforce.com/lightning/setup/PermSets/home"
+      )
+      .hasAttribute("target", "_blank");
+    await click(".crm-field-load-error__retry");
+    assert.dom(".crm-permission-status").doesNotExist();
+    granted = true;
+    await click(".crm-field-load-error__retry");
+    assert.dom(".crm-permission-status").hasText("Permission check passed.");
+    assert.true(
+      this.owner
+        .lookup("service:a11y")
+        .announcementHistory.some(({ text }) =>
+          text.includes("Permission check passed.")
+        )
+    );
+    assert.dom(".crm-field-load-error").doesNotExist();
+  });
+
+  test("saves selected tag names and the Case schedule in the topic editor", async function (assert) {
+    this.site.can_create_tag = true;
+    pretender.post(
+      "/salesforce/admin/guided-sync/matching-topic-count.json",
+      (request) => [
+        200,
+        { "Content-Type": "application/json" },
+        JSON.stringify({
+          count: JSON.parse(request.requestBody).tag_names.includes("monkey")
+            ? 8
+            : 0,
+        }),
+      ]
+    );
+    let saved;
+    this.onSave = (configuration) => {
+      saved = configuration;
+    };
+    await render(
+      <template>
+        <CrmTopicSyncConfiguration
+          @record={{this.record}}
+          @targets={{this.topicTargets}}
+          @onClose={{this.onClose}}
+          @onSave={{this.onSave}}
+        />
+      </template>
+    );
+    assert
+      .dom(".sync-configuration-heading")
+      .includesText("Send topics as cases");
+    await click("[data-test-edit-name]");
+    await fillIn('[data-name="name"] input', "Support cases");
+    await click('.sync-configuration-heading button[type="submit"]');
+    assert.dom(".d-floating-control-bar").includesText("Support cases");
+    assert.dom('[data-name="provider"]').doesNotExist();
+    const createContact = '[data-name="create_contact"] input[type=checkbox]';
+    assert.dom(createContact).isNotChecked();
+    await click(createContact);
+    const chooser = selectKit(".form-kit__control-tag-chooser");
+    await chooser.expand();
+    await chooser.fillInFilter("new-crm-tag");
+    await chooser.selectRowByValue("new-crm-tag");
+    assert
+      .dom('[data-name="tag_names"] .form-kit__container-help-text')
+      .hasText("No existing topics match this selection");
+    assert.dom('[data-name="backfill"]').doesNotExist();
+    await chooser.fillInFilter("monkey");
+    await chooser.selectRowByName("monkey");
+    assert
+      .dom('[data-name="tag_names"] .form-kit__container-help-text')
+      .hasText("8 existing topics match this selection");
+    assert
+      .dom('[data-name="backfill"] label')
+      .hasText("Include existing topics");
+    await click(".d-floating-control-bar #crm-editor-save");
+    assert.strictEqual(saved.provider, "salesforce");
+    assert.strictEqual(saved.object, "Case");
+    assert.strictEqual(saved.name, "Support cases");
+    assert.true(saved.create_contact);
+    assert.deepEqual(saved.tag_names, ["new-crm-tag", "monkey"]);
+    assert.strictEqual(saved.schedule, "manual");
+    assert.false(saved.backfill);
+  });
+
+  test("offers a provider choice when two CRMs support topic sync", async function (assert) {
+    this.topicTargets.push({ provider: "hubspot", object: "ticket" });
+    await render(
+      <template>
+        <CrmTopicSyncConfiguration
+          @record={{this.record}}
+          @targets={{this.topicTargets}}
+          @onClose={{this.onClose}}
+        />
+      </template>
+    );
+
+    assert
+      .dom('[data-name="provider"] select')
+      .isEnabled()
+      .hasValue("salesforce");
+    assert.dom('[data-name="provider"] option[value="hubspot"]').exists();
+  });
+
+  test("shows the topic sync card only when a provider supports it", async function (assert) {
     await render(
       <template>
         <CrmSyncConfigurations
           @targets={{this.targets}}
+          @topicTargets={{this.topicTargets}}
           @pullTargets={{this.pullTargets}}
           @providers={{this.allProviders}}
         />
@@ -98,9 +424,14 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       .dom("[data-test-sync-users]")
       .hasText("Send users to CRM", "offers to send users");
     assert.dom("[data-test-pull-crm]").isEnabled("offers to pull from the CRM");
+    assert.dom("[data-test-sync-posts]").isEnabled();
+
+    this.set("topicTargets", []);
+    await rerender();
+    assert.dom("[data-test-sync-posts]").doesNotExist();
     assert
-      .dom("[data-test-sync-posts]")
-      .isDisabled("post syncing is not available");
+      .dom(".salesforce-sync-configurations")
+      .doesNotIncludeText("Send topics to CRM");
   });
 
   test("lists saved configurations and the kinds that can be added", async function (assert) {
@@ -126,6 +457,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       <template>
         <CrmSyncConfigurations
           @targets={{this.targets}}
+          @topicTargets={{this.topicTargets}}
           @providers={{this.providers}}
           @records={{this.records}}
         />
@@ -135,10 +467,11 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       .dom('[data-test-configuration="lead"]')
       .includesText("Send users to CRM");
     await click(NEW_MENU);
-    assert.dom(newOption("posts")).isDisabled("post syncing is not available");
-    assert
-      .dom(newOption("posts"))
-      .includesText("Coming soon", "explains its availability");
+    assert.dom(newOption("posts")).includesText("Send topics to CRM");
+    await click(NEW_MENU);
+    this.set("topicTargets", []);
+    await click(NEW_MENU);
+    assert.dom(newOption("posts")).doesNotExist();
   });
 
   test("requires configured plugin credentials before opening setup", async function (assert) {

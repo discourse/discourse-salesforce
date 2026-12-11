@@ -37,7 +37,7 @@ module ::Salesforce
       result.fetch("records").first
     end
 
-    def self.sync(user, acting_user: nil)
+    def self.sync(user, acting_user: nil, require_unique: false)
       return true if super
 
       converted_lead = find_converted_by_email(user.email)

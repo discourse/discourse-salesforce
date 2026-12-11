@@ -6,7 +6,7 @@ export default class SalesforceConfigurationsUsersPushEditRoute extends Configur
       (record) =>
         String(record.id) === id &&
         record.direction !== "inbound" &&
-        record.kind !== "posts"
+        record.kind !== "topics"
     );
   }
 }

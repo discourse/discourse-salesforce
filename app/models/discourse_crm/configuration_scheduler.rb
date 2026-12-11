@@ -30,6 +30,8 @@ module DiscourseCrm
       if configuration.backfill &&
            (
              activated || connection_changed || group_ids_changed || remapped_pull ||
+               configuration.saved_change_to_tag_names? ||
+               configuration.saved_change_to_category_ids? ||
                configuration.saved_change_to_backfill?(from: false, to: true)
            )
         Jobs.enqueue(
@@ -37,7 +39,15 @@ module DiscourseCrm
           configuration_id: configuration.id,
           reason: "backfill",
         )
-      elsif configuration.outbound? && !activated && !connection_changed
+      elsif configuration.kind == "topics" &&
+            configuration.flow.retry_pending_after_save?(configuration)
+        Jobs.enqueue(
+          configuration.flow.configuration_job,
+          configuration_id: configuration.id,
+          reason: "retry",
+        )
+      elsif configuration.kind == "users" && configuration.outbound? && !activated &&
+            !connection_changed
         retry_failed_users(configuration)
       end
     end

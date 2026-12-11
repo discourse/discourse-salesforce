@@ -99,6 +99,172 @@ RSpec.describe ::Salesforce::CasesController do
       expect(response.parsed_body.dig("case", "status")).to eq("Closed")
     end
 
+    it "explains why a guided topic converted to a private message cannot sync" do
+      sign_in(admin)
+      SiteSetting.enable_guided_sync_configuration = true
+      configuration = Fabricate(:sync_configuration, kind: "topics", object: "Case", mappings: [])
+      Salesforce::OutboundTopicsFlow.enroll(topic, configuration)
+      topic.update_columns(archetype: Archetype.private_message, category_id: nil)
+
+      post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body.fetch("error")).to eq(
+        I18n.t("discourse_crm.sync_activity.errors.case_private_message"),
+      )
+      expect(a_request(:post, "#{api_path}/Case")).not_to have_been_made
+    end
+
+    it "returns a conflict when the matching Lead differs from the linked Lead" do
+      sign_in(admin)
+      SiteSetting.enable_guided_sync_configuration = true
+      Salesforce.seed_groups!
+      topic.user.activate
+      topic.user.upsert_custom_fields(Salesforce::Lead::ID_FIELD => "00Q000000000002AAA")
+      configuration =
+        Fabricate(
+          :sync_configuration,
+          kind: "topics",
+          object: "Case",
+          mappings: [],
+          create_contact: true,
+          convert_lead: true,
+        )
+      Salesforce::OutboundTopicsFlow.enroll(topic, configuration)
+      stub_salesforce_person_lookup("Contact", topic.user.email)
+      stub_salesforce_person_lookup("Lead", topic.user.email, id: "00Q000000000001AAA")
+
+      post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body.fetch("error")).to eq(
+        I18n.t("discourse_crm.sync_activity.errors.conversion"),
+      )
+      expect(a_request(:post, %r{/services/(Soap|data)/})).not_to have_been_made
+    end
+
+    context "when a guided configuration owns the topic" do
+      let(:configuration) do
+        Fabricate(:sync_configuration, kind: "topics", object: "Case", mappings: [])
+      end
+
+      before do
+        SiteSetting.enable_guided_sync_configuration = true
+        Salesforce::OutboundTopicsFlow.enroll(topic, configuration)
+        topic.user.upsert_custom_fields(Salesforce::Contact::ID_FIELD => "author-contact")
+        sign_in(admin)
+      end
+
+      it "creates a manual Case and delivers replies after the owner is deleted" do
+        configuration.destroy!
+        stub_request(:post, "#{api_path}/Case").to_return(body: { id: "manual-case" }.to_json)
+        stub_request(:get, "#{api_path}/Case/manual-case").to_return(
+          body: { CaseNumber: "42", Status: "New" }.to_json,
+        )
+        post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+
+        expect(response).to have_http_status(:ok)
+        expect(topic.reload.salesforce_case_configuration_id).to be_nil
+        expect(Jobs::SyncCaseComments.jobs.sole["args"].first["configuration_id"]).to be_nil
+        reply = create_post(topic: topic, user: admin)
+        create =
+          stub_request(:post, "#{api_path}/CaseComment").with(
+            body: hash_including("ParentId" => "manual-case"),
+          ).to_return(body: { id: "manual-reply" }.to_json)
+        Jobs::CreateCaseComment.new.execute(
+          Jobs::CreateCaseComment.jobs.sole["args"].first.symbolize_keys,
+        )
+        expect(create).to have_been_requested.once
+        expect(reply.reload.custom_fields[Salesforce::CaseComment::ID_FIELD]).to eq("manual-reply")
+      end
+
+      it "preserves a new owner assigned while Salesforce is creating the Case" do
+        configuration.destroy!
+        replacement = Fabricate(:sync_configuration, kind: "topics", object: "Case", mappings: [])
+        stub_request(:post, "#{api_path}/Case").to_return do
+          Salesforce::OutboundTopicsFlow.enroll(topic.reload, replacement)
+          { body: { id: "manual-case" }.to_json }
+        end
+        stub_request(:get, "#{api_path}/Case/manual-case").to_return(
+          body: { CaseNumber: "42", Status: "New" }.to_json,
+        )
+
+        post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+
+        expect(response).to have_http_status(:ok)
+        expect(topic.reload.salesforce_case_configuration_id).to eq(replacement.id.to_s)
+        expect(Jobs::SyncCaseComments.jobs.sole["args"].first["configuration_id"]).to eq(
+          replacement.id,
+        )
+      end
+
+      it "keeps a paused topic and subsequent replies out of legacy sync" do
+        configuration.update!(active: false)
+        post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+
+        expect(response).to have_http_status(:conflict)
+        expect(response.parsed_body.fetch("error")).to eq(
+          I18n.t("salesforce.error.case_configuration_unavailable"),
+        )
+        create_post(topic: topic, user: admin)
+        Jobs::SyncCase.jobs.each do |job|
+          Jobs::SyncCase.new.execute(job["args"].first.symbolize_keys)
+        end
+        expect(topic.reload.salesforce_case_configuration_id).to eq(configuration.id.to_s)
+        expect(a_request(:post, %r{/sobjects/Case})).not_to have_been_made
+        expect(Jobs::CreateCaseComment.jobs).to be_empty
+      end
+
+      it "rejects manual creation on another account after deletion" do
+        configuration.destroy!
+        SiteSetting.salesforce_instance_url = "https://other.example.com"
+        post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+
+        expect(response).to have_http_status(:conflict)
+        expect(topic.reload.salesforce_case_configuration_id).to eq(configuration.id.to_s)
+        expect(a_request(:post, %r{/sobjects/Case})).not_to have_been_made
+      end
+    end
+
+    it "returns a conflict when the topic author needs a linked Contact" do
+      SiteSetting.enable_guided_sync_configuration = true
+      configuration =
+        Fabricate(
+          :sync_configuration,
+          kind: "topics",
+          object: "Case",
+          mappings: [],
+          tag_names: ["support"],
+          create_contact: false,
+        )
+      Salesforce::OutboundTopicsFlow.enroll(topic, configuration)
+      sign_in(admin)
+
+      post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body.fetch("error")).to eq(
+        I18n.t("discourse_crm.sync_activity.errors.case_waiting_for_contact"),
+      )
+      expect(a_request(:post, "#{api_path}/Case")).not_to have_been_made
+    end
+
+    it "reports an unconfirmed Case write without creating a duplicate on retry" do
+      sign_in(admin)
+      topic.user.upsert_custom_fields(Salesforce::Contact::ID_FIELD => "author-contact")
+      create = stub_request(:post, "#{api_path}/Case").to_timeout
+
+      2.times do
+        post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+
+        expect(response.status).to eq(422)
+        expect(response.parsed_body.fetch("error")).to eq(
+          I18n.t("discourse_crm.sync_activity.errors.case_unconfirmed"),
+        )
+      end
+      expect(create).to have_been_requested.once
+    end
+
     it "returns the Salesforce error when case creation is rejected" do
       sign_in(admin)
       Salesforce.seed_groups!

@@ -8,6 +8,7 @@ import { popupAjaxError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
 import CrmInboundSyncConfiguration from "discourse/plugins/discourse-salesforce/discourse/components/crm-inbound-sync-configuration";
 import CrmOutboundSyncConfiguration from "discourse/plugins/discourse-salesforce/discourse/components/crm-outbound-sync-configuration";
+import CrmTopicSyncConfiguration from "discourse/plugins/discourse-salesforce/discourse/components/crm-topic-sync-configuration";
 import {
   CONFIGURATIONS_ROUTE,
   pullTargetsWithStatus,
@@ -23,12 +24,18 @@ export default class CrmSyncConfigurationPage extends Component {
   }
 
   get editor() {
+    if (this.args.model.record.kind === "topics") {
+      return CrmTopicSyncConfiguration;
+    }
     return this.inbound
       ? CrmInboundSyncConfiguration
       : CrmOutboundSyncConfiguration;
   }
 
   get targets() {
+    if (this.args.model.record.kind === "topics") {
+      return this.args.model.topic_targets;
+    }
     const { configurations, pull_targets, targets } = this.args.model;
     return this.inbound
       ? pullTargetsWithStatus(pull_targets, configurations)

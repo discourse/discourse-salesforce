@@ -17,13 +17,20 @@ module ::Salesforce
       return if self.class == ::Salesforce::FeedItem && post.topic.private_message?
 
       limiter = RateLimiter.new(nil, "#{self.class::ID_FIELD}_#{parent_id}", max_feed_items, 1.day)
-      return if has_rate_limit? && (max_feed_items.zero? || !limiter.can_perform?)
+      if has_rate_limit? && (max_feed_items.zero? || !limiter.can_perform?)
+        return :skipped_rate_limit
+      end
 
-      data = Api.new.post("sobjects/#{self.class.name.demodulize}", payload)
+      api = Api.new
+      save_remote_record(api)
       limiter.performed! if has_rate_limit?
 
-      post.custom_fields[self.class::ID_FIELD] = data["id"]
-      post.save_custom_fields
+      :created
+    end
+
+    def save_remote_record(api)
+      id = api.create_record(self.class.name.demodulize, payload)
+      post.upsert_custom_fields(self.class::ID_FIELD => id)
     end
 
     def payload

@@ -93,10 +93,13 @@ module(
         .includesText(
           "The integration cannot change LastName on an existing record."
         );
+      await click("[data-test-refresh-fields]");
+      assert.dom(".crm-permission-status").doesNotExist();
       this.accessWarnings = [];
       this.readOnlyOnUpdate = null;
       await click("[data-test-refresh-fields]");
       assert.dom(".alert-warning").doesNotExist();
+      assert.dom(".crm-permission-status").hasText("Permission check passed.");
     });
 
     test("offers configured CRM targets and resets mappings when switching providers", async function (assert) {
@@ -1164,7 +1167,9 @@ module(
         await render(
           <template><this.editor @targets={{this.targets}} /></template>
         );
-        assert.dom(".alert-error strong").hasText("Example CRM denied access.");
+        assert
+          .dom(".crm-field-load-error__notice")
+          .includesText("Example CRM denied access.");
         assert
           .dom(".crm-field-load-error__guidance")
           .hasText("Check the Example CRM account.");

@@ -17,7 +17,32 @@ module Salesforce
 
       begin
         salesforce_case = Case.sync!(topic, acting_user: current_user)
-        render_serialized(salesforce_case, CaseSerializer)
+        if salesforce_case
+          render_serialized(salesforce_case, CaseSerializer)
+        else
+          reason = topic.private_message? ? "case_private_message" : "case_waiting_for_contact"
+          render json: {
+                   error: I18n.t("discourse_crm.sync_activity.errors.#{reason}"),
+                 },
+                 status: :conflict
+        end
+      rescue Case::ConfigurationUnavailable
+        render json: {
+                 error: I18n.t("salesforce.error.case_configuration_unavailable"),
+               },
+               status: :conflict
+      rescue Salesforce::LeadConversionReconciliationError
+        render json: {
+                 error: I18n.t("discourse_crm.sync_activity.errors.conversion"),
+               },
+               status: :conflict
+      rescue Salesforce::AmbiguousEmailMatch => e
+        render json: { error: e.message }, status: :unprocessable_content
+      rescue CaseDelivery::Unconfirmed
+        render json: {
+                 error: I18n.t("discourse_crm.sync_activity.errors.case_unconfirmed"),
+               },
+               status: :unprocessable_entity
       rescue Salesforce::InvalidCredentials
         render json: {
                  error: I18n.t("salesforce.error.invalid_client_credentials"),
@@ -37,6 +62,8 @@ module Salesforce
 
       salesforce_case.unlink!
       head :no_content
+    rescue Case::PendingReply
+      render json: { errors: [I18n.t("salesforce.error.unlink_pending_reply")] }, status: :conflict
     end
   end
 end

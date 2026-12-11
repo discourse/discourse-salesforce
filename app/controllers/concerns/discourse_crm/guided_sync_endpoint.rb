@@ -14,7 +14,8 @@ module DiscourseCrm
                  permission_help: {
                    guidance: error.guidance,
                    requirements: error.requirements,
-                 },
+                   settings_link: error.settings_link,
+                 }.compact,
                },
                status: :bad_gateway
       end

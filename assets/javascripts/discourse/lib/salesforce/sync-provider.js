@@ -40,6 +40,16 @@ export default {
         mappings.filter((mapping) => mapping.destination !== "Company"),
     },
   },
+  topics: {
+    Case: {
+      defaultName: "salesforce.guided_sync.default_names.Case.topics",
+      accessUrl: "/salesforce/admin/guided-sync/topic-access.json",
+      scheduleLabel: "salesforce.guided_sync.case_schedule",
+      scheduleHelp: "salesforce.guided_sync.case_schedule_help",
+      convertLeadLabel: "salesforce.guided_sync.case_convert_lead",
+      contactLabel: "salesforce.guided_sync.case_create_contact",
+    },
+  },
   pull: {
     metadataUrl: "/salesforce/admin/guided-sync/fields.json",
     fields: (result) => result.fields,

@@ -26,11 +26,12 @@ module ::Salesforce
     def initialize
       set_access_token
 
+      @session_token = access_token
       @faraday =
         Faraday.new(
           url: SiteSetting.salesforce_instance_url,
           headers: {
-            "Authorization" => "Bearer #{access_token}",
+            "Authorization" => "Bearer #{@session_token}",
           },
         ) do |connection|
           connection.options.timeout = REQUEST_TIMEOUT
@@ -40,7 +41,9 @@ module ::Salesforce
     end
 
     def describe(object, refresh: false)
-      raise Discourse::InvalidParameters.new(:object) if %w[Lead Contact].exclude?(object)
+      if %w[Lead Contact Case CaseComment Account Opportunity].exclude?(object)
+        raise Discourse::InvalidParameters.new(:object)
+      end
       Rails
         .cache
         .fetch(describe_cache_key(object), expires_in: WRITABLE_FIELDS_CACHE_TTL, force: refresh) do
@@ -104,12 +107,67 @@ module ::Salesforce
       records
     end
 
+    def convert_lead(id, status)
+      # The partner SOAP API uses the OAuth access token as its session ID.
+      body = <<~XML
+        <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:p="urn:partner.soap.sforce.com">
+          <s:Header><p:SessionHeader><p:sessionId>#{CGI.escapeHTML(@session_token)}</p:sessionId></p:SessionHeader></s:Header>
+          <s:Body><p:convertLead><p:leadConverts>
+            <p:convertedStatus>#{CGI.escapeHTML(status)}</p:convertedStatus>
+            <p:doNotCreateOpportunity>true</p:doNotCreateOpportunity>
+            <p:leadId>#{CGI.escapeHTML(id)}</p:leadId>
+          </p:leadConverts></p:convertLead></s:Body>
+        </s:Envelope>
+      XML
+      response =
+        faraday.post(
+          "/services/Soap/u/#{VERSION}",
+          body,
+          "Content-Type" => "text/xml; charset=utf-8",
+          "SOAPAction" => '""',
+        )
+      doc = Nokogiri.XML(response.body) { |options| options.strict.nonet }
+      ns = {
+        "p" => "urn:partner.soap.sforce.com",
+        "s" => "http://schemas.xmlsoap.org/soap/envelope/",
+      }
+      result = doc.at_xpath("/s:Envelope/s:Body/p:convertLeadResponse/p:result", ns)
+      contact_id = result&.at_xpath("p:contactId", ns)&.text
+      success = result&.at_xpath("p:success", ns)&.text
+      if response.success? && success != "false"
+        unless success == "true" &&
+                 Associations.matching_id?(result.at_xpath("p:leadId", ns)&.text, id) &&
+                 Associations::ID_PATTERN.match?(contact_id.to_s) && contact_id.start_with?("003")
+          raise InvalidApiResponse, "Invalid Salesforce Lead conversion response"
+        end
+        return contact_id
+      end
+      code =
+        result&.at_xpath("p:errors/p:statusCode", ns)&.text ||
+          doc.at_xpath("/s:Envelope/s:Body/s:Fault/faultcode", ns)&.text&.split(":")&.last
+      raise InvalidApiResponse.new(
+              [{ errorCode: code.presence || "LEAD_CONVERSION_FAILED" }].to_json,
+              status: response.status,
+            )
+    rescue Nokogiri::XML::SyntaxError
+      raise InvalidApiResponse, "Invalid Salesforce Lead conversion response"
+    end
+
     def get(path)
       call(path) { |uri| faraday.get(uri) }
     end
 
     def post(path, fields)
       call(path) { |uri| faraday.post(uri, fields.to_json, "Content-Type": "application/json") }
+    end
+
+    def create_record(object, fields)
+      result = post("sobjects/#{object}", fields)
+      id = result["id"] if result.is_a?(Hash)
+      unless id.is_a?(String) && id.present? && result["success"] != false
+        raise InvalidApiResponse, "Salesforce did not confirm creation of #{object}"
+      end
+      id
     end
 
     def patch(path, fields)
@@ -215,9 +273,21 @@ module ::Salesforce
 
       ProblemCheckTracker[:salesforce_invalid_credentials].no_problem!
       data = JSON.parse(body)
-      Discourse.redis.setex(ACCESS_TOKEN_KEY, 10.minutes, data["access_token"])
+      token = data.fetch("access_token")
+      user_id = data["id"].to_s[%r{/id/[^/]+/(005[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?)\z}, 1]
+      Discourse.redis.setex(identity_cache_key(token), 10.minutes, user_id.to_s)
+      Discourse.redis.setex(ACCESS_TOKEN_KEY, 10.minutes, token)
       SiteSetting.salesforce_instance_url = data["instance_url"]
     end
+
+    def integration_user_id
+      Discourse.redis.get(identity_cache_key(@session_token)).presence
+    end
+
+    def identity_cache_key(token)
+      "salesforce:integration_user:#{Digest::SHA256.hexdigest(token)}"
+    end
+    private :identity_cache_key
 
     def access_token
       Discourse.redis.get(ACCESS_TOKEN_KEY)

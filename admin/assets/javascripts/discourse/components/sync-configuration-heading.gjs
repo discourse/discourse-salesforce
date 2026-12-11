@@ -55,7 +55,6 @@ export default class SyncConfigurationHeading extends Component {
           as |form|
         >
           <form.Field
-            @format="full"
             @name="name"
             @showTitle={{false}}
             @title={{i18n "salesforce.guided_sync.configuration_name"}}

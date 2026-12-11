@@ -39,7 +39,32 @@ task "salesforce:prune_dead_associations" => :environment do
   if ENV["DRY_RUN"] == "1"
     puts "Dry run: nothing removed."
   else
-    counts = Salesforce::Associations.prune_dead!(api: api)
+    counts =
+      Salesforce::Associations.prune_dead!(api: api) do |topic_id|
+        puts "Skipped topic #{topic_id}. Resolve the pending Salesforce write before pruning."
+      end
     puts "Pruned #{counts[:users]} user links, #{counts[:posts]} post references, #{counts[:cases]} case links, and #{counts[:settings]} settings."
+  end
+end
+
+desc "Resolve a Salesforce write for legacy sync, paused or deleted configurations, or deleted replies"
+task "salesforce:reconcile_case_write", %i[post_id resolution] => :environment do |_, args|
+  post = Post.with_deleted.find(args.fetch(:post_id))
+  resolution = args.fetch(:resolution)
+  absent = resolution == "confirmed_absent"
+  result =
+    Salesforce::CaseReconciliation.resolve_from_task!(
+      post,
+      remote_id: absent ? nil : resolution,
+      confirmed_absent: absent,
+    )
+  if !absent
+    puts "Salesforce record linked."
+  elsif result == :cleared
+    puts "Pending write cleared. No retry queued."
+  elsif post.is_first_post?
+    puts "Pending write cleared. Use the topic’s Case action to retry."
+  else
+    puts "Reply queued for retry."
   end
 end

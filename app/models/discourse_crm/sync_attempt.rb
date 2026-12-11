@@ -5,14 +5,29 @@ module DiscourseCrm
     self.table_name = "crm_sync_attempts"
 
     OUTCOMES = %w[success failed skipped].freeze
+    has_one :pending_case_write,
+            -> { where(name: Salesforce::CaseDelivery::PENDING_FIELD) },
+            class_name: "PostCustomField",
+            primary_key: :post_id,
+            foreign_key: :post_id
+    belongs_to :post, optional: true
     belongs_to :user, optional: true
     belongs_to :configuration, class_name: "DiscourseCrm::SyncConfiguration", optional: true
 
-    def self.record(configuration, user_id, error: nil, reason: nil)
+    def self.prunable
+      pending =
+        joins(:pending_case_write).where(
+          error_class: Salesforce::CaseDelivery::Unconfirmed.name,
+        ).where("post_custom_fields.created_at <= crm_sync_attempts.created_at")
+      where.not(id: pending.select(:id))
+    end
+
+    def self.record(configuration, user_id, error: nil, reason: nil, post_id: nil)
       transaction do
         create!(
           configuration_id: configuration.id,
           user_id: user_id,
+          post_id: post_id,
           provider: configuration.provider,
           direction: configuration.direction,
           object: configuration.object,
@@ -22,6 +37,13 @@ module DiscourseCrm
           diagnostics: error_details(error, user_id),
         )
       end
+    end
+
+    def retryable_post?
+      post.present? && configuration&.kind == "topics" && configuration.active? &&
+        configuration.provider_definition&.enabled? && !configuration.connection_changed? &&
+        (outcome == "failed" || reason == "skipped_rate_limit") &&
+        configuration.flow&.retryable_post?(self)
     end
 
     def self.users_with_latest_failure(configuration_id, user_ids)
@@ -135,10 +157,12 @@ end
 #  reason           :string           not null
 #  created_at       :datetime         not null
 #  configuration_id :bigint
+#  post_id          :bigint
 #  user_id          :integer
 #
 # Indexes
 #
+#  idx_crm_sync_attempts_configuration_post_id                (configuration_id,post_id,id) WHERE (post_id IS NOT NULL)
 #  index_crm_sync_attempts_on_created_at_and_id               (created_at,id)
 #  index_crm_sync_attempts_on_outcome_and_created_at_and_id   (outcome,created_at,id)
 #  index_crm_sync_attempts_on_provider_and_created_at_and_id  (provider,created_at,id)

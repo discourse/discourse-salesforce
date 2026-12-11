@@ -26,6 +26,14 @@ operations continue. Lead enablement is independent of Leads group membership an
 Leads are linked but never updated. If multiple Contacts have the same email, the plugin skips
 linking and updating the ambiguous records when `fill_blank` or `overwrite` is selected.
 
+### Recovering a missing Lead
+
+If Salesforce confirms that a linked Lead was deleted, guided push checks for existing
+Leads and Contacts by email before creating a replacement. If Salesforce cannot confirm
+deletion, check the Lead in the connected organization as a Salesforce administrator.
+Once you verify the old link is stale, a Discourse admin can open the author’s post menu,
+choose **Unlink Lead**, confirm the displayed ID, and rerun the push.
+
 ### Unlinking contacts
 
 Staff allowed by `salesforce_contact_unlink_allowed_groups` can choose **Unlink Contact**
@@ -39,12 +47,37 @@ Automatic synchronization may link the user again; unlinking does not opt the us
 
 ### Creating and syncing cases
 
+In **Send topics as cases**, enabling Contact creation also exposes **Convert a matching
+Lead to a Contact if needed**. Conversion is off by default. The integration uses an
+existing Contact link first. Without a link, automatic Contact matching and creation
+wait for the author to verify their email address. Verification resumes waiting topics
+even without a refresh schedule. If no Contact matches, Discourse can convert a single
+unconverted Lead with the same email address. Multiple matches stop the sync for review. Salesforce may
+create an Account during conversion and the integration requests no Opportunity.
+Salesforce’s conversion API requires Create and Edit access to Opportunities even when no
+Opportunity is requested. Sync activity records the conversion separately from Case creation.
+
+If Salesforce rejects Case creation because a referenced record was deleted, Discourse checks
+the linked Contact. When Salesforce confirms the Contact was deleted without being merged,
+Discourse unlinks it and follows the configuration’s Contact setting again. If deletion
+cannot be confirmed, Discourse keeps the link for an administrator to review.
+
 Only admins can create and manually sync Salesforce cases by default. Enable
 `salesforce_allow_moderators_to_create_cases` to allow moderators to perform these actions
 for topics they can see. Both actions use the site's Salesforce integration credentials.
 This setting does not affect automatic case synchronization through
 `salesforce_automatic_case_sync_tags` or grant access to Salesforce configuration or manual
 Contact/Lead creation.
+
+If a guided sync reports that Salesforce may have saved a Case or reply, open the failed
+entry in **Sync activity**. Check Salesforce for the Discourse post link. If the record
+exists, enter its Salesforce ID and select **Link existing record**. If you have confirmed
+the record is missing, select **Retry if the record is missing** and confirm the retry.
+Unconfirmed writes remain in Sync activity until resolved, even after the retention period.
+
+For legacy sync, run `bin/rake 'salesforce:reconcile_case_write[POST_ID,SALESFORCE_ID]'`
+to link an existing record. After verifying the write is missing in the connected Salesforce
+organization, use `confirmed_absent` in place of the Salesforce ID, then use the topic’s Case action to retry a missing Case. Missing replies are retried automatically.
 
 ### Unlinking cases
 
@@ -56,8 +89,13 @@ Open the topic’s **wrench** menu and choose **Unlink Case** beside **Sync Case
 Discourse case and comment links after confirmation. The case and its comments remain in Salesforce. Unlinking
 only changes local data and works even when Salesforce credentials are unavailable.
 
-Unlinking also removes the configured case tag, enabled case status tags, and automatic case
-sync trigger tags from the topic so subsequent edits do not create another case. Already queued
+Resolve unconfirmed replies before unlinking a Case. For a deleted reply, use
+`bin/rake 'salesforce:reconcile_case_write[POST_ID,SALESFORCE_ID]'` with the matching
+Case comment ID. Use `confirmed_absent` only after checking that Salesforce did not
+save the comment. The task leaves the reply deleted and does not resend it.
+
+Unlinking removes the Case tag, enabled status tags, legacy automatic sync tags, and
+the active owning configuration’s trigger tags from the topic. Already queued
 automatic sync jobs skip creating a case once its trigger tags and local association are gone.
 Other tags and the Discourse topic remain. This action is separate from create/sync permissions.
 
@@ -67,6 +105,12 @@ After connecting Discourse to a different Salesforce organization or refreshing 
 `bin/rake salesforce:prune_dead_associations`. The task removes local Contact, Lead, Case, and Case
 Comment references that the connected integration user cannot resolve. Assign the integration
 user full record-level read access to Contact, Lead, and Case records before running it.
+
+Pruning the last Case link for a topic also removes its Salesforce sync configuration
+and account links. The task does not send topics to the new organization. To include
+them, save a matching configuration with **Include existing topics** selected.
+The task skips topics with pending writes. Resolve those writes in the original
+organization before running the task again.
 
 When `salesforce_leads_enabled` is disabled, the task skips Lead reporting and cleanup, retaining
 existing Lead links. Pruning stale Lead links preserves Leads group membership. Contact group
@@ -112,9 +156,13 @@ the action is **Save configuration**.
 `DiscourseCrm::ConfigurationScheduler` dispatches through each provider’s flow definition.
 Salesforce pushes use `Jobs::SyncSalesforceUser`; HubSpot pushes use
 `Jobs::Hubspot::PushUser`, and pulls of either CRM use `Jobs::DiscourseCrm::PullUser`. Salesforce reuses its API client,
-Person email lookup, and Lead/Contact definitions. It does not change legacy global sync settings or case jobs.
+Person email lookup, and Lead/Contact definitions.
 There is no Workflows dependency. The group picker uses the optional core `DMultiSelect`
-footer slot for group creation. Sync posts is Coming soon.
+footer slot for group creation.
+
+Choose **Send topics as cases** to send topics to Salesforce by category, tag, or both.
+Select **Include existing topics** to backfill matching topics. New replies sync as Case
+comments. An optional schedule checks Case status and retries missing replies.
 
 Email is matched within the selected object. Multiple matches fail without writing.
 Successful matching/creation retains an object/user link in the `crm_record_links` table,
@@ -303,6 +351,18 @@ The endpoint passes the requested object name and a boolean that is true when th
 includes `refresh=true`. Return an array of field definitions, for example
 `[{ name: "domain", label: "Domain", source_type: "text" }]`. The response contains this
 array as `fields` along with the available Discourse `destinations`.
+
+For outbound topic sync, register a flow derived from `DiscourseCrm::OutboundTopicsFlow`.
+It handles tag matching, enrollment, paginated backfill, scheduled refresh, and post retries.
+The provider supplies its object names, topic custom field names for the account and configuration,
+delivery jobs for topics and replies, and how to identify linked and pending topics.
+Delivery jobs own remote IDs and duplicate prevention. Each provider has its own enrollment,
+so two providers can sync the same topic independently. Salesforce uses its existing Case links.
+
+On the client, register `topics[object]` with the permission-check URL and editor labels,
+as in the Salesforce provider definition. The editor checks the selected provider on entry,
+on provider changes, and when the Contact creation option changes. The provider validates
+permissions again when saving the configuration.
 
 For metadata requests, the endpoint returns HTTP 502 with `errors` and `error_type` when
 the flow raises `Faraday::Error`, `OpenSSL::PKey::RSAError`, or either built-in provider's

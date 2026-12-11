@@ -35,6 +35,7 @@ module DiscourseCrm
     after_destroy { flow.removed(self) if flow.respond_to?(:removed) }
 
     enum :direction, { outbound: "outbound", inbound: "inbound" }, validate: true
+    store_accessor :options, :tag_ids, :category_ids, :create_contact, :convert_lead
 
     validates :provider, inclusion: { in: ->(_) { ProviderRegistry.definitions.keys } }
     validates :name, presence: true, length: { maximum: 60 }
@@ -68,13 +69,13 @@ module DiscourseCrm
       end
     end
 
-    def self.available_targets(direction = "outbound")
+    def self.available_targets(direction = "outbound", kind: nil)
       enabled_providers
         .select(&:credentials?)
         .flat_map do |provider|
           provider
             .flows
-            .select { |flow| flow.direction == direction }
+            .select { |flow| flow.direction == direction && (!kind || flow.kind == kind) }
             .flat_map do |flow|
               flow.objects.map { |object| { provider: provider.key, object: object } }
             end
@@ -91,6 +92,42 @@ module DiscourseCrm
       where(active: true).merge(
         enabled.map { |definition| for_provider(definition.key) }.reduce(:or),
       )
+    end
+
+    def tag_names
+      Tag.in_order_of(:id, tag_ids).pluck(:name)
+    end
+
+    def tag_ids
+      super || []
+    end
+
+    def category_ids
+      super || []
+    end
+
+    def create_contact
+      super == true
+    end
+    alias create_contact? create_contact
+
+    def convert_lead
+      super == true
+    end
+    alias convert_lead? convert_lead
+
+    def self.topics_matching_scope(tag_ids, category_ids)
+      return Topic.none if tag_ids.empty? && category_ids.empty?
+      topics = Topic.listable_topics
+      topics = topics.where(category_id: category_ids) if category_ids.present?
+      return topics if tag_ids.empty?
+      topics.where(id: TopicTag.where(tag_id: tag_ids).select(:topic_id))
+    end
+
+    def matches_topic_scope?(topic_tag_ids, category_id)
+      (tag_ids.present? || category_ids.present?) &&
+        (category_ids.empty? || category_ids.include?(category_id)) &&
+        (tag_ids.empty? || tag_ids.intersect?(topic_tag_ids))
     end
 
     def self.available_groups(query: nil)
@@ -123,6 +160,24 @@ module DiscourseCrm
       raise Discourse::InvalidParameters.new(:group_ids) if groups.size != ids.size
       groups
     end
+
+    def self.topic_tag_ids(ids)
+      unless ids.is_a?(Array) && ids.size <= 100 && ids.all? { |id| id.to_s.match?(/\A[0-9]+\z/) }
+        raise Discourse::InvalidParameters.new(:tag_ids)
+      end
+      ids.map(&:to_i).uniq
+    end
+
+    def self.resolve_tag_ids!(names, guardian)
+      ids = Tag.where(name: names).pluck(:name, :id).to_h
+      missing = names - ids.keys
+      if missing.present?
+        tags = DiscourseTagging.find_or_create_tags!(missing, guardian, unlimited: true)
+        tags.each { |tag| ids[tag.name] = tag.id }
+      end
+      names.map { |name| ids.fetch(name) { raise Discourse::InvalidParameters.new(:tag_names) } }
+    end
+    private_class_method :resolve_tag_ids!
 
     def self.create_or_update!(params, id:, guardian:)
       raise Discourse::InvalidAccess unless guardian.is_admin?
@@ -165,6 +220,39 @@ module DiscourseCrm
         mappings: params["mappings"],
         active: true,
       )
+      if record.kind == "topics"
+        if record.tag_ids.present? && params["tag_names"].present? && !params.key?("tag_ids")
+          raise Discourse::InvalidParameters.new(:tag_ids)
+        end
+        tag_ids = topic_tag_ids(params.fetch("tag_ids", record.tag_ids))
+        added_ids = tag_ids - record.tag_ids
+        if added_ids.present? && Tag.where(id: added_ids).count != added_ids.size
+          raise Discourse::InvalidParameters.new(:tag_ids)
+        end
+        tag_names = Array(params["tag_names"]).uniq
+        if params.key?("category_ids")
+          ids = params["category_ids"]
+          unless ids.is_a?(Array) && ids.size <= 100 &&
+                   ids.all? { |category_id| category_id.to_s.match?(/\A\d+\z/) }
+            raise Discourse::InvalidParameters.new(:category_ids)
+          end
+          record.category_ids = ids.map(&:to_i).uniq
+        end
+        scope_selected = tag_ids.present? || tag_names.present? || record.category_ids.present?
+        unless scope_selected && tag_ids.size + tag_names.size <= 100 &&
+                 tag_names.all? { |name| name.is_a?(String) && name.present? }
+          raise Discourse::InvalidParameters.new(:tag_names)
+        end
+        if params.key?("create_contact")
+          record.create_contact = boolean_option(params, "create_contact")
+        end
+        if record.provider == "salesforce"
+          if params.key?("convert_lead")
+            record.convert_lead = boolean_option(params, "convert_lead")
+          end
+          record.convert_lead = false unless record.create_contact?
+        end
+      end
       record.account = definition.account
       raise Discourse::InvalidParameters.new(:configuration) if record.invalid?
 
@@ -178,6 +266,9 @@ module DiscourseCrm
       DistributedMutex.synchronize("discourse_crm_sync_configuration_mappings") do
         MappingGraph.validate!(record)
         transaction do
+          if record.kind == "topics"
+            record.tag_ids = tag_ids | resolve_tag_ids!(tag_names, guardian)
+          end
           record.save!
           if previous_group_ids != new_group_ids
             record.configuration_groups.delete_all
@@ -194,6 +285,18 @@ module DiscourseCrm
       error.locate(record.mappings) if record
       raise
     end
+
+    def self.boolean_option(params, key)
+      case params[key]
+      when true, "true", "1", 1
+        true
+      when false, "false", "0", 0
+        false
+      else
+        raise Discourse::InvalidParameters.new(key.to_sym)
+      end
+    end
+    private_class_method :boolean_option
 
     def self.remove!(id, guardian:)
       raise Discourse::InvalidAccess unless guardian.is_admin?
@@ -503,6 +606,7 @@ end
 #  mappings          :jsonb            not null
 #  name              :string           not null
 #  object            :string           not null
+#  options           :jsonb            not null
 #  property_metadata :jsonb            not null
 #  provider          :string           not null
 #  schedule          :string           not null

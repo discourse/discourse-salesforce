@@ -1,3 +1,4 @@
+import { or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 
@@ -6,7 +7,7 @@ import dIcon from "discourse/ui-kit/helpers/d-icon";
     {{#if @error.help}}
       <div class="crm-field-load-error__notice alert alert-error">
         {{dIcon "triangle-exclamation"}}
-        <strong>{{@error.message}}</strong>
+        {{@error.message}}
         <p class="crm-field-load-error__guidance">
           {{@error.help.guidance}}
         </p>
@@ -23,6 +24,17 @@ import dIcon from "discourse/ui-kit/helpers/d-icon";
             {{/each}}
           </ul>
         {{/if}}
+        {{#if @error.help.settings_link}}
+          <a
+            class="crm-field-load-error__settings-link"
+            href={{@error.help.settings_link.url}}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{@error.help.settings_link.label}}
+            {{dIcon "up-right-from-square"}}
+          </a>
+        {{/if}}
       </div>
     {{else}}
       <@alert @type="error">{{@error.message}}</@alert>
@@ -30,9 +42,10 @@ import dIcon from "discourse/ui-kit/helpers/d-icon";
     <DButton
       class="btn-default crm-field-load-error__retry"
       @action={{@retry}}
+      @disabled={{@retryDisabled}}
       @icon="arrows-rotate"
       @label={{if
-        @error.help
+        (or @retryAccess @error.help)
         "salesforce.guided_sync.access_help.retry"
         "salesforce.guided_sync.retry_fields"
       }}

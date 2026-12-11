@@ -9,6 +9,7 @@ module Jobs
       return if days.zero?
 
       ::DiscourseCrm::SyncAttempt
+        .prunable
         .where(created_at: ...days.days.ago)
         .in_batches(of: 1_000)
         .delete_all

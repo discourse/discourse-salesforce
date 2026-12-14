@@ -39,6 +39,7 @@ da:
         pull:
           destination_groups:
             custom: "Brugerfelter"
+        discard_new: "Kassér"
         keep_editing: "Fortsæt redigering"
         new: "Nye"
         edit: "Rediger"

@@ -59,6 +59,7 @@ zh_CN:
           destination_groups:
             custom: "用户字段"
         discard_changes: "舍弃更改"
+        discard_new: "舍弃"
         keep_editing: "继续编辑"
         new: "新"
         edit: "编辑"

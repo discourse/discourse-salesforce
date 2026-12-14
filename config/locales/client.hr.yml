@@ -31,6 +31,7 @@ hr:
       guided_sync:
         all_users: "Svi korisnici"
         configuration_type: "Tip"
+        discard_new: "Odbaci"
         keep_editing: "Nastavite uređivati"
         new: "Novo"
         edit: "Uredi"

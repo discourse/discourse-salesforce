@@ -30,6 +30,7 @@ ca:
           contact: "Contacte"
       guided_sync:
         configuration_type: "Tipus"
+        discard_new: "Descarta"
         new: "Nou"
         edit: "Edita"
         delete: "Suprimeix"

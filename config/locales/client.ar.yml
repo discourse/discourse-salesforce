@@ -59,6 +59,7 @@ ar:
           destination_groups:
             custom: "حقول المستخدم"
         discard_changes: "تجاهل التغييرين"
+        discard_new: "أهمِل"
         keep_editing: "الاستمرار في التعديل"
         new: "الجديدة"
         edit: "تعديل"

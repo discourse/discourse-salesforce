@@ -40,6 +40,7 @@ lt:
           destination_groups:
             custom: "Vartotojo laukai"
         discard_changes: "Atmesti pakeitimus"
+        discard_new: "Atmesti"
         keep_editing: "Tęskite redagavimą"
         new: "Nauji"
         edit: "Redaguoti"

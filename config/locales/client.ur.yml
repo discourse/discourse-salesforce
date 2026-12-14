@@ -39,6 +39,7 @@ ur:
           destination_groups:
             custom: "یوزر فیلڈز"
         discard_changes: "تبدیلیوں کو مسترد کریں"
+        discard_new: "منسوخ"
         keep_editing: "ترمیم کرتے رہیں"
         new: "نووارد"
         edit: "ترمیم کریں"

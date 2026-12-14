@@ -42,6 +42,7 @@ el:
           destination_groups:
             custom: "Πεδία χρήστη"
         discard_changes: "Απόρριψη αλλαγών"
+        discard_new: "Απόρριψη"
         keep_editing: "Συνέχιση επεξεργασίας"
         new: "Νέος"
         edit: "Επεξεργασία"

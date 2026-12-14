@@ -32,6 +32,7 @@ gl:
           contact: "Contacto"
       guided_sync:
         configuration_type: "Tipo"
+        discard_new: "Desbotar"
         keep_editing: "Seguir editando"
         new: "Novo"
         edit: "Editar"

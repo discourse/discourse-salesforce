@@ -55,6 +55,7 @@ fi:
           destination_groups:
             custom: "Käyttäjäkentät"
         discard_changes: "Hylkää muutokset"
+        discard_new: "Hylkää"
         keep_editing: "Jatka muokkaamista"
         new: "Uudet"
         edit: "Muokkaa"

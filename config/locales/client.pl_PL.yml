@@ -43,6 +43,7 @@ pl_PL:
           destination_groups:
             custom: "Pola użytkownika"
         discard_changes: "Odrzuć zmiany"
+        discard_new: "Odrzuć"
         keep_editing: "Kontynuuj edycję"
         new: "Nowa"
         edit: "Edytuj"

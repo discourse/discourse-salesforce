@@ -30,6 +30,7 @@ nb_NO:
           skipped: "Hoppet over"
       guided_sync:
         configuration_type: "Type"
+        discard_new: "Forkast"
         keep_editing: "Fortsett å redigere"
         new: "Ny"
         edit: "Endre"

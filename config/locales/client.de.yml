@@ -59,6 +59,7 @@ de:
           destination_groups:
             custom: "Benutzerfelder"
         discard_changes: "Änderungen verwerfen"
+        discard_new: "Verwerfen"
         keep_editing: "Weiter bearbeiten"
         new: "Neue"
         edit: "Bearbeiten"

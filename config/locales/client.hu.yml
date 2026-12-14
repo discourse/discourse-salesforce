@@ -41,6 +41,7 @@ hu:
           destination_groups:
             custom: "Felhasználói mezők"
         discard_changes: "Változások elvetése"
+        discard_new: "Elvetés"
         keep_editing: "Szerkesztés tovább"
         new: "Új"
         edit: "Szerkesztés"

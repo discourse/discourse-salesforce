@@ -59,6 +59,7 @@ fr:
           destination_groups:
             custom: "Champs utilisateur"
         discard_changes: "Annuler les modifications"
+        discard_new: "Abandonner"
         keep_editing: "Continuer à rédiger"
         new: "Nouveaux"
         edit: "Modifier"

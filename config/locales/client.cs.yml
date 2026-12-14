@@ -36,6 +36,7 @@ cs:
           destination_groups:
             custom: "Uživatelská pole"
         discard_changes: "Zahodit změny"
+        discard_new: "Zahodit"
         keep_editing: "Pokračovat v úpravách"
         new: "Nový"
         edit: "Upravit"

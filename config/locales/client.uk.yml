@@ -43,6 +43,7 @@ uk:
           destination_groups:
             custom: "Поля користувача"
         discard_changes: "Скасувати зміни"
+        discard_new: "Відкинути"
         keep_editing: "Продовжити редагування"
         new: "Нові"
         edit: "Редагувати"

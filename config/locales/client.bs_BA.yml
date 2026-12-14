@@ -27,6 +27,7 @@ bs_BA:
           skipped: "Skipped"
       guided_sync:
         configuration_type: "Tip"
+        discard_new: "Odbaci"
         new: "Novi"
         edit: "Edit"
         delete: "Delete"

@@ -55,6 +55,7 @@ nl:
           destination_groups:
             custom: "Gebruikersvelden"
         discard_changes: "Wijzigingen negeren"
+        discard_new: "Weggooien"
         keep_editing: "Blijven bewerken"
         new: "Nieuw"
         edit: "Bewerken"

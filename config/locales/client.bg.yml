@@ -28,6 +28,7 @@ bg:
           skipped: "Пропусни"
       guided_sync:
         configuration_type: "Тип"
+        discard_new: "Отхвърляне"
         new: "Нова"
         edit: "Редактиране"
         delete: "Изтрий"

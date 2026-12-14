@@ -55,6 +55,7 @@ ru:
           destination_groups:
             custom: "Пользовательские поля"
         discard_changes: "Отменить изменения"
+        discard_new: "Удалить"
         keep_editing: "Продолжить редактирование"
         new: "Новое"
         edit: "Отредактировать"

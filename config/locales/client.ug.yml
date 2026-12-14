@@ -36,6 +36,7 @@ ug:
           destination_groups:
             custom: "ئىشلەتكۈچى بۆلىكى"
         discard_changes: "ئۆزگەرتىشنى تاشلىۋەت"
+        discard_new: "تاشلىۋەت"
         keep_editing: "تەھرىرلەشنى داۋاملاشتۇر"
         new: "يېڭى"
         edit: "تەھرىر"

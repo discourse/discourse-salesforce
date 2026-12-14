@@ -55,6 +55,7 @@ es:
           destination_groups:
             custom: "Campos de usuario"
         discard_changes: "Descartar cambios"
+        discard_new: "Descartar"
         keep_editing: "Seguir editando"
         new: "Nuevo"
         edit: "Editar"

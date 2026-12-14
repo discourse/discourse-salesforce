@@ -37,6 +37,7 @@ id:
       title: Salesforce
       guided_sync:
         configuration_type: "Tipe"
+        discard_new: "Batalkan"
         new: "New"
         edit: "Ubah"
         delete: "Hapus"

@@ -26,6 +26,7 @@ sl:
           failed: "Spodletelo"
       guided_sync:
         configuration_type: "Tip"
+        discard_new: "Zavrzi"
         keep_editing: "Nadaljuj z urejanjem"
         new: "Nova"
         edit: "Uredi"

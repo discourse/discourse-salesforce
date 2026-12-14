@@ -32,6 +32,7 @@ hy:
           contact: "Կապ"
       guided_sync:
         configuration_type: "Տիպը"
+        discard_new: "Ջնջել"
         keep_editing: "Շարունակել խմբագրումը"
         new: "Նոր"
         edit: "Խմբագրել"

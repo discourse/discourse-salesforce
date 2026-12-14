@@ -39,6 +39,7 @@ ro:
           destination_groups:
             custom: "Câmpuri utilizator"
         discard_changes: "Renunță la modificări"
+        discard_new: "Renunță"
         keep_editing: "Continuă editarea"
         new: "Nou"
         edit: "Modifică"

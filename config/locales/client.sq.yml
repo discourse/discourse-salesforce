@@ -29,6 +29,7 @@ sq:
           skipped: "Skipped"
       guided_sync:
         configuration_type: "Lloji"
+        discard_new: "Harroni"
         new: "I Ri"
         edit: "Redaktoni"
         delete: "Fshij"

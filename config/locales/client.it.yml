@@ -55,6 +55,7 @@ it:
           destination_groups:
             custom: "Campi utente"
         discard_changes: "Annulla modifiche"
+        discard_new: "Elimina"
         keep_editing: "Continua modifica"
         new: "Nuovo"
         edit: "Modifica"

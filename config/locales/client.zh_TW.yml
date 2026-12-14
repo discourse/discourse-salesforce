@@ -45,6 +45,7 @@ zh_TW:
           destination_groups:
             custom: "使用者欄位"
         discard_changes: "捨棄變更"
+        discard_new: "舍棄"
         keep_editing: "繼續編輯"
         new: "新使用者"
         edit: "編輯"

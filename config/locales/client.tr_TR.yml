@@ -55,6 +55,7 @@ tr_TR:
           destination_groups:
             custom: "Kullanıcı alanları"
         discard_changes: "Değişiklikleri sil"
+        discard_new: "Kapat"
         keep_editing: "Düzenlemeye devam et"
         new: "Yeni"
         edit: "Düzenle"

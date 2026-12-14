@@ -55,6 +55,7 @@ ja:
           destination_groups:
             custom: "ユーザーフィールド"
         discard_changes: "変更を破棄"
+        discard_new: "破棄"
         keep_editing: "編集を続ける"
         new: "新規"
         edit: "編集"

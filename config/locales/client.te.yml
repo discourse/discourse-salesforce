@@ -29,6 +29,7 @@ te:
           skipped: "వదిలిన"
       guided_sync:
         configuration_type: "రకం"
+        discard_new: "విస్మరించండి"
         keep_editing: "సవరించడం కొనసాగించండి"
         new: "కొత్త "
         edit: "సవరించండి"

@@ -27,6 +27,7 @@ lv:
           skipped: "Izlaists"
       guided_sync:
         configuration_type: "Tips"
+        discard_new: "Izmest"
         new: "jauns"
         edit: "Rediģēt"
         delete: "Dzēst"

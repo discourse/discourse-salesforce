@@ -22,6 +22,7 @@ sr:
           skipped: "Preskočeno"
       guided_sync:
         configuration_type: "Tip"
+        discard_new: "Odbaci"
         new: "Nova"
         edit: "Izmeni"
         delete: "Obriši"

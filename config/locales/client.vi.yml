@@ -39,6 +39,7 @@ vi:
           destination_groups:
             custom: "Trường thành viên"
         discard_changes: "Hủy bỏ các thay đổi"
+        discard_new: "Hủy bỏ"
         keep_editing: "Tiếp tục chỉnh sửa"
         new: "Chủ đề mới"
         edit: "Sửa"

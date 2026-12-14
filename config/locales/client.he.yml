@@ -55,6 +55,7 @@ he:
           destination_groups:
             custom: "שדות משתמש"
         discard_changes: "התעלמות מהשינויים"
+        discard_new: "להשליך"
         keep_editing: "להמשיך לערוך"
         new: "חדשות"
         edit: "עריכה"

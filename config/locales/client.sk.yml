@@ -36,6 +36,7 @@ sk:
           destination_groups:
             custom: "Používateľské polia"
         discard_changes: "Zahodenie zmien"
+        discard_new: "Zahodiť"
         keep_editing: "Pokračujte v úpravách"
         new: "Nový"
         edit: "Upraviť"

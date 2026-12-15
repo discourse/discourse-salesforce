@@ -5,6 +5,23 @@ require_relative "../spec_helper"
 RSpec.describe Jobs::PruneCrmSyncActivity do
   fab!(:configuration, :sync_configuration)
 
+  it "keeps only the current unconfirmed write until it is resolved" do
+    post = Fabricate(:post)
+    error = Salesforce::CaseDelivery::Unconfirmed.new
+    previous = DiscourseCrm::SyncAttempt.record(configuration, nil, post_id: post.id, error:)
+    previous.update!(created_at: 1.day.ago)
+    post.upsert_custom_fields(Salesforce::CaseDelivery::PENDING_FIELD => "true")
+    pending = DiscourseCrm::SyncAttempt.record(configuration, nil, post_id: post.id, error:)
+    freeze_time(91.days.from_now)
+
+    described_class.new.execute({})
+    expect(DiscourseCrm::SyncAttempt.pluck(:id)).to eq([pending.id])
+
+    Salesforce::CaseDelivery.clear_pending(post)
+    described_class.new.execute({})
+    expect(DiscourseCrm::SyncAttempt.exists?(pending.id)).to be(false)
+  end
+
   it "prunes attempts older than 90 days by default and supports unlimited retention" do
     freeze_time
     expired = DiscourseCrm::SyncAttempt.record(configuration, nil)

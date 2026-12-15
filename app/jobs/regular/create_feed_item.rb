@@ -11,6 +11,9 @@ module ::Jobs
       post = Post.find_by(id: post_id, post_type: Post.types[:regular])
       return if post.blank? || post.custom_fields[::Salesforce::FeedItem::ID_FIELD].present?
 
+      topic = post.topic
+      return if !topic || topic.has_salesforce_case || topic.salesforce_case_configuration_id
+
       user = post.user
       uid = user.salesforce_contact_id
       uid ||= user.salesforce_lead_id if ::Salesforce.leads_enabled?

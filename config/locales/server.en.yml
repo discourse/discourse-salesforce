@@ -1,5 +1,6 @@
 en:
   discourse_crm:
+    deleted_tag: "Deleted tag (#%{id})"
     sync_activity:
       errors:
         malformed_id: "Invalid Salesforce record ID"
@@ -25,13 +26,18 @@ en:
         rate_limit: "The CRM request limit was reached."
         quota: "The daily CRM API quota is exhausted. Wait for the quota to reset before retrying."
         ambiguous: "Multiple CRM records match this user’s email. Resolve the duplicate records before retrying."
-        conversion: "The converted lead could not be linked to its contact. Check the existing CRM links."
+        conversion: "Discourse couldn’t confirm the Salesforce Lead and Contact links. Check the user’s linked records before retrying."
         configuration: "The sync configuration is invalid or its connection has changed. Review and save the configuration."
         timeout: "The CRM request timed out before the result was confirmed."
         connection: "Could not connect to the CRM."
         permissions: "The CRM denied access. Check the integration’s object and field permissions."
         not_found: "The requested CRM record or endpoint was not found."
         temporary: "The CRM returned a server error."
+        topic_out_of_scope: "No sync was queued. Check that the topic’s category and tags match an active configuration for this CRM."
+        case_private_message: "This topic can’t be synced because it is a private message."
+        case_waiting_for_contact: "The topic author needs a linked Salesforce Contact. If automatic Contact creation is enabled, the author must verify their email address first."
+        missing_person_link: "Salesforce could not find the linked record or confirm its deletion. Check the record as a Salesforce administrator. If it was deleted, unlink it in the author’s post menu and retry the sync."
+        case_unconfirmed: "Salesforce didn’t confirm whether it saved this post. Check Salesforce for the Case or comment before retrying."
         salesforce_unconfirmed: "Salesforce did not confirm which record was saved. Check the individual retry for this user."
         hubspot_unconfirmed: "HubSpot did not confirm the sync result. No specific reason was recorded. Check later attempts to see whether a retry succeeded."
         contact_search_limit: "The contact search reached HubSpot’s result limit before the sync could advance to a later modification time."
@@ -57,7 +63,7 @@ en:
     salesforce_leads_enabled: "Enable Salesforce Lead lookups, creation, conversion sync, feed items, and association cleanup. Disable for Salesforce organizations where the integration user cannot access Leads. Contact operations continue and existing Lead links are retained."
     enable_guided_sync_configuration: "Send Discourse user data to Salesforce or HubSpot using configurable field mappings, group membership, and a refresh schedule."
     crm_segments_enabled: "Let admins define segments of users from pulled CRM data and keep Discourse groups in sync with them. Requires a CRM pull configured through {{setting:enable_guided_sync_configuration}}."
-    crm_sync_activity_retention_days: "Number of days to keep CRM sync activity. Set to 0 to keep the full history."
+    crm_sync_activity_retention_days: "Number of days to keep CRM sync activity. Unconfirmed Salesforce writes stay in the log until resolved. Set to 0 to keep the full history."
     salesforce_enabled: 'Enable the discourse-salesforce plugin'
     salesforce_login_enabled: 'Enable Salesforce Social Login'
     salesforce_consumer_key: "Salesforce connected app's consumer key"
@@ -87,7 +93,20 @@ en:
     hubspot_access_token: "HubSpot service key or private app access token used to authenticate API requests. Requires contact read and write scopes for guided sync."
   salesforce:
     access:
+      enable_leads: "Enable Salesforce Leads in the plugin settings to convert Leads for Cases."
+      conversion_opportunities: "Salesforce requires Create and Edit on Opportunities to convert Leads through its API, even when Discourse requests no Opportunity."
+      convert_leads: "Grant Convert Leads to the Salesforce integration user."
+      converted_status: "Configure a converted Lead status in Salesforce."
       introduction: "Check the integration user’s permissions in Salesforce."
+      object_settings: "Open a permission set assigned to the integration user, then choose Object Settings → %{object_name} → Edit."
+      open_integration_user: "Open integration user in Salesforce"
+      open_permission_sets: "Open Salesforce Permission Sets"
+      topic_permissions: "Missing Salesforce permissions for topic sync."
+      cases_unavailable: "Grant the integration user Read and Create on Cases in Salesforce."
+      case_comments: "Discourse could not verify that the integration user can add comments to Cases. Check the user’s Cases permissions in Salesforce."
+      topic_object_unavailable: "Grant the integration user access to %{object_name}."
+      create_fields: "Allow the integration user to set these fields on new %{object_name} records: %{fields}."
+      update_fields: "Allow the integration user to edit these %{object_name} fields: %{fields}."
       push_object: "Object permissions: Read, Create, and Edit."
       push_email: "Email: read existing values and set the value on new records."
       push_fields: "Mapped fields: read and edit access."
@@ -117,6 +136,9 @@ en:
         no_pull_configured: "Set up a pull from the CRM before defining segments."
         property_not_pulled: "%{property} is not pulled from the CRM. Add it to the pull or remove the condition."
     error:
+      case_configuration_unavailable: "Can’t create a Case for this topic. Ask an administrator to check the Salesforce connection and make sure the sync configuration is active."
+      unlink_pending_reply: "Salesforce may have saved a reply. Ask an administrator to resolve pending replies before unlinking this Case."
+      reconcile_conflict: "Couldn’t resolve this sync attempt. Check that it’s still pending. If you’re linking a Salesforce record, make sure it links back to this post."
       connection:
         authentication: "Salesforce authentication failed. Check the API credentials and the integration user’s app authorization, then retry."
         api_disabled: "Check that your Salesforce organization has API access, then check access again."
@@ -124,6 +146,7 @@ en:
         rate_limit: "Salesforce’s API request limit was reached. Try again later."
         temporary: "Salesforce could not be reached or is temporarily unavailable. Try again shortly."
         invalid_response: "Salesforce returned an unexpected response. Check the server logs for details, then retry."
+      lead_link_changed: "The Salesforce Lead link has changed. Refresh the topic before trying again."
       contact_link_changed: "The Salesforce contact association has changed. Refresh the page and review it before unlinking."
       fields_unavailable: "Could not load Salesforce fields. Check the connection and permissions, then try again."
       ambiguous_email_match: "Multiple Salesforce %{object_name} records have the same email"

@@ -9,6 +9,7 @@ import AdminSectionLandingWrapper from "discourse/admin/components/admin-section
 import DMenu from "discourse/float-kit/components/d-menu";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import Category from "discourse/models/category";
 import { eq, not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DDropdownMenu from "discourse/ui-kit/d-dropdown-menu";
@@ -23,6 +24,7 @@ import {
   propertyLabel,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-segments";
 import {
+  configurationPageType,
   CONFIGURATIONS_ROUTE,
   credentialsConfigured,
   pullTargetsWithStatus,
@@ -88,13 +90,13 @@ export default class CrmSyncConfigurations extends Component {
       {
         id: "users",
         label: "salesforce.guided_sync.send_users",
-        action: () => this.#startNew(() => this.add("outbound")),
+        action: () => this.#startNew(() => this.add("users-push")),
         disabled: !this.args.targets?.length,
       },
       {
         id: "pull",
         label: "salesforce.guided_sync.pull_from_crm",
-        action: () => this.#startNew(() => this.add("inbound")),
+        action: () => this.#startNew(() => this.add("users-pull")),
         disabled: !this.openPullTargets.length,
         title:
           this.pullTargets.length && !this.openPullTargets.length
@@ -113,11 +115,13 @@ export default class CrmSyncConfigurations extends Component {
           : "salesforce.guided_sync.segments.requires_pull",
       });
     }
-    options.push({
-      id: "posts",
-      label: "salesforce.guided_sync.posts_coming_soon",
-      disabled: true,
-    });
+    if (this.args.topicTargets?.length) {
+      options.push({
+        id: "posts",
+        label: "salesforce.guided_sync.send_posts_to_crm",
+        action: () => this.#startNew(() => this.add("topics-push")),
+      });
+    }
     return options;
   }
 
@@ -127,12 +131,8 @@ export default class CrmSyncConfigurations extends Component {
   }
 
   @action
-  add(direction) {
-    this.router.transitionTo(
-      direction === "inbound"
-        ? `${CONFIGURATIONS_ROUTE}.users-pull.new`
-        : `${CONFIGURATIONS_ROUTE}.users-push.new`
-    );
+  add(pageType) {
+    this.router.transitionTo(`${CONFIGURATIONS_ROUTE}.${pageType}.new`);
   }
 
   @action
@@ -142,13 +142,8 @@ export default class CrmSyncConfigurations extends Component {
 
   @action
   edit(record) {
-    if (record.kind === "posts") {
-      return;
-    }
     this.router.transitionTo(
-      record.direction === "inbound"
-        ? `${CONFIGURATIONS_ROUTE}.users-pull.edit`
-        : `${CONFIGURATIONS_ROUTE}.users-push.edit`,
+      `${CONFIGURATIONS_ROUTE}.${configurationPageType(record)}.edit`,
       record.id
     );
   }
@@ -245,8 +240,11 @@ export default class CrmSyncConfigurations extends Component {
   }
 
   #scopeLabel(record) {
-    if (record.kind === "posts") {
-      return record.category;
+    if (record.kind === "topics") {
+      const categories = (record.category_ids ?? []).map(
+        (id) => Category.findById(id)?.name ?? `#${id}`
+      );
+      return [...categories, ...record.tags.map((tag) => tag.name)].join(", ");
     }
     if (record.kind === "companies") {
       return i18n("salesforce.guided_sync.hubspot.company_scope");
@@ -468,7 +466,6 @@ export default class CrmSyncConfigurations extends Component {
                           class="btn-default btn-small"
                           data-test-configure={{row.id}}
                           @action={{fn this.edit row.record}}
-                          @disabled={{eq row.kind "posts"}}
                           @icon="pencil"
                           @title="salesforce.guided_sync.edit"
                         />
@@ -497,7 +494,7 @@ export default class CrmSyncConfigurations extends Component {
               <:buttons as |buttons|>
                 <buttons.Primary
                   data-test-sync-users
-                  @action={{fn this.add "outbound"}}
+                  @action={{fn this.add "users-push"}}
                   @disabled={{not @targets.length}}
                   @label="salesforce.guided_sync.send_users"
                 />
@@ -511,7 +508,7 @@ export default class CrmSyncConfigurations extends Component {
               <:buttons as |buttons|>
                 <buttons.Primary
                   data-test-pull-crm
-                  @action={{fn this.add "inbound"}}
+                  @action={{fn this.add "users-pull"}}
                   @disabled={{not this.openPullTargets.length}}
                   @label="salesforce.guided_sync.pull_from_crm"
                 />
@@ -537,20 +534,21 @@ export default class CrmSyncConfigurations extends Component {
                 </:buttons>
               </AdminSectionLandingItem>
             {{/if}}
-            <AdminSectionLandingItem
-              class="salesforce-sync-configurations__coming-soon"
-              @descriptionLabel="salesforce.guided_sync.posts_description"
-              @icon="comments"
-              @titleLabel="salesforce.guided_sync.send_posts"
-            >
-              <:buttons as |buttons|>
-                <buttons.Primary
-                  data-test-sync-posts
-                  @disabled={{true}}
-                  @label="salesforce.guided_sync.posts_coming_soon"
-                />
-              </:buttons>
-            </AdminSectionLandingItem>
+            {{#if @topicTargets.length}}
+              <AdminSectionLandingItem
+                @descriptionLabel="salesforce.guided_sync.crm_posts_description"
+                @icon="comments"
+                @titleLabel="salesforce.guided_sync.send_posts_to_crm"
+              >
+                <:buttons as |buttons|>
+                  <buttons.Primary
+                    data-test-sync-posts
+                    @action={{fn this.add "topics-push"}}
+                    @label="salesforce.guided_sync.send_posts_to_crm"
+                  />
+                </:buttons>
+              </AdminSectionLandingItem>
+            {{/if}}
           </AdminSectionLandingWrapper>
         {{/if}}
       </div>

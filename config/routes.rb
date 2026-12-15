@@ -2,14 +2,20 @@
 
 Salesforce::Engine.routes.draw do
   get "/admin/guided-sync/activity" => "/discourse_crm/sync_activity#attempts"
+  post "/admin/guided-sync/activity/:id/reconcile" => "case_reconciliations#create"
+  post "/admin/guided-sync/activity/:id/retry" => "/discourse_crm/sync_activity#retry_post"
   post "/persons/create" => "persons#create"
+  delete "/persons/lead" => "persons#unlink_lead"
   delete "/persons/contact" => "persons#unlink_contact"
   post "/cases/sync" => "cases#sync"
   delete "/cases/:id" => "cases#destroy"
+  get "/admin/guided-sync/topic-access" => "fields#topic_access"
   get "/admin/guided-sync/fields" => "fields#index"
   get "/admin/hubspot/properties" => "/hubspot/properties#index"
   get "/admin/guided-sync/providers/:provider/pull-fields" =>
         "/discourse_crm/sync_configuration#pull_fields"
+  post "/admin/guided-sync/matching-topic-count" =>
+         "/discourse_crm/sync_configuration#matching_topic_count"
   get "/admin/guided-sync/groups" => "/discourse_crm/sync_configuration#groups"
   get "/admin/guided-sync/configurations" => "/discourse_crm/sync_configuration#configurations"
   post "/admin/guided-sync/configurations" => "/discourse_crm/sync_configuration#save_configuration"
@@ -34,7 +40,7 @@ Discourse::Application.routes.draw do
   get "/admin/plugins/discourse-salesforce/configurations" =>
         "discourse_crm/sync_configuration#index",
       :constraints => AdminConstraint.new
-  %w[users-push users-pull segments].each do |type|
+  %w[users-push users-pull topics-push segments].each do |type|
     get "/admin/plugins/discourse-salesforce/configurations/#{type}/new" =>
           "discourse_crm/sync_configuration#index",
         :constraints => AdminConstraint.new

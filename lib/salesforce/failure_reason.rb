@@ -18,6 +18,8 @@ module Salesforce
     }.freeze
 
     EXCEPTIONS = {
+      "Salesforce::ConfiguredUserSync::MissingLinkedRecord" => "missing_person_link",
+      "Salesforce::CaseDelivery::Unconfirmed" => "case_unconfirmed",
       "Salesforce::InvalidCredentials" => "authentication",
       "Salesforce::ConfiguredUserBatchSync::UnconfirmedCollectionResult" =>
         "salesforce_unconfirmed",

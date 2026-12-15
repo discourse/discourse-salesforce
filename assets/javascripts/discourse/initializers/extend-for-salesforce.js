@@ -38,37 +38,38 @@ async function createPerson(type, post, toasts) {
   }
 }
 
-async function unlinkContact(post, dialog, toasts) {
-  const expectedId = post.user_custom_fields.salesforce_contact_id;
+async function unlinkPerson(type, post, dialog, toasts) {
+  const field = `salesforce_${type}_id`;
+  const expectedId = post.user_custom_fields[field];
   const confirmed = await dialog.confirm({
-    message: i18n("salesforce.contact.unlink_confirmation", {
+    message: i18n(`salesforce.${type}.unlink_confirmation`, {
       id: expectedId,
       username: post.username,
     }),
-    confirmButtonLabel: "salesforce.contact.unlink",
+    confirmButtonLabel: `salesforce.${type}.unlink`,
   });
   if (!confirmed) {
     return;
   }
 
   try {
-    await ajax("/salesforce/persons/contact", {
+    await ajax(`/salesforce/persons/${type}`, {
       type: "DELETE",
       data: {
         user_id: post.user_id,
         post_id: post.id,
-        expected_contact_id: expectedId,
+        [`expected_${type}_id`]: expectedId,
       },
     });
     updateSalesforcePersonFields(post.topic, {
       user_id: post.user_id,
-      field: "salesforce_contact_id",
+      field,
       value: null,
       expected_value: expectedId,
     });
     await post.topic.postStream.refresh({ forceLoad: true });
     toasts.success({
-      data: { message: i18n("salesforce.contact.unlink_success") },
+      data: { message: i18n(`salesforce.${type}.unlink_success`) },
     });
   } catch (error) {
     popupAjaxError(error);
@@ -159,9 +160,33 @@ function initializeWithApi(api, container) {
         label: "salesforce.contact.unlink",
         className: "unlink-salesforce-contact",
         action: () =>
-          unlinkContact(post, container.lookup("service:dialog"), toasts),
+          unlinkPerson(
+            "contact",
+            post,
+            container.lookup("service:dialog"),
+            toasts
+          ),
       };
     });
+
+    if (currentUser.admin) {
+      api.addPostAdminMenuButton((post) => {
+        if (post.user_custom_fields?.salesforce_lead_id) {
+          return {
+            icon: "link-slash",
+            label: "salesforce.lead.unlink",
+            className: "unlink-salesforce-lead",
+            action: () =>
+              unlinkPerson(
+                "lead",
+                post,
+                container.lookup("service:dialog"),
+                toasts
+              ),
+          };
+        }
+      });
+    }
 
     api.addPosterIcon((cfs) => {
       if (cfs.salesforce_lead_id) {

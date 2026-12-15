@@ -19,6 +19,28 @@ module DiscourseCrm
     # AMS reserves `object` for the serialized record, so the CRM object name needs a key alias.
     attribute :crm_object, key: :object
 
+    attributes :tags, :category_ids, :create_contact
+
+    attribute :convert_lead
+
+    def include_convert_lead?
+      include_tags? && object.provider == "salesforce"
+    end
+
+    def tags
+      names = @options[:tag_names] || Tag.where(id: object.tag_ids).pluck(:id, :name).to_h
+      object.tag_ids.map do |id|
+        { id: id, name: names[id] || I18n.t("discourse_crm.deleted_tag", id: id) }
+      end
+    end
+
+    def include_tags?
+      object.kind == "topics"
+    end
+
+    alias include_category_ids? include_tags?
+    alias include_create_contact? include_tags?
+
     def crm_object
       object.object
     end

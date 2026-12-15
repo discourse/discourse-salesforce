@@ -14,7 +14,12 @@ module DiscourseCrm
 
     def attempts
       records =
-        SyncAttempt.includes(:configuration, user: :user_emails).order(created_at: :desc, id: :desc)
+        SyncAttempt.includes(
+          :pending_case_write,
+          :configuration,
+          post: :topic,
+          user: :user_emails,
+        ).order(created_at: :desc, id: :desc)
       %i[outcome provider].each do |key|
         next if params[key].blank?
         allowed = key == :outcome ? SyncAttempt::OUTCOMES : ProviderRegistry.definitions.keys
@@ -44,11 +49,35 @@ module DiscourseCrm
       page = records.limit(PAGE_SIZE + 1).to_a
       more = page.size > PAGE_SIZE
       page = page.first(PAGE_SIZE)
+      topics =
+        page
+          .filter_map { |attempt| attempt.post&.topic if attempt.configuration&.kind == "topics" }
+          .uniq
+      if topics.present?
+        fields =
+          OutboundTopicsFlow.enabled.flat_map do |flow|
+            [flow::CONFIGURATION_FIELD, flow::ACCOUNT_FIELD]
+          end
+        Topic.preload_custom_fields(topics, fields) if fields.present?
+      end
       render json: {
                configured_providers: SyncConfiguration.distinct.pluck(:provider),
                attempts: serialize_data(page, SyncAttemptSerializer),
                next_before: more ? "#{page.last.created_at.utc.iso8601(6)}|#{page.last.id}" : nil,
              }
+    end
+
+    def retry_post
+      attempt = SyncAttempt.find(params[:id])
+      raise Discourse::InvalidParameters unless attempt.retryable_post?
+      if attempt.configuration.flow.retry_post(attempt.post, attempt.configuration) == :queued
+        head :accepted
+      else
+        render json: {
+                 errors: [I18n.t("discourse_crm.sync_activity.errors.topic_out_of_scope")],
+               },
+               status: :conflict
+      end
     end
 
     private

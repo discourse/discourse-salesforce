@@ -26,6 +26,105 @@ RSpec.describe DiscourseCrm::SyncActivityController do
     end
   end
 
+  it "retries a failed reply independently and blocks unconfirmed writes" do
+    sign_in(admin)
+    topic = Fabricate(:topic)
+    Fabricate(:post, topic:)
+    reply = Fabricate(:post, topic:)
+    configuration.update!(kind: "topics", object: "Case", mappings: [])
+    topic.upsert_custom_fields(
+      Salesforce::OutboundTopicsFlow::CONFIGURATION_FIELD => configuration.id.to_s,
+    )
+    attempt =
+      DiscourseCrm::SyncAttempt.record(
+        configuration,
+        nil,
+        post_id: reply.id,
+        error: Salesforce::InvalidCredentials.new,
+      )
+
+    post "/salesforce/admin/guided-sync/activity/#{attempt.id}/retry.json"
+    expect(response).to have_http_status(:accepted)
+    expect(Jobs::CreateCaseComment.jobs.last["args"].first).to include(
+      "post_id" => reply.id,
+      "configuration_id" => configuration.id,
+    )
+
+    Jobs::CreateCaseComment.clear
+    reply.upsert_custom_fields(Salesforce::CaseDelivery::PENDING_FIELD => configuration.account)
+    uncertain =
+      DiscourseCrm::SyncAttempt.record(
+        configuration,
+        nil,
+        post_id: reply.id,
+        error: Salesforce::CaseDelivery::Unconfirmed.new,
+      )
+    get "/salesforce/admin/guided-sync/activity.json"
+    expect(response.parsed_body.fetch("attempts").pluck("retryable_post")).to eq([false, false])
+    post "/salesforce/admin/guided-sync/activity/#{attempt.id}/retry.json"
+    expect(response).to have_http_status(:bad_request)
+
+    Salesforce::CaseDelivery.clear_pending(reply)
+    post "/salesforce/admin/guided-sync/activity/#{uncertain.id}/retry.json"
+    expect(response).to have_http_status(:bad_request)
+    expect(Jobs::CreateCaseComment.jobs).to be_empty
+  end
+
+  it "explains why a failed topic cannot be retried after it leaves all matching categories" do
+    sign_in(admin)
+    post = Fabricate(:post)
+    configuration.update!(
+      kind: "topics",
+      object: "Case",
+      mappings: [],
+      category_ids: [post.topic.category_id],
+    )
+    Salesforce::OutboundTopicsFlow.enroll(post.topic, configuration)
+    attempt =
+      DiscourseCrm::SyncAttempt.record(
+        configuration,
+        nil,
+        post_id: post.id,
+        error: Salesforce::InvalidCredentials.new,
+      )
+    post.topic.change_category_to_id(Fabricate(:category).id)
+    Jobs::SyncCase.clear
+
+    post "/salesforce/admin/guided-sync/activity/#{attempt.id}/retry.json"
+
+    expect(response).to have_http_status(:conflict)
+    expect(response.parsed_body.fetch("errors")).to eq(
+      [I18n.t("discourse_crm.sync_activity.errors.topic_out_of_scope")],
+    )
+    expect(Jobs::SyncCase.jobs).to be_empty
+  end
+
+  it "loads retry and reconciliation fields in bulk across topics" do
+    sign_in(admin)
+    configuration.update!(kind: "topics", object: "Case", mappings: [])
+    3.times do
+      post = Fabricate(:post)
+      post.topic.upsert_custom_fields(
+        Salesforce::OutboundTopicsFlow::CONFIGURATION_FIELD => configuration.id.to_s,
+        Salesforce::OutboundTopicsFlow::ACCOUNT_FIELD => configuration.account,
+      )
+      post.upsert_custom_fields(Salesforce::CaseDelivery::PENDING_FIELD => "true")
+      DiscourseCrm::SyncAttempt.record(
+        configuration,
+        nil,
+        error: Salesforce::CaseDelivery::Unconfirmed.new,
+        post_id: post.id,
+      )
+    end
+    queries = track_sql_queries { get "/salesforce/admin/guided-sync/activity.json" }
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.fetch("attempts").pluck("can_reconcile_case_write")).to eq(
+      [true] * 3,
+    )
+    expect(queries.grep(/FROM "topic_custom_fields"/i).size).to eq(1)
+    expect(queries.grep(/FROM "post_custom_fields"/i).size).to eq(1)
+  end
+
   it "lists each configured provider once even when the filtered history is empty" do
     sign_in(admin)
     Fabricate(:sync_configuration)
@@ -171,6 +270,7 @@ RSpec.describe DiscourseCrm::SyncActivityController do
     expect(response.parsed_body["attempts"].first["configuration"]).to eq(
       "id" => configuration.id,
       "name" => configuration.name,
+      "kind" => configuration.kind,
     )
     configuration.destroy!
     get "/salesforce/admin/guided-sync/activity.json"

@@ -21,10 +21,12 @@ module DiscourseCrm
           .where(provider: ProviderRegistry.definitions.keys)
           .includes(:groups)
           .order(:id)
+      tag_names = Tag.where(id: records.flat_map(&:tag_ids).uniq).pluck(:id, :name).to_h
       render json: {
-               configurations: serialize_data(records, SyncConfigurationSerializer),
+               configurations: serialize_data(records, SyncConfigurationSerializer, tag_names:),
                providers: SyncConfiguration.available_providers,
-               targets: SyncConfiguration.available_targets,
+               targets: SyncConfiguration.available_targets(kind: "users"),
+               topic_targets: SyncConfiguration.available_targets(kind: "topics"),
                pull_targets: SyncConfiguration.available_targets("inbound"),
                groups: SyncConfiguration.available_groups,
              }
@@ -45,6 +47,27 @@ module DiscourseCrm
       render_connection_error(error, provider: provider.key)
     end
 
+    def matching_topic_count
+      tag_ids = SyncConfiguration.topic_tag_ids(params.fetch(:tag_ids, []))
+      names = params.fetch(:tag_names, [])
+      unless names.is_a?(Array) && tag_ids.size + names.size <= 100 &&
+               names.all? { |name| name.is_a?(String) }
+        raise Discourse::InvalidParameters.new(:tag_names)
+      end
+      ids = params.fetch(:category_ids, [])
+      unless ids.is_a?(Array) && ids.size <= 100 && ids.all? { |id| id.to_s.match?(/\A[0-9]+\z/) }
+        raise Discourse::InvalidParameters.new(:category_ids)
+      end
+      tag_ids |= Tag.where(name: names).pluck(:id)
+      count =
+        if names.present? && tag_ids.empty?
+          0
+        else
+          SyncConfiguration.topics_matching_scope(tag_ids, ids).count
+        end
+      render json: { count: count }
+    end
+
     def groups
       render json: { groups: SyncConfiguration.available_groups(query: params[:q]) }
     end
@@ -61,6 +84,11 @@ module DiscourseCrm
             :object,
             :schedule,
             :backfill,
+            :create_contact,
+            :convert_lead,
+            tag_ids: [],
+            tag_names: [],
+            category_ids: [],
             group_ids: [],
             mappings: %i[id object source destination policy value],
           )

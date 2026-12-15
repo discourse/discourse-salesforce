@@ -17,6 +17,36 @@ module DiscourseCrm
 
     attribute :crm_object, key: :object
 
+    attributes :post_url, :post_label, :retryable_post
+
+    attribute :can_reconcile_case_write
+
+    def can_reconcile_case_write
+      Salesforce::CaseReconciliation.available?(object)
+    end
+
+    def post_url
+      object.post&.full_url
+    end
+
+    def include_post_url?
+      object.post_id.present?
+    end
+
+    def post_label
+      post = object.post
+      return unless post
+      "#{post.topic&.title} ##{post.post_number}"
+    end
+
+    alias include_post_label? include_post_url?
+
+    def retryable_post
+      object.retryable_post?
+    end
+
+    alias include_retryable_post? include_post_url?
+
     def include_summary_count?
       %w[
         unchanged_summary
@@ -57,7 +87,7 @@ module DiscourseCrm
     end
 
     def configuration
-      object.configuration&.slice(:id, :name)
+      object.configuration&.slice(:id, :name, :kind)
     end
 
     def username

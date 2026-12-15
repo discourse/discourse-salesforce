@@ -38,6 +38,49 @@ RSpec.describe Salesforce::Case do
       ).not_to have_been_made
     end
 
+    it "removes the owning configuration’s tags but keeps tags used in another category" do
+      SiteSetting.enable_guided_sync_configuration = true
+      help = Fabricate(:tag, name: "help")
+      billing = Fabricate(:tag, name: "billing")
+      topic.tags = [help, billing]
+      owner =
+        Fabricate(
+          :sync_configuration,
+          kind: "topics",
+          object: "Case",
+          mappings: [],
+          tag_ids: [help.id],
+        )
+      Fabricate(
+        :sync_configuration,
+        kind: "topics",
+        object: "Case",
+        mappings: [],
+        tag_ids: [billing.id],
+        category_ids: [Fabricate(:category).id],
+      )
+      Salesforce::OutboundTopicsFlow.enroll(topic, owner)
+
+      salesforce_case.unlink!
+
+      expect(topic.reload.tags.pluck(:name)).to eq(["billing"])
+    end
+
+    it "allows a new Case after unlinking a confirmed Case with an interrupted marker cleanup" do
+      post.upsert_custom_fields(Salesforce::CaseDelivery::PENDING_FIELD => "true")
+      topic.user.upsert_custom_fields(Salesforce::Contact::ID_FIELD => "author-contact")
+      create =
+        stub_request(:post, "#{api_path}/Case").to_return(body: { id: "replacement" }.to_json)
+      stub_request(:get, "#{api_path}/Case/replacement").to_return(
+        body: { CaseNumber: "42", Status: "New" }.to_json,
+      )
+
+      salesforce_case.unlink!
+      expect(post.reload.custom_fields[Salesforce::CaseDelivery::PENDING_FIELD]).to be_nil
+      expect(described_class.sync!(topic).uid).to eq("replacement")
+      expect(create).to have_been_requested.once
+    end
+
     it "removes automatic sync tags even when tagging has been disabled" do
       SiteSetting.salesforce_automatic_case_sync_tags = "support"
       topic.tags = [Fabricate(:tag, name: "support")]

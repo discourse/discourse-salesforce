@@ -12,6 +12,10 @@ export default {
           this.route("new");
           this.route("edit", { path: "/:id/edit" });
         });
+        this.route("topics-push", function () {
+          this.route("new");
+          this.route("edit", { path: "/:id/edit" });
+        });
         this.route("users-pull", function () {
           this.route("new");
           this.route("edit", { path: "/:id/edit" });

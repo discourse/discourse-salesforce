@@ -551,14 +551,15 @@ module(
       );
 
       assert
-        .dom(".alert-error strong")
-        .hasText("HubSpot denied access to contact properties.");
+        .dom(".crm-field-load-error__notice")
+        .includesText("HubSpot denied access to contact properties.");
       assert.dom(".alert-error code").hasText("crm.objects.contacts.read");
       assert.dom(".crm-field-load-error__retry").hasText("Check access again");
       await click("#crm-editor-save");
       assert.strictEqual(this.saved, null, "does not save unchecked fields");
 
       await click(".crm-field-load-error__retry");
+      assert.dom(".crm-permission-status").hasText("Permission check passed.");
       assert
         .dom('[data-name="pull_mappings.0.source"]')
         .exists("shows the rows once the fields load");

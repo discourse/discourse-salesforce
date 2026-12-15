@@ -17,6 +17,16 @@ export default {
       ],
     },
   },
+  topics: {
+    ticket: {
+      defaultName: "salesforce.guided_sync.default_names.ticket.topics",
+      accessUrl: "/salesforce/admin/hubspot/topic-access.json",
+      scheduleLabel: "salesforce.guided_sync.hubspot.ticket_schedule",
+      scheduleHelp: "salesforce.guided_sync.hubspot.ticket_schedule_help",
+      contactLabel: "salesforce.guided_sync.hubspot.create_contact",
+      contactHelp: "salesforce.guided_sync.hubspot.create_contact_help",
+    },
+  },
   pull: {
     metadataUrl: "/salesforce/admin/hubspot/properties.json",
     fields: (result) => result.properties,

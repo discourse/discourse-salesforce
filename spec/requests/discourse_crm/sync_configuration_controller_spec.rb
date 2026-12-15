@@ -1440,7 +1440,9 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       expect(pull.reload).to be_inbound
 
       get "/salesforce/admin/guided-sync/configurations.json"
-      expect(response.parsed_body.fetch("topic_targets")).to be_empty
+      expect(response.parsed_body.fetch("topic_targets")).to eq(
+        [{ "provider" => "hubspot", "object" => "ticket" }],
+      )
       expect(response.parsed_body["targets"]).to eq(
         [{ "provider" => "hubspot", "object" => "contact" }],
       )

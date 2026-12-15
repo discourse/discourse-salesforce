@@ -106,7 +106,9 @@ after_initialize do
 
   on(:user_confirmed_email) do |user, scope|
     DiscourseCrm::ConfigurationScheduler.enqueue_user(user, reason: "change", inbound: true)
-    ::Salesforce::OutboundTopicsFlow.resume_for_authors([user.id], email_confirmed: true)
+    DiscourseCrm::OutboundTopicsFlow.enabled.each do |flow|
+      flow.resume_for_authors([user.id], email_confirmed: true)
+    end
     if scope == EmailToken.scopes[:signup] && SiteSetting.salesforce_enabled &&
          ::Salesforce::Api.has_credentials?
       Jobs.enqueue(:sync_salesforce_user, user_id: user.id)
@@ -277,6 +279,12 @@ after_initialize do
     UserSummarySerializer::TopicSerializer.include(CaseMixin)
     ListableTopicSerializer.include(CaseMixin)
   end
+
+  add_to_serializer(
+    :topic_view,
+    :hubspot_ticket,
+    include_condition: -> { scope.is_staff? && Hubspot::SyncProvider.enabled? },
+  ) { Hubspot::TicketStatus.for_topic(object.topic) if Hubspot::TicketStatus.linked?(object.topic) }
 
   add_to_serializer(
     :topic_view,

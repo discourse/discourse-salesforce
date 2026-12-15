@@ -10,6 +10,7 @@ import { module, test } from "qunit";
 import DialogHolder from "discourse/dialog-holder/components/dialog-holder";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender from "discourse/tests/helpers/create-pretender";
+import formKit from "discourse/tests/helpers/form-kit-helper";
 import selectKit from "discourse/tests/helpers/select-kit-helper";
 import CrmSyncConfigurations from "discourse/plugins/discourse-salesforce/discourse/components/crm-sync-configurations";
 import CrmTopicSyncConfiguration from "discourse/plugins/discourse-salesforce/discourse/components/crm-topic-sync-configuration";
@@ -355,10 +356,12 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     );
     assert
       .dom(".sync-configuration-heading")
-      .includesText("Send topics as cases");
+      .includesText("Send topics to CRM");
     await click("[data-test-edit-name]");
+    assert.dom('[data-name="name"] input').hasValue("Send topics as cases");
     await fillIn('[data-name="name"] input', "Support cases");
     await click('.sync-configuration-heading button[type="submit"]');
+    assert.dom(".sync-configuration-heading").includesText("Support cases");
     assert.dom(".d-floating-control-bar").includesText("Support cases");
     assert.dom('[data-name="provider"]').doesNotExist();
     const createContact = '[data-name="create_contact"] input[type=checkbox]';
@@ -392,13 +395,31 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
   });
 
   test("offers a provider choice when two CRMs support topic sync", async function (assert) {
+    pretender.post(
+      "/salesforce/admin/guided-sync/matching-topic-count.json",
+      () => [
+        200,
+        { "Content-Type": "application/json" },
+        JSON.stringify({ count: 1 }),
+      ]
+    );
     this.topicTargets.push({ provider: "hubspot", object: "ticket" });
+    pretender.get("/salesforce/admin/hubspot/topic-access.json", () => [
+      204,
+      {},
+      "",
+    ]);
+    let saved;
+    this.onSave = (configuration) => {
+      saved = configuration;
+    };
     await render(
       <template>
         <CrmTopicSyncConfiguration
           @record={{this.record}}
           @targets={{this.topicTargets}}
           @onClose={{this.onClose}}
+          @onSave={{this.onSave}}
         />
       </template>
     );
@@ -407,7 +428,24 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       .dom('[data-name="provider"] select')
       .isEnabled()
       .hasValue("salesforce");
-    assert.dom('[data-name="provider"] option[value="hubspot"]').exists();
+    await formKit().field("provider").select("hubspot");
+    assert
+      .dom(".sync-configuration-heading")
+      .includesText("Send topics to CRM");
+    assert
+      .dom(".d-floating-control-bar")
+      .includesText("Send topics as tickets");
+    assert.dom('[data-name="convert_lead"]').doesNotExist();
+    await click('[data-name="create_contact"] input[type=checkbox]');
+    const chooser = selectKit(".form-kit__control-tag-chooser");
+    await chooser.expand();
+    await chooser.selectRowByName("monkey");
+    await click(".d-floating-control-bar #crm-editor-save");
+    assert.strictEqual(saved.provider, "hubspot");
+    assert.strictEqual(saved.object, "ticket");
+    assert.strictEqual(saved.name, "Send topics as tickets");
+    assert.true(saved.create_contact);
+    assert.false("convert_lead" in saved);
   });
 
   test("shows the topic sync card only when a provider supports it", async function (assert) {

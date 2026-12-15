@@ -20,6 +20,12 @@ module ::Hubspot
       SiteSetting.hubspot_portal_id.present? && SiteSetting.hubspot_access_token.present?
     end
 
+    def self.active_record_id(record)
+      return unless record.is_a?(Hash) && !record["archived"]
+      id = record["id"].to_s
+      id if id.match?(/\A[1-9]\d*\z/)
+    end
+
     def initialize(refresh_token_info: false)
       raise Hubspot::InvalidCredentials if !self.class.has_credentials?
 
@@ -43,6 +49,46 @@ module ::Hubspot
 
     def ping
       get("objects/contacts", limit: 1)
+    end
+
+    def ticket_pipelines(refresh: false)
+      key = "hubspot:ticket_pipelines:#{account}:#{@token_fingerprint}"
+      Rails
+        .cache
+        .fetch(key, expires_in: 1.hour, force: refresh) do
+          body = get("pipelines/tickets")
+          pipelines = body["results"] if body.is_a?(Hash)
+          unless pipelines.is_a?(Array) &&
+                   pipelines.all? { |pipeline| valid_ticket_pipeline?(pipeline) }
+            raise InvalidApiResponse.new("Invalid HubSpot ticket pipelines")
+          end
+          pipelines
+        end
+    end
+
+    def ticket_stage(refresh: false)
+      pipeline = ticket_pipelines(refresh:).min_by { |item| item.fetch("displayOrder") }
+      stage =
+        Array(pipeline&.fetch("stages"))
+          .select { |item| item.dig("metadata", "ticketState") == "OPEN" }
+          .min_by { |item| item.fetch("displayOrder") }
+      unless stage
+        raise DiscourseCrm::PermissionError.new(
+                I18n.t("hubspot.access.ticket_pipeline"),
+                guidance: I18n.t("hubspot.access.check_pipeline"),
+              )
+      end
+      { hs_pipeline: pipeline.fetch("id"), hs_pipeline_stage: stage.fetch("id") }
+    end
+
+    def archived_contact?(id)
+      archived =
+        get("objects/contacts/#{ERB::Util.url_encode(id)}", archived: true, allow_not_found: true)
+      return false unless archived
+      unless archived.is_a?(Hash) && archived["archived"] == true && archived["id"] == id
+        raise MissingContact
+      end
+      true
     end
 
     def list_contacts(properties:, after: nil, limit: PAGE_SIZE)
@@ -180,6 +226,18 @@ module ::Hubspot
 
     private
 
+    def valid_ticket_pipeline?(pipeline)
+      unless pipeline.is_a?(Hash) && pipeline["id"].present? &&
+               pipeline["displayOrder"].is_a?(Integer) && pipeline["stages"].is_a?(Array)
+        return false
+      end
+      pipeline["stages"].all? do |stage|
+        stage.is_a?(Hash) && stage["id"].present? && stage["label"].present? &&
+          stage["displayOrder"].is_a?(Integer) &&
+          (stage["metadata"].nil? || stage["metadata"].is_a?(Hash))
+      end
+    end
+
     def completed_batch_read?(response)
       unless response.is_a?(Hash) && response["results"].is_a?(Array) &&
                [nil, "COMPLETE", "COMPLETED"].include?(response["status"])
@@ -312,7 +370,7 @@ module ::Hubspot
 
       case response.status
       when 200, 201, 207
-        JSON.parse(response.body)
+        JSON.parse(response.body.to_s)
       when 204
         nil
       when 401
@@ -339,6 +397,8 @@ module ::Hubspot
       else
         raise_response_error(response)
       end
+    rescue JSON::ParserError
+      raise InvalidApiResponse.new("Invalid HubSpot JSON response")
     end
 
     def raise_response_error(response)

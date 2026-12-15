@@ -39,7 +39,7 @@ module Salesforce
     end
 
     def self.pending_topics(configuration)
-      owned_topics(configuration).where.not(id: Case.select(:topic_id))
+      unlinked(owned_topics(configuration))
     end
 
     def self.refresh_topics(topic_ids, configuration)
@@ -64,22 +64,8 @@ module Salesforce
         (configuration.saved_change_to_convert_lead? && configuration.convert_lead?)
     end
 
-    def self.resume_for_authors(user_ids, email_confirmed: false, except_topic_id: nil)
-      return if user_ids.blank? || !SyncProvider.enabled?
-      topics = Topic.where(user_id: user_ids).where.not(id: Case.select(:topic_id))
-      topics = topics.where.not(id: except_topic_id) if except_topic_id
-      waiting = configurations
-      waiting = waiting.where("options @> ?", { create_contact: true }.to_json) if email_confirmed
-      TopicCustomField
-        .where(
-          topic_id: topics.select(:id),
-          name: CONFIGURATION_FIELD,
-          value: waiting.select("crm_sync_configurations.id::text"),
-        )
-        .pluck(:topic_id, :value)
-        .each do |topic_id, owner|
-          Jobs.enqueue(:sync_case, topic_id: topic_id, configuration_id: owner.to_i)
-        end
+    def self.unlinked(topics)
+      topics.where.not(id: Case.select(:topic_id))
     end
   end
 end

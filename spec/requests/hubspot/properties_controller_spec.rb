@@ -9,6 +9,86 @@ RSpec.describe Hubspot::PropertiesController do
 
   before { SiteSetting.salesforce_enabled = true }
 
+  describe "#topic_access" do
+    it "distinguishes unavailable scope information from missing permissions" do
+      sign_in(admin)
+      get "/salesforce/admin/hubspot/topic-access.json"
+      expect(response).to have_http_status(:bad_gateway)
+      expect(response.parsed_body["error_type"]).to eq("invalid_response")
+      expect(response.parsed_body).not_to have_key("permission_help")
+    end
+
+    it "reports invalid JSON as a provider error" do
+      sign_in(admin)
+      stub_request(
+        :post,
+        "https://api.hubapi.com/oauth/v2/private-apps/get/access-token-info",
+      ).to_return(body: "<html>Unavailable</html>")
+      get "/salesforce/admin/hubspot/topic-access.json"
+      expect(response).to have_http_status(:bad_gateway)
+      expect(response.parsed_body["error_type"]).to eq("invalid_response")
+    end
+
+    it "does not cache an incomplete pipeline response" do
+      sign_in(admin)
+      stub_request(
+        :post,
+        "https://api.hubapi.com/oauth/v2/private-apps/get/access-token-info",
+      ).to_return(body: { hubId: 12_345, scopes: %w[tickets crm.objects.contacts.write] }.to_json)
+      stub_request(:get, hubspot_url("pipelines/tickets")).to_return(
+        body: { results: [{ id: "7" }] }.to_json,
+      )
+      get "/salesforce/admin/hubspot/topic-access.json"
+      expect(response).to have_http_status(:bad_gateway)
+      expect(response.parsed_body["error_type"]).to eq("invalid_response")
+      stub_ticket_pipeline
+      expect(Hubspot::Api.new.ticket_stage).to include(hs_pipeline: "7")
+    end
+
+    it "recognizes granular ticket permissions and reports only the missing scope on recheck" do
+      sign_in(admin)
+      stub_ticket_pipeline
+      scopes = %w[crm.objects.contacts.write crm.objects.tickets.read crm.objects.tickets.write]
+      stub_request(
+        :post,
+        "https://api.hubapi.com/oauth/v2/private-apps/get/access-token-info",
+      ).to_return(
+        { body: { hubId: 12_345, scopes: scopes - ["crm.objects.tickets.write"] }.to_json },
+        { body: { hubId: 12_345, scopes: }.to_json },
+      )
+
+      get "/salesforce/admin/hubspot/topic-access.json"
+      expect(response).to have_http_status(:bad_gateway)
+      expect(response.parsed_body.dig("permission_help", "requirements")).to eq(
+        [{ "text" => "crm.objects.tickets.write", "code" => true }],
+      )
+
+      get "/salesforce/admin/hubspot/topic-access.json"
+      expect(response).to have_http_status(:no_content)
+    end
+
+    it "checks the required scopes and the portal's ticket pipeline" do
+      SiteSetting.salesforce_enabled = false
+      sign_in(admin)
+      stub_ticket_pipeline
+      stub_request(
+        :post,
+        "https://api.hubapi.com/oauth/v2/private-apps/get/access-token-info",
+      ).to_return(body: { hubId: 12_345, scopes: %w[tickets crm.objects.contacts.write] }.to_json)
+      get "/salesforce/admin/hubspot/topic-access.json"
+      expect(response).to have_http_status(:no_content)
+      get "/salesforce/admin/hubspot/topic-access.json", params: { create_contact: true }
+      expect(response).to have_http_status(:bad_gateway)
+      expect(response.parsed_body.dig("permission_help", "requirements")).to eq(
+        [{ "text" => "crm.objects.contacts.read", "code" => true }],
+      )
+      stub_request(:get, hubspot_url("pipelines/tickets")).to_return(body: { results: [] }.to_json)
+      get "/salesforce/admin/hubspot/topic-access.json"
+      expect(response).to have_http_status(:bad_gateway)
+      expect(response.parsed_body["errors"]).to eq([I18n.t("hubspot.access.ticket_pipeline")])
+    end
+  end
+
   describe "#index" do
     it "lists the properties of the requested object, refreshing the cache on request, and reports HubSpot failures" do
       sign_in(admin)

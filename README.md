@@ -47,9 +47,9 @@ Automatic synchronization may link the user again; unlinking does not opt the us
 
 ### Creating and syncing cases
 
-In **Send topics as cases**, enabling Contact creation also exposes **Convert a matching
-Lead to a Contact if needed**. Conversion is off by default. The integration uses an
-existing Contact link first. Without a link, automatic Contact matching and creation
+For Salesforce, enable **Create a Salesforce Contact if needed** in **Send topics to CRM**
+to show **Convert a matching Lead to a Contact if needed**. Conversion is off by default.
+The integration uses an existing Contact link first. Without a link, automatic Contact matching and creation
 wait for the author to verify their email address. Verification resumes waiting topics
 even without a refresh schedule. If no Contact matches, Discourse can convert a single
 unconverted Lead with the same email address. Multiple matches stop the sync for review. Salesforce may
@@ -160,7 +160,8 @@ Person email lookup, and Lead/Contact definitions.
 There is no Workflows dependency. The group picker uses the optional core `DMultiSelect`
 footer slot for group creation.
 
-Choose **Send topics as cases** to send topics to Salesforce by category, tag, or both.
+Choose **Send topics to CRM** to send topics as Salesforce cases by category, tag, or both.
+If both providers are available, select Salesforce.
 Select **Include existing topics** to backfill matching topics. New replies sync as Case
 comments. An optional schedule checks Case status and retries missing replies.
 
@@ -445,7 +446,47 @@ user's verified email. Otherwise it keeps the link and reports recovery instruct
 creating a new contact. Changing the Hub ID stops old configurations until they are
 explicitly saved for the new connection.
 
-HubSpot guides do not populate legacy Salesforce user fields or synchronize posts/cases.
+#### Send topics as HubSpot tickets
+
+Grant the integration `crm.objects.tickets.read`, `crm.objects.tickets.write`, and
+`crm.objects.contacts.write`. The legacy `tickets` scope also covers both ticket permissions.
+
+Choose **Send topics to CRM**. If both providers are available, select HubSpot.
+Select categories, tags, or both.
+When you select both, a topic must match at least one category and one tag.
+Use **Include existing topics** to backfill matching topics.
+
+Discourse waits for a linked HubSpot contact for the topic author. To look up the
+author by verified email and create a contact if none exists, enable **Find or create
+a HubSpot contact if needed**. This option also requires `crm.objects.contacts.read`.
+With contact read access, Discourse checks the linked contact before creating a ticket.
+If the contact is missing and the option is enabled, Discourse looks for a verified
+email match. It creates a replacement only after confirming the old contact was archived.
+
+Discourse creates a ticket from the topic title and first post. It uses the first open
+stage in the first pipeline in HubSpot’s display order. Regular replies become notes.
+Each ticket and note links back to the corresponding Discourse post.
+
+Staff can see the linked ticket and its current pipeline stage below the first post.
+Admins can open the topic wrench menu and choose **Sync HubSpot ticket** to refresh
+the status and queue unsent replies. Scheduled runs also check ticket status and
+retry topics and replies that haven’t synced. Closing a ticket in HubSpot does not
+close the Discourse topic.
+
+If HubSpot doesn’t confirm whether it saved a ticket or note, check HubSpot for the
+Discourse post link. If you find the record, enter its ID in **Sync activity** and
+select **Link existing record**. If you’ve confirmed the record is missing, select
+**Retry if the record is missing** and then **Confirm and retry**.
+
+If HubSpot cannot find a linked ticket, Discourse pauses reply sync. Restore the
+ticket in HubSpot and select **Sync HubSpot ticket** to resume. If you want a
+replacement, resolve any unconfirmed notes in **Sync activity** first. An admin can
+then select **Unlink HubSpot ticket** from the topic menu. Discourse checks
+HubSpot again before removing the local ticket and note links. It does not
+delete records in HubSpot. The next sync can create a new ticket and send
+all eligible replies again as notes.
+
+#### HubSpot connection and rate limits
 
 HubSpot clients verify the access token’s Hub ID before making CRM requests. Verified
 identity is cached by token; changing the token forces verification again, and a mismatch
@@ -478,13 +519,13 @@ segments are rejected.
 ### Shared push and pull infrastructure
 
 Each provider declares its supported flows in `Salesforce::SyncProvider` or
-`Hubspot::SyncProvider`. Salesforce supports outbound users; HubSpot supports inbound
-and outbound users. Configuration validation and scheduling use those flow definitions.
+`Hubspot::SyncProvider`. Both providers support inbound and outbound users and outbound topics.
+Configuration validation and scheduling use those flow definitions.
 `Jobs::DiscourseCrm::SyncOutboundConfiguration` traverses eligible group members for
 both push providers, then enqueues the provider’s batch job. HubSpot import jobs remain
 under `Jobs::Hubspot`. Existing Salesforce job names remain available for queued work.
 
-Both HubSpot editors load metadata from `/salesforce/admin/hubspot/properties.json`,
+HubSpot user and company editors load metadata from `/salesforce/admin/hubspot/properties.json`,
 passing an `object` of `contact` or `company`. For contacts the endpoint returns readable
 properties, writable fields, and Discourse sources; for companies it returns readable
 properties. Both responses include warnings for missing token scopes. Both views derive from one cached HubSpot property response per object,

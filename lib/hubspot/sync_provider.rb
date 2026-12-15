@@ -16,6 +16,10 @@ module ::Hubspot
       "https://app.hubspot.com/contacts/#{record.account}/record/#{OBJECT_TYPE_IDS.fetch(record.object)}/#{record.external_id}"
     end
 
+    def self.ticket_url(account, id)
+      "https://app.hubspot.com/contacts/#{account}/record/0-5/#{id}"
+    end
+
     def self.failure_reason_class
       FailureReason
     end
@@ -33,7 +37,7 @@ module ::Hubspot
     end
 
     def self.flows
-      [InboundUsersFlow, InboundCompaniesFlow, OutboundUsersFlow]
+      [InboundUsersFlow, InboundCompaniesFlow, OutboundUsersFlow, OutboundTopicsFlow]
     end
 
     def self.flow(direction, kind)

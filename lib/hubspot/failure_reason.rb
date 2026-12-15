@@ -25,8 +25,10 @@ module Hubspot
     }.freeze
 
     EXCEPTIONS = {
+      "Hubspot::TicketDelivery::Unconfirmed" => "hubspot_write_pending",
       "Hubspot::ApiValidationError" => "validation",
       "Hubspot::InvalidPropertyValue" => "validation",
+      "Hubspot::TicketStatus::Missing" => "hubspot_ticket_missing",
       "Hubspot::MissingContact" => "missing_contact",
       "Hubspot::InvalidCredentials" => "authentication",
       "Hubspot::RateLimited" => "rate_limit",
@@ -34,6 +36,11 @@ module Hubspot
     }.freeze
 
     def message
+      if attempt.object == "ticket" && diagnostics["status"] == 400 &&
+           identifiers("category").include?("VALIDATION_ERROR") &&
+           (identifiers("codes") - ["VALIDATION_ERROR"]).empty?
+        return translate("hubspot_ticket_rejected")
+      end
       if attempt.error_class == "Hubspot::InvalidPropertyValue"
         properties = identifiers("properties")
         if properties.any?
@@ -46,6 +53,7 @@ module Hubspot
     private
 
     def fallback
+      return "hubspot_ticket_rejected" if attempt.object == "ticket" && diagnostics["status"] == 400
       if attempt.error_class == "Hubspot::InvalidApiResponse" && !diagnostics["status"]
         return "hubspot_unconfirmed"
       end

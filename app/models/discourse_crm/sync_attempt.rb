@@ -5,21 +5,50 @@ module DiscourseCrm
     self.table_name = "crm_sync_attempts"
 
     OUTCOMES = %w[success failed skipped].freeze
-    has_one :pending_case_write,
-            -> { where(name: Salesforce::CaseDelivery::PENDING_FIELD) },
-            class_name: "PostCustomField",
-            primary_key: :post_id,
-            foreign_key: :post_id
+    has_many :pending_writes,
+             -> do
+               where(
+                 name: [
+                   Salesforce::CaseDelivery::PENDING_FIELD,
+                   Hubspot::TicketDelivery::PENDING_FIELD,
+                 ],
+               )
+             end,
+             class_name: "PostCustomField",
+             primary_key: :post_id,
+             foreign_key: :post_id
     belongs_to :post, optional: true
     belongs_to :user, optional: true
     belongs_to :configuration, class_name: "DiscourseCrm::SyncConfiguration", optional: true
 
+    def pending_case_write
+      pending_writes.detect { |field| field.name == Salesforce::CaseDelivery::PENDING_FIELD }
+    end
+
+    def pending_ticket_write
+      pending_writes.detect { |field| field.name == Hubspot::TicketDelivery::PENDING_FIELD }
+    end
+
     def self.prunable
       pending =
-        joins(:pending_case_write).where(
+        joins(:pending_writes).where(
+          "post_custom_fields.created_at <= crm_sync_attempts.created_at",
+        )
+      cases =
+        pending.where(
           error_class: Salesforce::CaseDelivery::Unconfirmed.name,
-        ).where("post_custom_fields.created_at <= crm_sync_attempts.created_at")
-      where.not(id: pending.select(:id))
+          post_custom_fields: {
+            name: Salesforce::CaseDelivery::PENDING_FIELD,
+          },
+        )
+      tickets =
+        pending.where(
+          error_class: Hubspot::TicketDelivery::Unconfirmed.name,
+          post_custom_fields: {
+            name: Hubspot::TicketDelivery::PENDING_FIELD,
+          },
+        )
+      where.not(id: cases.or(tickets).select(:id))
     end
 
     def self.record(configuration, user_id, error: nil, reason: nil, post_id: nil)
@@ -39,10 +68,27 @@ module DiscourseCrm
       end
     end
 
+    def self.with_post_status
+      select(<<~SQL)
+        crm_sync_attempts.*,
+        crm_sync_attempts.post_id IS NOT NULL AND crm_sync_attempts.outcome <> 'success' AND EXISTS (
+          SELECT 1 FROM crm_sync_attempts later
+          WHERE later.configuration_id = crm_sync_attempts.configuration_id
+            AND later.post_id = crm_sync_attempts.post_id
+            AND later.id > crm_sync_attempts.id
+            AND later.outcome = 'success'
+            AND later.reason IN (
+              'ticket_created', 'ticket_adopted', 'ticket_refreshed', 'note_created', 'note_adopted',
+              'case_created', 'case_adopted', 'case_refreshed', 'comment_created', 'comment_adopted'
+            )
+        ) AS synced_later
+      SQL
+    end
+
     def retryable_post?
       post.present? && configuration&.kind == "topics" && configuration.active? &&
         configuration.provider_definition&.enabled? && !configuration.connection_changed? &&
-        (outcome == "failed" || reason == "skipped_rate_limit") &&
+        (outcome == "failed" || reason == "skipped_rate_limit") && !self[:synced_later] &&
         configuration.flow&.retryable_post?(self)
     end
 

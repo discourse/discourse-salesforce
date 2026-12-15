@@ -14,12 +14,10 @@ module DiscourseCrm
 
     def attempts
       records =
-        SyncAttempt.includes(
-          :pending_case_write,
-          :configuration,
-          post: :topic,
-          user: :user_emails,
-        ).order(created_at: :desc, id: :desc)
+        SyncAttempt
+          .with_post_status
+          .includes(:pending_writes, :configuration, post: :topic, user: :user_emails)
+          .order(created_at: :desc, id: :desc)
       %i[outcome provider].each do |key|
         next if params[key].blank?
         allowed = key == :outcome ? SyncAttempt::OUTCOMES : ProviderRegistry.definitions.keys
@@ -68,10 +66,16 @@ module DiscourseCrm
     end
 
     def retry_post
-      attempt = SyncAttempt.find(params[:id])
+      attempt = SyncAttempt.with_post_status.find(params[:id])
       raise Discourse::InvalidParameters unless attempt.retryable_post?
-      if attempt.configuration.flow.retry_post(attempt.post, attempt.configuration) == :queued
+      case attempt.configuration.flow.retry_post(attempt.post, attempt.configuration)
+      when :queued
         head :accepted
+      when :ticket_missing
+        render json: {
+                 errors: [I18n.t("discourse_crm.sync_activity.errors.hubspot_note_paused")],
+               },
+               status: :conflict
       else
         render json: {
                  errors: [I18n.t("discourse_crm.sync_activity.errors.topic_out_of_scope")],

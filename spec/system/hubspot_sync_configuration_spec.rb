@@ -15,6 +15,34 @@ RSpec.describe "HubSpot sync configuration" do
     sign_in(admin)
   end
 
+  it "opens the ticket editor with Salesforce disabled and persists schedule changes" do
+    SiteSetting.salesforce_enabled = false
+    stub_ticket_pipeline
+    stub_request(
+      :post,
+      "https://api.hubapi.com/oauth/v2/private-apps/get/access-token-info",
+    ).to_return(body: { hubId: 12_345, scopes: %w[tickets crm.objects.contacts.write] }.to_json)
+    configuration =
+      Fabricate(
+        :sync_configuration,
+        provider: "hubspot",
+        account: "12345",
+        name: "Support tickets",
+        kind: "topics",
+        object: "ticket",
+        mappings: [],
+        category_ids: [Fabricate(:category).id],
+      )
+    configurations_page.visit.start_new("posts", "[data-test-sync-posts]")
+    expect(configurations_page).to have_configuration_name("Send topics to CRM")
+    configurations_page.cancel.open_configuration(configuration.name)
+    expect(configurations_page).to have_configuration_name(configuration.name)
+    configurations_page.choose_schedule("weekly").save
+    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/configurations")
+    configurations_page.open_configuration(configuration.name)
+    expect(configurations_page).to have_schedule("weekly")
+  end
+
   it "creates HubSpot contact and company pulls from the configurations page" do
     title = Fabricate(:user_field, name: "Job title", field_type: "text")
     configurations_page.visit.start_pull

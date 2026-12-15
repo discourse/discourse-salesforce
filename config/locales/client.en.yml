@@ -5,6 +5,19 @@ en:
         categories:
           discourse_salesforce: "Discourse Salesforce"
   js:
+    hubspot:
+      ticket:
+        title: "HubSpot ticket #%{id}"
+        open: "Open in HubSpot"
+        status: "Ticket status"
+        position: "Stage %{position} of %{total}"
+        unavailable: "Ticket status hasn’t synced yet."
+        sync: "Sync HubSpot ticket"
+        synced: "HubSpot ticket synced"
+        missing: "HubSpot couldn’t find this ticket. Reply sync is paused. An admin can sync again or unlink the ticket from the topic menu."
+        unlink: "Unlink HubSpot ticket"
+        unlink_confirmation: "Unlink HubSpot ticket #%{id}? This won’t delete anything in HubSpot. The next sync can create a new ticket and send previous replies again as notes."
+        unlinked: "HubSpot ticket unlinked"
     discourse_workflows:
       node_unavailable:
         requires_salesforce: "Requires the Salesforce plugin to be enabled"
@@ -70,11 +83,12 @@ en:
         deleted_configuration: "This sync configuration has been deleted."
         all: "All"
         filter: "Filter"
-        reconcile_id: "Existing Salesforce record ID"
+        reconcile_id: "Existing CRM record ID"
         reconcile_adopt: "Link existing record"
         reconcile_absent: "Retry if the record is missing"
-        reconcile_confirm: "Check Salesforce for this Case or comment before retrying. If it already exists, link it instead to avoid creating a duplicate."
+        reconcile_confirm: "Check your CRM for this record before retrying. If it already exists, link it instead to avoid creating a duplicate."
         reconcile_submit: "Confirm and retry"
+        synced_later: "This post synced on a later attempt. No retry is needed."
         retry_post: "Retry sync"
         retry: "Retry loading older attempts"
         empty: "No sync attempts found."
@@ -104,6 +118,12 @@ en:
           comment_adopted: "Linked an existing Salesforce Case comment"
           case_lead_conversion_confirmed: "Linked the Contact from a previously converted Lead"
           case_lead_converted: "Converted the topic author’s Lead to a Contact"
+          ticket_adopted: "Linked an existing HubSpot ticket"
+          note_adopted: "Linked an existing HubSpot note"
+          ticket_refreshed: "Refreshed HubSpot ticket status"
+          ticket_created: "Created HubSpot ticket"
+          note_created: "Added a note to the HubSpot ticket"
+          skipped_waiting_for_hubspot_contact: "Waiting for the topic author’s HubSpot contact to be linked"
           case_created: "Created Case"
           case_refreshed: "Refreshed Case status"
           comment_created: "Created Case comment"
@@ -155,6 +175,8 @@ en:
         edit_name: "Edit configuration name"
         apply_name: "Apply name"
         default_names:
+          ticket:
+            topics: "Send topics as tickets"
           Case:
             topics: "Send topics as cases"
           Lead:
@@ -237,6 +259,10 @@ en:
             overwrite: "Use %{provider} value"
             keep: "Keep Discourse value"
         hubspot:
+          ticket_schedule: "Ticket refresh schedule"
+          ticket_schedule_help: "New replies sync automatically as notes. Scheduled runs check ticket status and retry topics and replies that haven’t synced."
+          create_contact: "Find or create a HubSpot contact if needed"
+          create_contact_help: "If unchecked, topics sync only when the author has a linked HubSpot contact."
           companies_description: "Companies are stored for the contacts that the HubSpot contacts pull links to users. They appear on those users once both pulls have run."
           company_scope: "Companies of pulled contacts"
         scope: "Scope"

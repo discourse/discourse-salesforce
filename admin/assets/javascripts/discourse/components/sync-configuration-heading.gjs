@@ -12,7 +12,7 @@ export default class SyncConfigurationHeading extends Component {
 
   @action
   edit() {
-    this.formData = { name: this.args.title };
+    this.formData = { name: this.args.name ?? this.args.title };
   }
 
   @action

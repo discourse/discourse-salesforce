@@ -55,6 +55,25 @@ module DiscourseCrm
         topic.custom_fields[self::CONFIGURATION_FIELD] == attempt.configuration_id.to_s
     end
 
+    def self.resume_for_authors(user_ids, email_confirmed: false, except_topic_id: nil)
+      if user_ids.blank? ||
+           !DiscourseCrm::SyncConfiguration.provider_definition(self::PROVIDER).enabled?
+        return
+      end
+      topics = unlinked(Topic.where(user_id: user_ids))
+      topics = topics.where.not(id: except_topic_id) if except_topic_id
+      waiting = configurations
+      waiting = waiting.where("options @> ?", { create_contact: true }.to_json) if email_confirmed
+      TopicCustomField
+        .where(
+          topic_id: topics.select(:id),
+          name: self::CONFIGURATION_FIELD,
+          value: waiting.select("crm_sync_configurations.id::text"),
+        )
+        .pluck(:topic_id, :value)
+        .each { |topic_id, owner| Jobs.enqueue(topic_job, topic_id:, configuration_id: owner.to_i) }
+    end
+
     def self.refresh_topics(topic_ids, configuration)
       topic_ids.each do |topic_id|
         Jobs.enqueue(
@@ -77,7 +96,8 @@ module DiscourseCrm
         current = configurations.find_by(id: configuration.id, account: configuration.account)
         return false unless current
         return false unless requirements.all? { |key, value| current.options[key.to_s] == value }
-        manual || current.matches_topic_scope?(topic.tag_ids, topic.category_id)
+        return false unless manual || current.matches_topic_scope?(topic.tag_ids, topic.category_id)
+        !block_given? || yield(topic)
       end
     end
 

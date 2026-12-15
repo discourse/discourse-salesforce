@@ -131,30 +131,19 @@ module Hubspot
     end
 
     def save_link(id)
-      DiscourseCrm::RecordLink.transaction do
-        previous_id = @configuration.record_link_for(@user.id)&.external_id
-        DiscourseCrm::RecordLink.link!(
-          provider: "hubspot",
-          account: @configuration.account,
-          object: "contact",
-          user_id: @user.id,
-          external_id: id,
-        )
-        invalidate_fingerprints if previous_id && previous_id != id
-        related_sync_states.where(error: MissingContact.name).update_all(
-          fingerprint: nil,
-          error: nil,
-          error_at: nil,
-        )
-      end
+      contact_link.save!(id)
     end
 
     private
 
+    def contact_link
+      @contact_link ||= ContactLink.new(@configuration.account, @user.id)
+    end
+
     def existing_record
       properties = @configuration.mappings.map { |mapping| mapping["destination"] }.join(",")
-      if link = @configuration.record_link_for(@user.id)
-        record = linked_record(link, properties)
+      if id = contact_link.outbound_id
+        record = linked_record(id, properties)
         return record if record
       end
       record_by_email(properties)
@@ -168,48 +157,18 @@ module Hubspot
       )
     end
 
-    def linked_record(link, properties)
-      path = "objects/contacts/#{ERB::Util.url_encode(link.external_id)}"
+    def linked_record(id, properties)
+      path = "objects/contacts/#{ERB::Util.url_encode(id)}"
       @api.get(path, properties: properties)
     rescue Hubspot::InvalidApiResponse => error
       raise unless error.status == 404
-      archived = @api.get(path, archived: true, allow_not_found: true)
-      unless archived
+      unless @api.archived_contact?(id)
         replacement = record_by_email(properties)
         return replacement if replacement
-        raise MissingContact.new
+        raise MissingContact
       end
-      unless archived.is_a?(Hash) && archived["archived"] == true &&
-               archived["id"] == link.external_id
-        raise error
-      end
-      DiscourseCrm::RecordLink.transaction do
-        removed =
-          DiscourseCrm::RecordLink.unlink!(
-            provider: "hubspot",
-            account: @configuration.account,
-            object: "contact",
-            user_id: @user.id,
-            external_id: link.external_id,
-          )
-        raise error unless removed
-        invalidate_fingerprints
-      end
+      contact_link.unlink!(id)
       nil
-    end
-
-    def invalidate_fingerprints
-      related_sync_states.update_all(fingerprint: nil)
-    end
-
-    def related_sync_states
-      configurations =
-        DiscourseCrm::SyncConfiguration.outbound.where(
-          provider: "hubspot",
-          account: @configuration.account,
-          object: "contact",
-        )
-      DiscourseCrm::SyncState.where(configuration_id: configurations.select(:id), user_id: @user.id)
     end
   end
 end

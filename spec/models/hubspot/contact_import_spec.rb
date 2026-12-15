@@ -12,6 +12,45 @@ RSpec.describe ::Hubspot::ContactImport do
 
   let(:scope) { { provider: "hubspot", account: "12345", object: "contact" } }
 
+  context "when two imported contacts match a waiting topic author" do
+    fab!(:topic) { Fabricate(:topic, user:) }
+    let(:importer) { described_class.new(configuration) }
+
+    before do
+      importer.import_page([hubspot_contact(501, user.email), hubspot_contact(502, user.email)])
+      owner =
+        Fabricate(
+          :sync_configuration,
+          provider: "hubspot",
+          account: "12345",
+          kind: "topics",
+          object: "ticket",
+          mappings: [],
+          category_ids: [topic.category_id],
+          schedule: "manual",
+        )
+      Hubspot::OutboundTopicsFlow.enroll(topic, owner)
+      Jobs::Hubspot::PushTopic.clear
+    end
+
+    it "resumes the topic when one contact changes email" do
+      importer.import_page([hubspot_contact(502, other_user.email)])
+      expect(Jobs::Hubspot::PushTopic.jobs.sole["args"].first["topic_id"]).to eq(topic.id)
+    end
+
+    it "resumes the topic when a full pull removes a stale contact" do
+      configuration.records.where(external_id: "502").update_all(pulled_at: 2.days.ago)
+      importer.unlink_unreturned(1.day.ago) { |reasons| expect(reasons.keys).to eq([user.id]) }
+      expect(Jobs::Hubspot::PushTopic.jobs.sole["args"].first["topic_id"]).to eq(topic.id)
+    end
+
+    it "resumes the topic when a user pull leaves one unchanged contact" do
+      stub_hubspot_batch_read([hubspot_contact(501, user.email)])
+      importer.import_user(user)
+      expect(Jobs::Hubspot::PushTopic.jobs.sole["args"].first["topic_id"]).to eq(topic.id)
+    end
+  end
+
   describe "#import_page" do
     it "links eligible users by any of their emails and stores only the selected properties" do
       UserEmail.create!(user: user, email: "ada.work@example.com")

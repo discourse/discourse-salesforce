@@ -176,6 +176,12 @@ export default class CrmTopicSyncConfiguration extends Component {
     this.checkAccess();
   }
 
+  get heading() {
+    return this.isNew && !this.editedName
+      ? i18n("salesforce.guided_sync.send_posts_to_crm")
+      : this.title;
+  }
+
   get title() {
     return (
       this.editedName ??
@@ -317,8 +323,9 @@ export default class CrmTopicSyncConfiguration extends Component {
     >
       <SyncConfigurationHeading
         @editable={{@onSave}}
+        @name={{this.title}}
         @onApply={{this.applyName}}
-        @title={{this.title}}
+        @title={{this.heading}}
       />
       <p class="crm-topic-sync-configuration__intro">{{i18n
           "salesforce.guided_sync.crm_posts_description"

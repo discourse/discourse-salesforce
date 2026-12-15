@@ -39,6 +39,7 @@ lt:
         pull:
           destination_groups:
             custom: "Vartotojo laukai"
+        scope: "Apimtis"
         discard_changes: "Atmesti pakeitimus"
         discard_new: "Atmesti"
         keep_editing: "Tęskite redagavimą"

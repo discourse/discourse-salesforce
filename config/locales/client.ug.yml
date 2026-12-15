@@ -35,6 +35,7 @@ ug:
         pull:
           destination_groups:
             custom: "ئىشلەتكۈچى بۆلىكى"
+        scope: "دائىرىسى"
         discard_changes: "ئۆزگەرتىشنى تاشلىۋەت"
         discard_new: "تاشلىۋەت"
         keep_editing: "تەھرىرلەشنى داۋاملاشتۇر"

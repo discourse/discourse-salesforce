@@ -54,6 +54,7 @@ ja:
         pull:
           destination_groups:
             custom: "ユーザーフィールド"
+        scope: "範囲"
         discard_changes: "変更を破棄"
         discard_new: "破棄"
         keep_editing: "編集を続ける"

@@ -58,6 +58,7 @@ de:
         pull:
           destination_groups:
             custom: "Benutzerfelder"
+        scope: "Bereich"
         discard_changes: "Änderungen verwerfen"
         discard_new: "Verwerfen"
         keep_editing: "Weiter bearbeiten"

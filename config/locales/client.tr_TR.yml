@@ -54,6 +54,7 @@ tr_TR:
         pull:
           destination_groups:
             custom: "Kullanıcı alanları"
+        scope: "Kapsam"
         discard_changes: "Değişiklikleri sil"
         discard_new: "Kapat"
         keep_editing: "Düzenlemeye devam et"

@@ -38,6 +38,7 @@ ur:
         pull:
           destination_groups:
             custom: "یوزر فیلڈز"
+        scope: "دائرہ کار"
         discard_changes: "تبدیلیوں کو مسترد کریں"
         discard_new: "منسوخ"
         keep_editing: "ترمیم کرتے رہیں"

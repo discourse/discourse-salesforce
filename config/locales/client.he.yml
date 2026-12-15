@@ -54,6 +54,7 @@ he:
         pull:
           destination_groups:
             custom: "שדות משתמש"
+        scope: "היקף"
         discard_changes: "התעלמות מהשינויים"
         discard_new: "להשליך"
         keep_editing: "להמשיך לערוך"

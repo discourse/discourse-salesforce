@@ -44,6 +44,7 @@ fa_IR:
         pull:
           destination_groups:
             custom: "فیلدهای کاربر"
+        scope: "دامنه"
         discard_new: "حذف"
         keep_editing: "ادامه ویرایش"
         new: "تازه"

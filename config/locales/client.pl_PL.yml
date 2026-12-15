@@ -38,10 +38,12 @@ pl_PL:
           imported: "%{object} zaimportowano"
       guided_sync:
         all_users: "Wszyscy użytkownicy"
+        case_backfill: "Uwzględnij istniejące tematy"
         configuration_type: "Typ"
         pull:
           destination_groups:
             custom: "Pola użytkownika"
+        scope: "Zakres"
         discard_changes: "Odrzuć zmiany"
         discard_new: "Odrzuć"
         keep_editing: "Kontynuuj edycję"

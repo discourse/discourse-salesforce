@@ -58,6 +58,7 @@ zh_CN:
         pull:
           destination_groups:
             custom: "用户字段"
+        scope: "作用域"
         discard_changes: "舍弃更改"
         discard_new: "舍弃"
         keep_editing: "继续编辑"

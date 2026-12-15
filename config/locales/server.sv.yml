@@ -31,7 +31,6 @@ sv:
         rate_limit: "Gränsen för CRM-anrop har nåtts."
         quota: "Den dagliga kvoten för CRM API-anrop är förbrukad. Vänta tills kvoten återställs innan du försöker igen."
         ambiguous: "Flera CRM-poster matchar användarens e-postadress. Åtgärda dubbletterna innan du försöker igen."
-        conversion: "Den konverterade Lead-posten kunde inte kopplas till kontakten. Kontrollera befintliga CRM-kopplingar."
         configuration: "Synkroniseringskonfigurationen är ogiltig eller så har anslutningen ändrats. Granska konfigurationen och spara den."
         timeout: "Tidsgränsen för CRM-anropet gick ut innan resultatet kunde bekräftas."
         connection: "Det gick inte att ansluta till CRM-systemet."
@@ -63,7 +62,6 @@ sv:
     salesforce_leads_enabled: "Aktivera sökning efter Lead-poster i Salesforce, skapande och synkronisering vid konvertering, flödesposter och borttagning av kopplingar. Inaktivera funktionen om integrationsanvändaren saknar åtkomst till Leads i Salesforce. Kontaktfunktionerna fortsätter att fungera och befintliga Lead-kopplingar behålls."
     enable_guided_sync_configuration: "Skicka Discourse-användardata till Salesforce eller HubSpot med anpassade fältkopplingar, gruppmedlemskap och ett uppdateringsschema."
     crm_segments_enabled: "Låt administratörer definiera användarsegment utifrån importerade CRM-data och hålla Discourse-grupper synkroniserade med segmenten. Kräver en CRM-import konfigurerad via {{setting:enable_guided_sync_configuration}}."
-    crm_sync_activity_retention_days: "Antal dagar som CRM-synkroniseringsaktivitet ska sparas. Ange 0 om hela historiken ska behållas."
     salesforce_enabled: 'Aktivera insticksprogrammet Discourse-salesforce'
     salesforce_login_enabled: 'Aktivera social inloggning med Salesforce'
     salesforce_consumer_key: "Consumer Key för den anslutna Salesforce-appen"

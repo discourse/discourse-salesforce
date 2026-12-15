@@ -54,6 +54,7 @@ fi:
         pull:
           destination_groups:
             custom: "Käyttäjäkentät"
+        scope: "Soveltamisala"
         discard_changes: "Hylkää muutokset"
         discard_new: "Hylkää"
         keep_editing: "Jatka muokkaamista"

@@ -54,6 +54,7 @@ ru:
         pull:
           destination_groups:
             custom: "Пользовательские поля"
+        scope: "Область действия ключа API"
         discard_changes: "Отменить изменения"
         discard_new: "Удалить"
         keep_editing: "Продолжить редактирование"

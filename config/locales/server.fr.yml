@@ -6,15 +6,75 @@
 
 fr:
   discourse_crm:
+    deleted_tag: "Étiquette supprimée (#%{id})"
+    sync_activity:
+      errors:
+        malformed_id: "ID d'enregistrement Salesforce non valide"
+        provider_code: "Le CRM a renvoyé %{code}."
+        locked_record: "Salesforce n'a pas pu verrouiller l'enregistrement, car il était en cours d'utilisation."
+        unavailable_object: "Salesforce n'a pas pu accéder à l'objet demandé. Vérifiez le type d'objet et les autorisations de l'utilisateur d'intégration."
+        duplicate_detected: "Salesforce a bloqué cette synchronisation, car une règle de duplication a détecté un enregistrement correspondant potentiel. Examinez les enregistrements correspondants et les règles de duplication dans Salesforce."
+        duplicate_value: "Une valeur doit être unique, mais un autre enregistrement du CRM l'utilise déjà."
+        validation_rule: "Une règle de validation Salesforce a rejeté cet enregistrement. Examinez les règles de validation de cet objet CRM."
+        field_not_writable: "Un champ Salesforce mappé ne peut pas être modifié. Vérifiez les autorisations du champ et s'il est en lecture seule."
+        value_too_long: "Une valeur mappée dépasse la longueur maximale du champ CRM."
+        invalid_email: "E-mail non valide"
+        invalid_number: "Une valeur mappée n'est pas un nombre valide."
+        invalid_date: "Une valeur mappée n'est pas une date valide."
+        invalid_option_property: "Option non valide pour %{property}. Vérifiez le mappage ou la valeur source."
+        invalid_option: "Une valeur mappée ne fait pas partie des options autorisées de la propriété CRM."
+        missing_property: "Une propriété mappée n'existe pas dans le CRM."
+        required_property: "Une propriété CRM obligatoire est manquante."
+        read_only: "Une propriété CRM mappée est en lecture seule."
+        validation: "Le CRM a rejeté une ou plusieurs valeurs mappées. Vérifiez les champs obligatoires, les types de champs et les options autorisées."
+        missing_contact: "Le contact associé n'est plus disponible. Restaurez-le ou créez-en un nouveau dans le CRM, puis réessayez."
+        authentication: "Le CRM a refusé les identifiants. Vérifiez les identifiants de l'intégration dans Paramètres."
+        rate_limit: "La limite de demandes du CRM a été atteinte."
+        quota: "Le quota quotidien de l'API du CRM est épuisé. Attendez la réinitialisation du quota avant de réessayer."
+        ambiguous: "Plusieurs enregistrements du CRM correspondent à l'adresse e-mail de cet utilisateur. Résolvez les doublons avant de réessayer."
+        conversion: "Discourse n'a pas pu confirmer les liens entre la piste et le contact Salesforce. Vérifiez les enregistrements liés de l'utilisateur avant de réessayer."
+        configuration: "La configuration de synchronisation n'est pas valide ou sa connexion a changé. Examinez la configuration, puis enregistrez-la."
+        timeout: "La demande au CRM a expiré avant que le résultat ne soit confirmé."
+        connection: "Impossible de se connecter au CRM."
+        permissions: "Le CRM a refusé l'accès. Vérifiez les autorisations de l'intégration sur les objets et les champs."
+        not_found: "L'enregistrement ou le point de terminaison demandé dans le CRM est introuvable."
+        temporary: "Le CRM a renvoyé une erreur serveur."
+        topic_out_of_scope: "Aucune synchronisation n'a été mise en file d'attente. Vérifiez que la catégorie et les étiquettes du sujet correspondent à une configuration active pour ce CRM."
+        case_private_message: "Ce sujet ne peut pas être synchronisé, car il s'agit d'un message privé."
+        case_waiting_for_contact: "L'auteur du sujet doit être lié à un contact Salesforce. Si la création automatique de contacts est activée, l'auteur doit d'abord vérifier son adresse e-mail."
+        missing_person_link: "Salesforce n'a pas pu trouver l'enregistrement lié ni confirmer sa suppression. Vérifiez l'enregistrement en tant qu'administrateur Salesforce. S'il a été supprimé, dissociez-le depuis le menu de la publication de l'auteur, puis relancez la synchronisation."
+        case_unconfirmed: "Salesforce n'a pas confirmé l'enregistrement de cette publication. Vérifiez dans Salesforce la présence de la requête ou du commentaire avant de réessayer."
+        salesforce_unconfirmed: "Salesforce n'a pas confirmé quel enregistrement a été enregistré. Vérifiez la nouvelle tentative individuelle pour cet utilisateur."
+        hubspot_unconfirmed: "HubSpot n'a pas confirmé le résultat de la synchronisation. Aucune raison précise n'a été enregistrée. Consultez les tentatives ultérieures pour savoir si une nouvelle tentative a réussi."
+        contact_search_limit: "La recherche de contacts a atteint la limite de résultats de HubSpot avant que la synchronisation ne puisse passer à une date de modification ultérieure."
+        batch_rejected: "HubSpot a rejeté le lot sans indiquer d'erreur précise pour ce contact."
+        unexpected_company: "HubSpot a renvoyé une entreprise qui ne correspond à aucun des identifiants d'entreprise demandés."
+        conflicting_company_ids: "HubSpot a renvoyé deux entreprises pour le même identifiant d'entreprise demandé."
+        incomplete_company_batch_read: "HubSpot a renvoyé un ensemble incomplet d'enregistrements d'entreprises. La recherche d'entreprises n'a pas pu aboutir."
+        batch_read: "HubSpot a renvoyé une réponse incomplète ou inattendue lors de la lecture des contacts. La synchronisation n'a pas pu continuer."
+        batch_write: "HubSpot n'a pas renvoyé de résultat de lot complet. Certains contacts ont peut-être été enregistrés. Consultez les tentatives ultérieures pour connaître le résultat des nouvelles tentatives individuelles."
+        batch_unconfirmed: "HubSpot n'a pas confirmé ce contact dans la réponse du lot. Consultez les tentatives ultérieures pour connaître le résultat d'une nouvelle tentative individuelle."
+        unknown: "La synchronisation a échoué, mais aucune raison précise n'a été enregistrée. Consultez les tentatives ultérieures pour savoir si une nouvelle tentative a réussi."
+        invalid_destination: "Discourse a refusé une ou plusieurs valeurs importées. Vérifiez les champs Discourse associés et leurs valeurs autorisées."
+        invalid_destination_fields: "Discourse a refusé la valeur importée pour %{fields}. Vérifiez les valeurs autorisées et la longueur maximale."
     destinations:
       name: "Nom"
       bio: "Biographie"
       website: "Site Web"
+    mapping_errors:
+      overridden_on_login: "Le champ %{field} est remplacé par les données du fournisseur de connexion à chaque connexion de l'utilisateur ; il ne peut donc pas être renseigné depuis le CRM."
+      duplicate_destination: "Le champ %{field} est déjà écrasé par la synchronisation « %{configuration} ». Deux importations ne peuvent partager un champ Discourse que si au moins l'une d'elles conserve la valeur existante."
+      loop: "Ces associations recopieraient sans cesse une valeur vers son point de départ : %{path}. Supprimez l'une de ces associations ou configurez-en une pour qu'elle conserve la valeur existante."
   site_settings:
     salesforce_leads_enabled: "Activer la recherche et la création de pistes Salesforce, la synchronisation des conversions, les éléments de fil et le nettoyage des associations. Désactivez cette option pour les organisations Salesforce dont l'utilisateur d'intégration n'a pas accès aux pistes. Les opérations sur les contacts se poursuivent et les liens existants avec les pistes sont conservés."
+    enable_guided_sync_configuration: "Envoyer les données des utilisateurs Discourse vers Salesforce ou HubSpot à l'aide de correspondances de champs configurables, de l'appartenance aux groupes et d'un calendrier d'actualisation."
+    crm_segments_enabled: "Permet aux administrateurs de définir des segments d'utilisateurs à partir des données importées du CRM et de garder les groupes Discourse synchronisés avec ces segments. Nécessite une importation depuis le CRM configurée via {{setting:enable_guided_sync_configuration}}."
+    crm_sync_activity_retention_days: "Nombre de jours de conservation de l'activité de synchronisation CRM. Les écritures Salesforce non confirmées restent dans le journal jusqu'à leur résolution. Définissez 0 pour conserver tout l'historique."
     salesforce_enabled: 'Activer l''extension discourse-salesforce'
     salesforce_login_enabled: 'Activer la connexion avec Salesforce'
+    salesforce_consumer_key: "Clé du consommateur de l'application connectée Salesforce"
     salesforce_client_secret: "Clé secrète client de l'application connectée Salesforce"
+    salesforce_server_key_contents: "Contenu du fichier server.key contenant la clé privée RSA de l'application connectée Salesforce"
     salesforce_authorization_server_url: "URL du serveur d'autorisation Salesforce"
     salesforce_username: "Nom d'utilisateur du compte Salesforce"
     salesforce_contact_auto_create_on_signup: "Créer automatiquement un contact Salesforce pour les nouveaux utilisateurs lorsqu'aucun contact ni aucune piste ne correspond à leur adresse e-mail. Les contacts sont créés après confirmation de l'adresse e-mail de l'utilisateur."
@@ -22,6 +82,9 @@ fr:
     salesforce_contact_sync_fields: "Champs des contacts Salesforce renseignés à partir du profil utilisateur Discourse lorsque {{setting:salesforce_contact_sync_mode}} est défini sur « Remplir les champs vides de Salesforce » ou « Écraser les champs Salesforce ». Le champ Description contient l'URL du profil Discourse."
     salesforce_max_feed_items_per_day: "Nombre maximal de réponses à un sujet publiées chaque jour comme éléments de fil ou commentaires de requête sur chaque objet Salesforce (requête/piste/contact). La première publication d'un sujet est toujours envoyée. Utilisez -1 pour ne fixer aucune limite ou 0 pour n'envoyer que la première publication."
     salesforce_feed_item_visibility: "Visibilité des éléments de fil et des commentaires de requête envoyés à Salesforce."
+    salesforce_allow_moderators_to_create_cases: "Autoriser les modérateurs à créer et à synchroniser manuellement des requêtes Salesforce pour les sujets qu'ils peuvent voir. Lorsque ce paramètre est désactivé, seuls les administrateurs peuvent créer et synchroniser manuellement des requêtes."
+    salesforce_case_unlink_allowed_groups: "Choisissez si les administrateurs, les modérateurs ou les deux peuvent dissocier les requêtes Salesforce des sujets qu'ils peuvent voir. Si aucune option n'est sélectionnée, la dissociation est désactivée pour tout le monde, y compris les administrateurs. La requête est conservée dans Salesforce. Les étiquettes de requête et de synchronisation automatique sont supprimées du sujet."
+    salesforce_contact_unlink_allowed_groups: "Choisissez si les administrateurs, les modérateurs ou les deux peuvent dissocier les contacts Salesforce des publications dans les sujets qu'ils peuvent voir. Si aucune option n'est sélectionnée, la dissociation des contacts est désactivée pour tout le monde, y compris les administrateurs. L'enregistrement Salesforce est conservé. La synchronisation automatique peut associer à nouveau l'utilisateur."
     salesforce_case_tag_name: "Nom de l'étiquette à ajouter aux sujets associés à une requête Salesforce"
     salesforce_case_status_tag_enabled: "Activer l'ajout d'étiquettes selon le statut des requêtes Salesforce"
     salesforce_case_status_tag_prefix: "Préfixe à ajouter aux étiquettes de statut des requêtes Salesforce. Par exemple, si le préfixe est « case », les étiquettes seront case-open, case-closed, etc."
@@ -31,10 +94,113 @@ fr:
     salesforce_skip_contact_creation_on_case_sync: "Ignorer la création d'un contact Salesforce lors de la synchronisation d'une requête"
     salesforce_default_contact_id_for_case_sync: "ID du contact Salesforce à utiliser par défaut lors de la synchronisation d'une requête. Utile lorsque « salesforce_skip_contact_creation_on_case_sync » est activé."
     salesforce_auth_verbose_logging: "Afficher les journaux d'authentification Salesforce détaillés pour faciliter le dépannage (chemin : /logs)"
+    hubspot_enabled: "Active l'intégration HubSpot. Nécessite {{setting:hubspot_portal_id}} et {{setting:hubspot_access_token}}."
+    hubspot_portal_id: "ID du portail (hub) HubSpot, disponible dans les paramètres du compte HubSpot."
+    hubspot_access_token: "Clé de service HubSpot ou jeton d'accès d'application privée utilisé pour authentifier les demandes d'API. La synchronisation guidée nécessite les permissions de lecture et d'écriture des contacts."
   salesforce:
+    access:
+      enable_leads: "Activez les pistes Salesforce dans les paramètres de l'extension pour convertir les pistes associées aux requêtes."
+      conversion_opportunities: "Salesforce exige les autorisations Créer et Modifier sur les opportunités pour convertir des pistes via son API, même lorsque Discourse ne demande aucune opportunité."
+      convert_leads: "Accordez l'autorisation Convert Leads à l'utilisateur d'intégration Salesforce."
+      converted_status: "Configurez un statut de Lead converti dans Salesforce."
+      introduction: "Vérifiez les autorisations de l'utilisateur d'intégration dans Salesforce."
+      object_settings: "Ouvrez un ensemble d'autorisations attribué à l'utilisateur d'intégration, puis choisissez Object Settings → %{object_name} → Edit."
+      open_integration_user: "Ouvrir l'utilisateur d'intégration dans Salesforce"
+      open_permission_sets: "Ouvrir les ensembles d'autorisations Salesforce"
+      topic_permissions: "Autorisations Salesforce manquantes pour la synchronisation des sujets."
+      cases_unavailable: "Accordez à l'utilisateur d'intégration les autorisations Read et Create sur les Cases dans Salesforce."
+      case_comments: "Discourse n'a pas pu vérifier que l'utilisateur d'intégration peut ajouter des commentaires aux Cases. Vérifiez les autorisations de cet utilisateur sur les Cases dans Salesforce."
+      topic_object_unavailable: "Accordez à l'utilisateur d'intégration l'accès à %{object_name}."
+      create_fields: "Autorisez l'utilisateur d'intégration à définir ces champs sur les nouveaux enregistrements %{object_name} : %{fields}."
+      update_fields: "Autorisez l'utilisateur d'intégration à modifier ces champs %{object_name} : %{fields}."
+      push_object: "Autorisations d'objet : Lire, Créer et Modifier."
+      push_email: "E-mail : lire les valeurs existantes et définir la valeur des nouveaux enregistrements."
+      push_fields: "Champs associés : accès en lecture et en modification."
+      pull_object: "Autorisations d'objet : Lire."
+      pull_fields: "E-mail et champs associés : accès en lecture."
+      fields_unavailable: "Salesforce n'a pas pu charger les champs de l'objet %{object_name}."
+      queryable: "L'utilisateur d'intégration Salesforce doit disposer d'un accès en lecture aux enregistrements %{object_name}."
+      createable: "L'utilisateur d'intégration Salesforce ne peut pas créer d'enregistrements %{object_name}."
+      updateable: "L'utilisateur d'intégration Salesforce ne peut pas mettre à jour les enregistrements %{object_name}."
+      read_fields: "L'utilisateur d'intégration Salesforce doit disposer d'un accès en lecture à ces champs %{object_name} : %{fields}."
+      create_email: "L'utilisateur d'intégration Salesforce doit être autorisé à renseigner le champ Email des nouveaux enregistrements %{object_name}."
+      filter_email: "Salesforce doit permettre de filtrer les enregistrements %{object_name} par le champ Email afin que Discourse puisse faire correspondre les utilisateurs."
+      contact_lookup: "Pour envoyer des Pistes, l'utilisateur d'intégration doit pouvoir lire les Contacts et les rechercher par le champ Email."
+    discourse_workflows:
+      record:
+        invalid_object: "« %{value} » n'est pas un nom d'objet Salesforce valide"
+        invalid_field: "« %{value} » n'est pas un nom de champ Salesforce valide"
+        invalid_record_id: "« %{value} » n'est pas un ID d'enregistrement Salesforce valide"
+        no_fields: "Ajoutez au moins un champ à mettre à jour"
+        missing_value: "« %{field} » n'a aucune valeur"
+        request_failed: "Impossible de joindre Salesforce : %{message}"
+      records:
+        unknown_provider: "Les enregistrements ne sont pas importés depuis le CRM « %{value} »"
+        unknown_object: "« %{value} » n'est pas un objet conservé lors de l'importation"
+    segments:
+      errors:
+        no_pull_configured: "Configurez une importation depuis le CRM avant de définir des segments."
+        property_not_pulled: "%{property} n'est pas importé depuis le CRM. Ajoutez-le à l'importation ou supprimez la condition."
     error:
+      case_configuration_unavailable: "Impossible de créer un Case pour ce sujet. Demandez à un administrateur de vérifier la connexion à Salesforce et de s'assurer que la configuration de synchronisation est active."
+      unlink_pending_reply: "Salesforce a peut-être enregistré une réponse. Demandez à un administrateur de résoudre les réponses en attente avant de dissocier ce Case."
+      reconcile_conflict: "Impossible de résoudre cette tentative de synchronisation. Vérifiez qu'elle est toujours en attente. Si vous associez un enregistrement Salesforce, assurez-vous qu'il renvoie bien vers cette publication."
+      connection:
+        authentication: "L'authentification Salesforce a échoué. Vérifiez les identifiants de l'API et l'autorisation de l'application par l'utilisateur d'intégration, puis réessayez."
+        api_disabled: "Vérifiez que votre organisation Salesforce dispose de l'accès API, puis réessayez."
+        permissions: "Salesforce a refusé l'accès. Vérifiez les accès de l'utilisateur d'intégration dans Salesforce, puis réessayez."
+        rate_limit: "La limite de demandes d'API de Salesforce a été atteinte. Réessayez plus tard."
+        temporary: "Salesforce est injoignable ou temporairement indisponible. Réessayez dans quelques instants."
+        invalid_response: "Salesforce a renvoyé une réponse inattendue. Consultez les journaux du serveur pour plus de détails, puis réessayez."
+      lead_link_changed: "Le lien vers le Lead Salesforce a changé. Actualisez le sujet avant de réessayer."
+      contact_link_changed: "L'association au contact Salesforce a changé. Actualisez la page et examinez-la avant de supprimer la liaison."
+      fields_unavailable: "Impossible de charger les champs Salesforce. Vérifiez la connexion et les autorisations, puis réessayez."
       ambiguous_email_match: "Plusieurs enregistrements %{object_name} de Salesforce utilisent la même adresse e-mail"
       invalid_response: "Réponse invalide de l'API Salesforce"
+      invalid_client_credentials: "Un problème est survenu avec les identifiants Salesforce. Veuillez vérifier la validité des paramètres de clé du consommateur et de secret client Salesforce"
+  hubspot:
+    access:
+      grant_scopes: "Ajoutez les permissions manquantes à votre intégration HubSpot, puis vérifiez à nouveau l'accès."
+      check_properties: "Vérifiez l'accès de l'intégration à ces propriétés dans HubSpot, puis réessayez."
+      contact_fields_unavailable: "HubSpot a refusé l'accès aux propriétés des contacts."
+      company_fields_unavailable: "HubSpot a refusé l'accès aux propriétés des entreprises."
+      missing: "Accordez à l'intégration HubSpot ces permissions manquantes : %{scopes}, puis actualisez la liste des champs."
+      unverified: "HubSpot n'a pas indiqué les permissions du jeton. Actualisez la liste des champs pour vérifier à nouveau l'accès."
+    full_name_property: "Nom complet (Prénom + Nom)"
+    error:
+      invalid_property_value: "La valeur associée à la propriété HubSpot %{property} ne fait pas partie des options autorisées. Corrigez la correspondance et enregistrez à nouveau."
+      connection:
+        authentication: "L'authentification HubSpot a échoué. Vérifiez le jeton d'accès et assurez-vous que l'ID du portail correspond au compte de ce jeton, puis réessayez."
+        permissions: "HubSpot a refusé l'accès. Vérifiez les permissions du jeton relatives aux contacts, aux entreprises et aux propriétés, puis réessayez."
+        rate_limit: "La limite de demandes d'API de HubSpot a été atteinte. Réessayez plus tard."
+        temporary: "HubSpot est injoignable ou temporairement indisponible. Réessayez dans quelques instants."
+        invalid_response: "HubSpot a renvoyé une réponse inattendue. Consultez les journaux du serveur pour plus de détails, puis réessayez."
+      invalid_response: "Réponse invalide de l'API HubSpot"
+  activerecord:
+    errors:
+      models:
+        discourse_crm/segment:
+          attributes:
+            configuration_id:
+              not_pull: "doit être une configuration d'importation"
+            conditions:
+              invalid: "doit comporter au moins une condition complète"
+              too_many: "ne peut pas comporter plus de %{count} conditions"
+              taken: "contient des conditions en double"
+            group_id:
+              not_found: "n'existe pas"
+              automatic: "ne peut pas être un groupe automatique"
+              taken: "est déjà ciblé par un autre segment"
+            remove_unmatched:
+              requires_group: "nécessite un groupe à synchroniser"
+            flair_text_property:
+              invalid: "n'est pas une propriété importée"
+            flair_properties:
+              invalid: "doit être une liste de propriétés importées"
+              too_many: "ne peut pas comporter plus de %{count} propriétés"
+            flair_group_ids:
+              invalid: "ne doit contenir que des groupes existants"
   dashboard:
     problem:
+      salesforce_invalid_credentials: "Un problème est survenu avec les identifiants Salesforce. Veuillez vérifier la validité des paramètres de clé du consommateur et de secret client Salesforce"
       salesforce_app_not_approved: "L'application connectée Discourse n'a pas encore été autorisée dans Salesforce par l'utilisateur indiqué dans le paramètre de site `salesforce_username`. Suivez <a href='%{base_path}/salesforce/admin/authorize'>ce lien</a> pour l'autoriser."

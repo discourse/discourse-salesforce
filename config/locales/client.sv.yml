@@ -148,7 +148,6 @@ sv:
             group: "Skicka medlemmar i %{group} som kontakter"
             groups: "Skicka gruppmedlemmar som kontakter"
         send_users: "Skicka användare till CRM"
-        send_posts: "Skicka inlägg till Salesforce"
         pull_from_crm: "Hämta från CRM"
         pull_description: "Importera CRM-poster till Discourse och spara valda uppgifter för matchande användare."
         pull_target: "Importera"
@@ -157,7 +156,6 @@ sv:
           hubspot_company: "HubSpot – företag"
           salesforce_contact: "Salesforce – kontakter"
           salesforce_lead: "Salesforce – Leads"
-        posts_coming_soon: "Skicka inlägg — kommer snart"
         configuration_type: "Typ"
         types:
           outbound_users: "Skicka användare till CRM"
@@ -203,7 +201,7 @@ sv:
         hubspot:
           companies_description: "Företag sparas för de kontakter som hämtningen av kontakter från HubSpot kopplar till användare. De visas i användarnas CRM-data när båda hämtningarna har körts."
           company_scope: "Företag från hämtade kontakter"
-        scope: "Grupp eller kategori"
+        scope: "Omfattning"
         cancel_title: "Kasta bort konfigurationsändringarna?"
         cancel_message: "Osparade ändringar i konfigurationen går förlorade."
         discard_changes: "Kasta bort ändringarna"
@@ -315,7 +313,6 @@ sv:
         mapped_to: "Mappad till %{source}. Om du väljer fältet flyttas mappningen hit."
         no_fields: "Inga matchande fält"
         users_description: "Skapa eller uppdatera CRM-kontakter och leads med hjälp av användardata från Discourse."
-        posts_description: "Gör supportämnen till kundcase och koppla offentliga svar till dem."
         keep: "CRM"
         overwrite: "Discourse"
         remove_mapping: "Ta bort mappning"

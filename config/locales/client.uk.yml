@@ -42,6 +42,7 @@ uk:
         pull:
           destination_groups:
             custom: "Поля користувача"
+        scope: "Області використання"
         discard_changes: "Скасувати зміни"
         discard_new: "Відкинути"
         keep_editing: "Продовжити редагування"

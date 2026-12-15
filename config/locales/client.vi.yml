@@ -38,6 +38,7 @@ vi:
         pull:
           destination_groups:
             custom: "Trường thành viên"
+        scope: "Phạm vi"
         discard_changes: "Hủy bỏ các thay đổi"
         discard_new: "Hủy bỏ"
         keep_editing: "Tiếp tục chỉnh sửa"

@@ -40,6 +40,7 @@ hu:
         pull:
           destination_groups:
             custom: "Felhasználói mezők"
+        scope: "Hatókör"
         discard_changes: "Változások elvetése"
         discard_new: "Elvetés"
         keep_editing: "Szerkesztés tovább"

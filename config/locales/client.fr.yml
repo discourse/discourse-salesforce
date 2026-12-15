@@ -58,6 +58,7 @@ fr:
         pull:
           destination_groups:
             custom: "Champs utilisateur"
+        scope: "Portée"
         discard_changes: "Annuler les modifications"
         discard_new: "Abandonner"
         keep_editing: "Continuer à rédiger"

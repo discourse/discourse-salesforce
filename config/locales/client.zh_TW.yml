@@ -44,6 +44,7 @@ zh_TW:
         pull:
           destination_groups:
             custom: "使用者欄位"
+        scope: "範圍"
         discard_changes: "捨棄變更"
         discard_new: "舍棄"
         keep_editing: "繼續編輯"

@@ -41,6 +41,7 @@ el:
         pull:
           destination_groups:
             custom: "Πεδία χρήστη"
+        scope: "Πεδίο εφαρμογής"
         discard_changes: "Απόρριψη αλλαγών"
         discard_new: "Απόρριψη"
         keep_editing: "Συνέχιση επεξεργασίας"

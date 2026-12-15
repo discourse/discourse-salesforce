@@ -34,6 +34,7 @@ ko:
       guided_sync:
         all_users: "모든 사용자"
         configuration_type: "유형"
+        scope: "범위"
         discard_new: "취소"
         keep_editing: "편집 유지"
         new: "신규"

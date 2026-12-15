@@ -54,6 +54,7 @@ es:
         pull:
           destination_groups:
             custom: "Campos de usuario"
+        scope: "Ámbito"
         discard_changes: "Descartar cambios"
         discard_new: "Descartar"
         keep_editing: "Seguir editando"

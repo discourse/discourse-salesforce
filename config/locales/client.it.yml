@@ -54,6 +54,7 @@ it:
         pull:
           destination_groups:
             custom: "Campi utente"
+        scope: "Ambito"
         discard_changes: "Annulla modifiche"
         discard_new: "Elimina"
         keep_editing: "Continua modifica"

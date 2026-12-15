@@ -35,6 +35,7 @@ sk:
         pull:
           destination_groups:
             custom: "Používateľské polia"
+        scope: "Rozsah"
         discard_changes: "Zahodenie zmien"
         discard_new: "Zahodiť"
         keep_editing: "Pokračujte v úpravách"

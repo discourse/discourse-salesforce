@@ -54,6 +54,7 @@ nl:
         pull:
           destination_groups:
             custom: "Gebruikersvelden"
+        scope: "Bereik"
         discard_changes: "Wijzigingen negeren"
         discard_new: "Weggooien"
         keep_editing: "Blijven bewerken"

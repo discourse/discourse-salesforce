@@ -17,9 +17,13 @@ module DiscourseCrm
 
     attribute :crm_object, key: :object
 
-    attributes :post_url, :post_label, :retryable_post
+    attributes :post_url, :post_label, :retryable_post, :synced_later
 
-    attribute :can_reconcile_case_write
+    attributes :can_reconcile_case_write, :can_reconcile_ticket_write
+
+    def can_reconcile_ticket_write
+      Hubspot::TicketReconciliation.available?(object)
+    end
 
     def can_reconcile_case_write
       Salesforce::CaseReconciliation.available?(object)
@@ -43,6 +47,10 @@ module DiscourseCrm
 
     def retryable_post
       object.retryable_post?
+    end
+
+    def include_synced_later?
+      object[:synced_later] == true
     end
 
     alias include_retryable_post? include_post_url?

@@ -6,6 +6,14 @@ module ::Hubspot
 
     include DiscourseCrm::GuidedSyncEndpoint
 
+    def topic_access
+      raise Discourse::NotFound unless SyncProvider.enabled?
+      OutboundTopicsFlow.check_access!(create_contact: params[:create_contact] == "true")
+      head :no_content
+    rescue InvalidCredentials, InvalidApiResponse, Faraday::Error => error
+      render_connection_error(error, provider: "hubspot")
+    end
+
     def index
       raise Discourse::NotFound unless SyncProvider.enabled?
       object = params.require(:object)

@@ -17,6 +17,30 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
   setupRenderingTest(hooks);
   hooks.afterEach(() => disableLoadMoreObserver());
 
+  test("shows the missing HubSpot contact inline without opening details", async function (assert) {
+    this.model = {
+      configured_providers: ["hubspot"],
+      attempts: [
+        {
+          id: 1,
+          provider: "hubspot",
+          object: "ticket",
+          direction: "outbound",
+          outcome: "skipped",
+          reason: "skipped_waiting_for_hubspot_contact",
+          created_at: "2026-11-11T08:00:00Z",
+        },
+      ],
+    };
+    await render(
+      <template><CrmSyncActivity @model={{this.model}} /></template>
+    );
+    assert
+      .dom(".crm-sync-activity__reason")
+      .hasText("Waiting for the topic author’s HubSpot contact to be linked");
+    assert.dom(".crm-sync-activity__details").doesNotExist();
+  });
+
   test("opens details below the selected attempt and links to its configuration", async function (assert) {
     this.model = {
       configured_providers: ["salesforce"],
@@ -130,6 +154,34 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
     assert.dom(".crm-sync-activity__details button").hasText("Retry sync");
     await click(".crm-sync-activity__details button");
     assert.verifySteps(["retried"]);
+  });
+
+  test("explains when a later attempt synced a failed post", async function (assert) {
+    this.model = {
+      configured_providers: ["hubspot"],
+      attempts: [
+        {
+          id: 7,
+          provider: "hubspot",
+          object: "ticket",
+          direction: "outbound",
+          outcome: "failed",
+          reason: "failed",
+          failure_reason: "HubSpot rejected the ticket.",
+          synced_later: true,
+          retryable_post: false,
+          created_at: "2026-11-11T08:00:00Z",
+        },
+      ],
+    };
+    await render(
+      <template><CrmSyncActivity @model={{this.model}} /></template>
+    );
+    await click(".crm-sync-activity__info");
+    assert
+      .dom(".crm-sync-activity__details")
+      .includesText("No retry is needed.");
+    assert.dom(".crm-sync-activity__details button").doesNotExist();
   });
 
   test("requires confirmation before retrying an uncertain write", async function (assert) {

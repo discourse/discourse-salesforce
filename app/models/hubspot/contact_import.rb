@@ -26,7 +26,10 @@ module ::Hubspot
         page = @records.store(entries, all_user_records:)
         # A contact that moved to another company can leave its old company unreferenced.
         CompanyImport.remove_unreferenced(@configuration.account, previous_companies)
-        block_given? ? yield(page) : page
+        result = block_given? ? yield(page) : page
+        affected_users = all_user_records ? page.links.pluck(:user_id) : page.changed_user_ids
+        OutboundTopicsFlow.resume_for_authors(affected_users | page.removed_user_ids)
+        result
       end
     end
 
@@ -45,8 +48,11 @@ module ::Hubspot
       reasons
     end
 
-    def unlink_unreturned(started_at, &block)
-      @records.unlink_unreturned(started_at, &block)
+    def unlink_unreturned(started_at)
+      @records.unlink_unreturned(started_at) do |unlinked|
+        OutboundTopicsFlow.resume_for_authors(unlinked.keys)
+        yield unlinked if block_given?
+      end
     end
 
     private

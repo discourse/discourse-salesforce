@@ -440,6 +440,7 @@ export default class CrmSyncActivity extends Component {
                     (or
                       (eq attempt.outcome "success")
                       (eq attempt.reason "skipped_waiting_for_contact")
+                      (eq attempt.reason "skipped_waiting_for_hubspot_contact")
                       (eq attempt.reason "skipped_waiting_for_email")
                     )
                   }}
@@ -482,13 +483,20 @@ export default class CrmSyncActivity extends Component {
                         "salesforce.activity.error"
                       }}:
                     {{/if}}{{this.reason this.selected}}</p>
-                  {{#if this.selected.retryable_post}}
+                  {{#if this.selected.synced_later}}
+                    <p>{{i18n "salesforce.activity.synced_later"}}</p>
+                  {{else if this.selected.retryable_post}}
                     <DButton
                       @action={{this.retryPost}}
                       @label="salesforce.activity.retry_post"
                     />
                   {{/if}}
-                  {{#if this.selected.can_reconcile_case_write}}
+                  {{#if
+                    (or
+                      this.selected.can_reconcile_case_write
+                      this.selected.can_reconcile_ticket_write
+                    )
+                  }}
                     <label for="crm-reconcile-id">{{i18n
                         "salesforce.activity.reconcile_id"
                       }}</label>

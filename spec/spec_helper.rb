@@ -111,6 +111,16 @@ RSpec.shared_context "with hubspot spec helper" do
     ["https://api.hubapi.com/crm/v3", path].compact.join("/")
   end
 
+  def stub_ticket_pipeline
+    stages = [
+      { id: "9", label: "Closed", displayOrder: 2, metadata: { ticketState: "CLOSED" } },
+      { id: "12", label: "New", displayOrder: 1, metadata: { ticketState: "OPEN" } },
+    ]
+    stub_request(:get, hubspot_url("pipelines/tickets")).to_return(
+      body: { results: [{ id: "7", displayOrder: 0, stages: }] }.to_json,
+    )
+  end
+
   def hubspot_contact(id, email, **properties)
     {
       "id" => id.to_s,

@@ -39,6 +39,10 @@ en:
         missing_person_link: "Salesforce could not find the linked record or confirm its deletion. Check the record as a Salesforce administrator. If it was deleted, unlink it in the author’s post menu and retry the sync."
         case_unconfirmed: "Salesforce didn’t confirm whether it saved this post. Check Salesforce for the Case or comment before retrying."
         salesforce_unconfirmed: "Salesforce did not confirm which record was saved. Check the individual retry for this user."
+        hubspot_note_paused: "No sync was queued. Discourse can send this reply when the topic has an available HubSpot ticket."
+        hubspot_ticket_missing: "HubSpot couldn’t find the linked ticket. An admin can restore the ticket in HubSpot and sync again, or unlink it from the topic menu."
+        hubspot_ticket_rejected: "HubSpot rejected the ticket or note. Check that the linked contact is active and that the ticket pipeline has an open stage, then retry."
+        hubspot_write_pending: "HubSpot didn’t confirm whether it saved the ticket or note. Check HubSpot for the post link. Link the existing record or confirm it’s missing before retrying."
         hubspot_unconfirmed: "HubSpot did not confirm the sync result. No specific reason was recorded. Check later attempts to see whether a retry succeeded."
         contact_search_limit: "The contact search reached HubSpot’s result limit before the sync could advance to a later modification time."
         batch_rejected: "HubSpot rejected the batch without identifying a specific error for this contact."
@@ -61,7 +65,7 @@ en:
       loop: "These mappings would keep copying a value back to where it came from: %{path}. Remove one of these mappings or set one of them to keep the existing value."
   site_settings:
     salesforce_leads_enabled: "Enable Salesforce Lead lookups, creation, conversion sync, feed items, and association cleanup. Disable for Salesforce organizations where the integration user cannot access Leads. Contact operations continue and existing Lead links are retained."
-    enable_guided_sync_configuration: "Send Discourse user data to Salesforce or HubSpot using configurable field mappings, group membership, and a refresh schedule."
+    enable_guided_sync_configuration: "Configure how Discourse syncs users and topics with Salesforce or HubSpot."
     crm_segments_enabled: "Let admins define segments of users from pulled CRM data and keep Discourse groups in sync with them. Requires a CRM pull configured through {{setting:enable_guided_sync_configuration}}."
     crm_sync_activity_retention_days: "Number of days to keep CRM sync activity. Unconfirmed Salesforce writes stay in the log until resolved. Set to 0 to keep the full history."
     salesforce_enabled: 'Enable the discourse-salesforce plugin'
@@ -90,7 +94,7 @@ en:
     salesforce_auth_verbose_logging: "Show verbose Salesforce authentication logs in /logs for troubleshooting"
     hubspot_enabled: "Enable the HubSpot integration. Requires {{setting:hubspot_portal_id}} and {{setting:hubspot_access_token}}."
     hubspot_portal_id: "HubSpot portal (hub) ID, found in the HubSpot account settings."
-    hubspot_access_token: "HubSpot service key or private app access token used to authenticate API requests. Requires contact read and write scopes for guided sync."
+    hubspot_access_token: "HubSpot service key or private app access token used to authenticate API requests. Required scopes depend on what you sync."
   salesforce:
     access:
       enable_leads: "Enable Salesforce Leads in the plugin settings to convert Leads for Cases."
@@ -153,7 +157,11 @@ en:
       invalid_response: "Invalid response from Salesforce API"
       invalid_client_credentials: "There was an issue with the Salesforce credentials. Please confirm the validity of the Salesforce consumer key and client secret settings"
   hubspot:
+    unknown_author: "Unknown author"
     access:
+      ticket_access: "HubSpot cannot sync tickets and notes with this token."
+      ticket_pipeline: "HubSpot needs an open stage in the first ticket pipeline."
+      check_pipeline: "Check your ticket pipeline settings in HubSpot."
       grant_scopes: "Add the missing scopes to your HubSpot integration, then check access again."
       check_properties: "Check the integration’s access to these properties in HubSpot, then try again."
       contact_fields_unavailable: "HubSpot denied access to contact properties."
@@ -162,6 +170,10 @@ en:
       unverified: "HubSpot did not report the token’s scopes. Refresh the field list to check access again."
     full_name_property: "Full name (First Name + Last Name)"
     error:
+      ticket_changed: "The ticket is available again or the link has changed. Refresh the topic and sync again."
+      pending_note: "Resolve unconfirmed notes in Sync activity before you unlink this ticket."
+      ticket_sync: "Couldn’t refresh the HubSpot ticket. Check the connection and confirm the ticket is still available."
+      reconcile_conflict: "Check that the sync is still pending and the HubSpot record links to the correct post."
       invalid_property_value: "The value mapped to HubSpot property %{property} is not an allowed option. Correct the mapping and save again."
       connection:
         authentication: "HubSpot authentication failed. Check the access token and confirm that the portal ID matches its account, then retry."

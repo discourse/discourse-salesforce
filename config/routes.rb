@@ -2,15 +2,18 @@
 
 Salesforce::Engine.routes.draw do
   get "/admin/guided-sync/activity" => "/discourse_crm/sync_activity#attempts"
-  post "/admin/guided-sync/activity/:id/reconcile" => "case_reconciliations#create"
+  post "/admin/guided-sync/activity/:id/reconcile" => "/discourse_crm/topic_reconciliations#create"
   post "/admin/guided-sync/activity/:id/retry" => "/discourse_crm/sync_activity#retry_post"
   post "/persons/create" => "persons#create"
   delete "/persons/lead" => "persons#unlink_lead"
   delete "/persons/contact" => "persons#unlink_contact"
+  post "/hubspot/tickets/sync" => "/hubspot/tickets#sync"
+  delete "/hubspot/tickets/:id" => "/hubspot/tickets#destroy"
   post "/cases/sync" => "cases#sync"
   delete "/cases/:id" => "cases#destroy"
   get "/admin/guided-sync/topic-access" => "fields#topic_access"
   get "/admin/guided-sync/fields" => "fields#index"
+  get "/admin/hubspot/topic-access" => "/hubspot/properties#topic_access"
   get "/admin/hubspot/properties" => "/hubspot/properties#index"
   get "/admin/guided-sync/providers/:provider/pull-fields" =>
         "/discourse_crm/sync_configuration#pull_fields"

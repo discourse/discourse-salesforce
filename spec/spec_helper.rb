@@ -16,6 +16,7 @@ RSpec.shared_context "with salesforce spec helper" do
     SiteSetting.salesforce_username = "SALESFORCE_API_USERNAME"
     SiteSetting.salesforce_server_key_contents = "SALESFORCE_PRIVATE_KEY"
 
+    stub_request(:get, "#{api_path}/Case/describe").to_return(body: { fields: [] }.to_json)
     Salesforce::Api.any_instance.stubs(:jwt_assertion).returns("SALESFORCE_PRIVATE_KEY")
     stub_request(:post, "https://login.salesforce.com/services/oauth2/token").with(
       body: {

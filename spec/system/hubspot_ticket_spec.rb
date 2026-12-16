@@ -32,16 +32,16 @@ RSpec.describe "HubSpot ticket status" do
     within(".hubspot-ticket") do
       expect(page).to have_css("summary", exact_text: "Call Ghostbusters!")
       expect(page).to have_no_text("Contact with Discourse Finance")
-      expect(page).to have_css(".hubspot-ticket__segment.is-reached", count: 8)
-      all(".hubspot-ticket__segment-trigger", count: 9)[4].hover
+      expect(page).to have_css(".crm-status__segment.is-reached", count: 8)
+      all(".crm-status__segment-trigger", count: 9)[4].hover
     end
-    find(".hubspot-ticket__stage-preview").hover
-    within(".hubspot-ticket__stage-preview") do
+    find(".crm-status__stage-preview").hover
+    within(".crm-status__stage-preview") do
       expect(page).to have_text("Contact with Discourse Dev")
       expect(page).to have_text("Stage 5 of 9")
     end
-    find(".hubspot-ticket__summary").hover
-    expect(page).to have_no_css(".hubspot-ticket__stage-preview")
+    find(".crm-status__summary").hover
+    expect(page).to have_no_css(".crm-status__stage-preview")
     within(".hubspot-ticket") do
       find("summary").send_keys(:enter)
       expect(page).to have_css("li", count: 9)
@@ -50,10 +50,10 @@ RSpec.describe "HubSpot ticket status" do
       expect(page).to have_no_css("li")
     end
     resize_window(width: 390) do
-      expect(page).to have_no_css(".hubspot-ticket__segment-trigger")
-      expect(page).to have_css(".hubspot-ticket__summary", text: "Stage 8 of 9")
-      find(".hubspot-ticket__summary").click
-      expect(page).to have_css(".hubspot-ticket__list li", count: 9)
+      expect(page).to have_no_css(".crm-status__segment-trigger")
+      expect(page).to have_css(".crm-status__summary", text: "Stage 8 of 9")
+      find(".crm-status__summary").click
+      expect(page).to have_css(".crm-status__list li", count: 9)
     end
   end
 

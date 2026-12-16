@@ -44,6 +44,54 @@ RSpec.describe ::Salesforce::CasesController do
       end
     end
 
+    it "keeps the raw status and shares active statuses in Salesforce order across topic views" do
+      sign_in(admin)
+      record = Fabricate(:salesforce_case, topic:)
+      topic.upsert_custom_fields(::CaseMixin::HAS_SALESFORCE_CASE => true)
+      stub_request(:get, "#{api_path}/Case/#{record.uid}").to_return(
+        body: { CaseNumber: "000123", Status: "WIP" }.to_json,
+      )
+      values = [
+        { active: true, value: "New", label: "New" },
+        { active: false, value: "Old", label: "Old" },
+        { active: true, value: "WIP", label: "Working" },
+        { active: true, value: "Closed", label: "Closed" },
+      ]
+      lookup =
+        stub_request(:get, "#{api_path}/Case/describe").to_return(
+          body: { fields: [{ name: "Status", picklistValues: values }] }.to_json,
+        )
+
+      post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+      synced = response.parsed_body.fetch("case")
+      expect(synced).to include("number" => "000123", "status" => "WIP")
+      expect(synced.fetch("stages").pluck("label")).to eq(%w[New Working Closed])
+      expect(synced["stages"].second["id"]).to eq("WIP")
+
+      get "/t/#{topic.id}.json"
+      expect(response.parsed_body.fetch("salesforce_case")).to eq(synced)
+      expect(lookup).to have_been_requested.once
+    end
+
+    it "still syncs the case when Salesforce cannot return the status list" do
+      sign_in(admin)
+      record = Fabricate(:salesforce_case, topic:)
+      stub_request(:get, "#{api_path}/Case/#{record.uid}").to_return(
+        body: { CaseNumber: "000123", Status: "Escalated" }.to_json,
+      )
+      lookup = stub_request(:get, "#{api_path}/Case/describe").to_return(status: 403, body: "[]")
+
+      post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+
+      post "/salesforce/cases/sync.json", params: { topic_id: topic.id }
+
+      expect(response.parsed_body.fetch("case")).to include(
+        "status" => "Escalated",
+        "stages" => nil,
+      )
+      expect(lookup).to have_been_requested.once
+    end
+
     it "denies moderators by default" do
       sign_in(moderator)
 

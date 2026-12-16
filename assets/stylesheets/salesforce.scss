@@ -73,6 +73,10 @@
 }
 
 .hubspot-ticket {
+  --crm-status-icon-color: var(--crm-hubspot-color, var(--tertiary));
+}
+
+.crm-status {
   display: grid;
   gap: var(--space-3);
   margin-block: var(--space-3);
@@ -98,7 +102,7 @@
     font-weight: bold;
 
     .d-icon {
-      color: var(--crm-hubspot-color, var(--tertiary));
+      color: var(--crm-status-icon-color, var(--tertiary));
       margin-inline-end: var(--space-1);
     }
   }

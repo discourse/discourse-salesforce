@@ -1,7 +1,9 @@
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
 import ConditionalLoadingSpinner from "discourse/components/conditional-loading-spinner";
-import icon from "discourse/helpers/d-icon";
+import { eq } from "discourse/truth-helpers";
+import { i18n } from "discourse-i18n";
+import CrmStatusCard from "./crm-status-card";
 
 export default class PostSalesforceCase extends Component {
   static shouldRender(args) {
@@ -23,33 +25,38 @@ export default class PostSalesforceCase extends Component {
   }
 
   get caseUrl() {
-    return `${this.siteSettings.salesforce_instance_url}/${this.case?.uid}`;
-  }
-
-  get caseNumber() {
-    return `#${this.case?.number}`;
+    const instance = this.siteSettings.salesforce_instance_url.replace(
+      /\/$/,
+      ""
+    );
+    return `${instance}/${this.case.uid}`;
   }
 
   <template>
     <ConditionalLoadingSpinner @condition={{this.loading}}>
       {{#if this.case}}
-        <aside
-          class="quote salesforce-case"
+        <CrmStatusCard
+          class="salesforce-case"
           data-id={{this.case.id}}
           data-topic={{this.topic.id}}
+          @icon="briefcase"
+          @url={{this.caseUrl}}
+          @openLabel={{i18n "salesforce.case.open"}}
+          @statusLabel={{i18n "salesforce.case.status"}}
+          @stages={{this.case.stages}}
+          @currentId={{this.case.status}}
         >
-          <div class="title">
-            {{icon "briefcase" class="case"}}
-            Salesforce Case
-            <a href={{this.caseUrl}}>
-              {{this.caseNumber}}
-            </a>
-          </div>
-          <blockquote>
-            Status:
-            <strong>{{this.case.status}}</strong>
-          </blockquote>
-        </aside>
+          <:title>
+            {{i18n "salesforce.case.title"}}
+            <a href={{this.caseUrl}}>#{{this.case.number}}</a>
+          </:title>
+          <:status as |stage|>
+            {{#unless (eq stage.label this.case.status)}}
+              <span>{{i18n "salesforce.case.status"}}
+                <strong>{{this.case.status}}</strong></span>
+            {{/unless}}
+          </:status>
+        </CrmStatusCard>
       {{/if}}
     </ConditionalLoadingSpinner>
   </template>

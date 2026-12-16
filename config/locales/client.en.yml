@@ -5,12 +5,13 @@ en:
         categories:
           discourse_salesforce: "Discourse Salesforce"
   js:
+    crm:
+      stage_position: "Stage %{position} of %{total}"
     hubspot:
       ticket:
         title: "HubSpot ticket #%{id}"
         open: "Open in HubSpot"
         status: "Ticket status"
-        position: "Stage %{position} of %{total}"
         unavailable: "Ticket status hasn’t synced yet."
         sync: "Sync HubSpot ticket"
         synced: "HubSpot ticket synced"
@@ -466,6 +467,9 @@ en:
         admins: "Admins"
         moderators: "Moderators"
       case:
+        title: "Salesforce Case"
+        open: "Open in Salesforce"
+        status: "Status:"
         unlink: "Unlink Case"
         unlink_confirmation: "Unlink Salesforce case #%{number} from this topic? The case will remain in Salesforce. This also removes the topic’s case and automatic sync tags."
         unlink_success: "Salesforce case unlinked"

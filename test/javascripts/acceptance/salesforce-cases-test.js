@@ -43,10 +43,23 @@ acceptance("Salesforce Cases menu with moderator access", function (needs) {
   needs.settings({
     salesforce_enabled: true,
     salesforce_allow_moderators_to_create_cases: true,
+    salesforce_instance_url: "https://test.my.salesforce.com/",
   });
   needs.pretender((server, helper) => {
     server.post("/salesforce/cases/sync", () =>
-      helper.response({ case: { id: 1, number: "123456", status: "New" } })
+      helper.response({
+        case: {
+          id: 1,
+          uid: "case-id",
+          number: "000123",
+          status: "WIP",
+          stages: [
+            { id: "New", label: "New" },
+            { id: "WIP", label: "Working" },
+            { id: "Closed", label: "Closed" },
+          ],
+        },
+      })
     );
   });
 
@@ -59,6 +72,15 @@ acceptance("Salesforce Cases menu with moderator access", function (needs) {
       .hasText("Create Case", "Moderators can create cases when enabled");
 
     await click(".topic-admin-salesforce-case");
+    const card = "#post_1 .salesforce-case";
+    assert.dom(".salesforce-case").exists({ count: 1 });
+    assert
+      .dom(`${card} .crm-status__title a`)
+      .hasText("#000123")
+      .hasAttribute("href", "https://test.my.salesforce.com/case-id");
+    assert.dom(card).includesText("Status: WIP");
+    assert.dom(`${card} [aria-current="step"]`).hasText("Working");
+    assert.dom(`${card} .is-reached`).exists({ count: 2 });
     await click(".toggle-admin-menu");
 
     assert
@@ -146,7 +168,7 @@ acceptance("Salesforce case unlinking", function (needs) {
     await click("#dialog-holder .btn-default");
 
     assert.false(unlinked, "Cancelling keeps the case linked");
-    assert.dom(".salesforce-case").exists("The case remains linked");
+    assert.dom(".salesforce-case").includesText("Status: New");
   });
 
   test("keeps the case when unlinking fails", async function (assert) {

@@ -67,7 +67,6 @@ pt_BR:
       loop: "Estes mapeamentos ficariam copiando um valor de volta para sua origem: %{path}. Remova um desses mapeamentos ou configure um deles para manter o valor existente."
   site_settings:
     salesforce_leads_enabled: "Ativar pesquisas, criação, sincronização de conversão, itens de feed e limpeza de associações de Leads do Salesforce. Desative para organizações do Salesforce em que o(a) usuário(a) de integração não pode acessar Leads. As operações de Contact continuam e os vínculos de Leads existentes são mantidos."
-    enable_guided_sync_configuration: "Enviar dados de usuários(as) do Discourse para o Salesforce ou HubSpot usando mapeamentos de campos configuráveis, associação a grupos e uma programação de atualização."
     crm_segments_enabled: "Permitir que administradores(as) definam segmentos de usuários(as) a partir de dados importados do CRM e mantenham os grupos do Discourse sincronizados com eles. Requer uma importação do CRM configurada por meio de {{setting:enable_guided_sync_configuration}}."
     crm_sync_activity_retention_days: "Número de dias para manter a atividade de sincronização do CRM. Gravações não confirmadas no Salesforce permanecem no registro até serem resolvidas. Defina como 0 para manter o histórico completo."
     salesforce_enabled: 'Ativar o plug-in discourse-salesforce'
@@ -96,7 +95,6 @@ pt_BR:
     salesforce_auth_verbose_logging: "Mostrar logs de autenticação detalhados do Salesforce em /logs para solucionar problemas"
     hubspot_enabled: "Ativar a integração com o HubSpot. Requer {{setting:hubspot_portal_id}} e {{setting:hubspot_access_token}}."
     hubspot_portal_id: "ID do portal (hub) do HubSpot, encontrado nas configurações da conta do HubSpot."
-    hubspot_access_token: "Chave de serviço do HubSpot ou token de acesso de aplicativo privado usado para autenticar solicitações de API. Requer escopos de leitura e gravação de contatos para a sincronização guiada."
   salesforce:
     access:
       enable_leads: "Ative os leads do Salesforce nas configurações do plugin para converter leads para casos."

@@ -67,7 +67,6 @@ fr:
       loop: "Ces associations recopieraient sans cesse une valeur vers son point de départ : %{path}. Supprimez l'une de ces associations ou configurez-en une pour qu'elle conserve la valeur existante."
   site_settings:
     salesforce_leads_enabled: "Activer la recherche et la création de pistes Salesforce, la synchronisation des conversions, les éléments de fil et le nettoyage des associations. Désactivez cette option pour les organisations Salesforce dont l'utilisateur d'intégration n'a pas accès aux pistes. Les opérations sur les contacts se poursuivent et les liens existants avec les pistes sont conservés."
-    enable_guided_sync_configuration: "Envoyer les données des utilisateurs Discourse vers Salesforce ou HubSpot à l'aide de correspondances de champs configurables, de l'appartenance aux groupes et d'un calendrier d'actualisation."
     crm_segments_enabled: "Permet aux administrateurs de définir des segments d'utilisateurs à partir des données importées du CRM et de garder les groupes Discourse synchronisés avec ces segments. Nécessite une importation depuis le CRM configurée via {{setting:enable_guided_sync_configuration}}."
     crm_sync_activity_retention_days: "Nombre de jours de conservation de l'activité de synchronisation CRM. Les écritures Salesforce non confirmées restent dans le journal jusqu'à leur résolution. Définissez 0 pour conserver tout l'historique."
     salesforce_enabled: 'Activer l''extension discourse-salesforce'
@@ -96,7 +95,6 @@ fr:
     salesforce_auth_verbose_logging: "Afficher les journaux d'authentification Salesforce détaillés pour faciliter le dépannage (chemin : /logs)"
     hubspot_enabled: "Active l'intégration HubSpot. Nécessite {{setting:hubspot_portal_id}} et {{setting:hubspot_access_token}}."
     hubspot_portal_id: "ID du portail (hub) HubSpot, disponible dans les paramètres du compte HubSpot."
-    hubspot_access_token: "Clé de service HubSpot ou jeton d'accès d'application privée utilisé pour authentifier les demandes d'API. La synchronisation guidée nécessite les permissions de lecture et d'écriture des contacts."
   salesforce:
     access:
       enable_leads: "Activez les pistes Salesforce dans les paramètres de l'extension pour convertir les pistes associées aux requêtes."

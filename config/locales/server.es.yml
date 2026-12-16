@@ -67,7 +67,6 @@ es:
       loop: "Estas asignaciones copiarían continuamente un valor de vuelta a su origen: %{path}. Elimina una de estas asignaciones o configura una de ellas para que conserve el valor existente."
   site_settings:
     salesforce_leads_enabled: "Activar la búsqueda, creación, sincronización de conversiones, elementos de noticias y limpieza de asociaciones de Leads de Salesforce. Desactívalo en las organizaciones de Salesforce en las que el usuario de integración no pueda acceder a los Leads. Las operaciones con Contacts continúan y se conservan los vínculos existentes con Leads."
-    enable_guided_sync_configuration: "Enviar datos de usuarios de Discourse a Salesforce o HubSpot mediante asignaciones de campos configurables, pertenencia a grupos y una programación de actualización."
     crm_segments_enabled: "Permitir que los administradores definan segmentos de usuarios a partir de los datos importados del CRM y mantener los grupos de Discourse sincronizados con ellos. Requiere una importación del CRM configurada mediante {{setting:enable_guided_sync_configuration}}."
     crm_sync_activity_retention_days: "Número de días que se conserva la actividad de sincronización del CRM. Las escrituras de Salesforce sin confirmar permanecen en el registro hasta que se resuelven. Establece 0 para conservar todo el historial."
     salesforce_enabled: 'Activar el plugin discourse-salesforce'
@@ -96,7 +95,6 @@ es:
     salesforce_auth_verbose_logging: "Mostrar registros detallados de autenticación de Salesforce en /logs para solucionar problemas"
     hubspot_enabled: "Activar la integración con HubSpot. Requiere {{setting:hubspot_portal_id}} y {{setting:hubspot_access_token}}."
     hubspot_portal_id: "ID del portal (hub) de HubSpot, que se encuentra en los ajustes de la cuenta de HubSpot."
-    hubspot_access_token: "Clave de servicio o token de acceso de aplicación privada de HubSpot que se utiliza para autenticar las solicitudes a la API. Requiere los ámbitos de lectura y escritura de contactos para la sincronización guiada."
   salesforce:
     access:
       enable_leads: "Activa los candidatos de Salesforce en los ajustes del plugin para convertir candidatos en casos."

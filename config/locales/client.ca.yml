@@ -55,6 +55,8 @@ ca:
       case_unlink_allowed_groups:
         admins: "Administradors"
         moderators: "Moderadors"
+      case:
+        status: "Estat:"
       poster_icon:
         contact:
           text: "Contacte"

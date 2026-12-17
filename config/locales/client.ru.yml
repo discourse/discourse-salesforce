@@ -459,6 +459,7 @@ ru:
         admins: "Администраторы"
         moderators: "Модераторы"
       case:
+        status: "Статус:"
         unlink: "Отвязать обращение"
         unlink_confirmation: "Отвязать обращение Salesforce № %{number} от этой темы? Обращение останется в Salesforce. Также из темы будут удалены тег обращения и теги автоматической синхронизации."
         unlink_success: "Обращение Salesforce отвязано"

@@ -443,6 +443,7 @@ pt_BR:
         admins: "Administradores(as):"
         moderators: "Moderadores(as)"
       case:
+        status: "Status:"
         unlink: "Desvincular caso"
         unlink_confirmation: "Desvincular o caso nº %{number} do Salesforce deste tópico? O caso permanecerá no Salesforce. Isso também remove as tags de caso e de sincronização automática do tópico."
         unlink_success: "Caso do Salesforce desvinculado"

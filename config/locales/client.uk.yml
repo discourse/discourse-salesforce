@@ -80,6 +80,8 @@ uk:
       case_unlink_allowed_groups:
         admins: "Адміни"
         moderators: "Модератори"
+      case:
+        status: "Статус:"
       poster_icon:
         contact:
           text: "Контакти"

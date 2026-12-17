@@ -443,6 +443,7 @@ de:
         admins: "Administratoren"
         moderators: "Moderatoren"
       case:
+        status: "Status:"
         unlink: "Fallverknüpfung aufheben"
         unlink_confirmation: "Verknüpfung des Salesforce-Falls Nr. %{number} mit diesem Thema aufheben? Der Fall bleibt in Salesforce erhalten. Dabei werden auch die Fall-Schlagwörter und die Schlagwörter für die automatische Synchronisierung vom Thema entfernt."
         unlink_success: "Verknüpfung mit Salesforce-Fall aufgehoben"

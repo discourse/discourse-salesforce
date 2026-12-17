@@ -88,6 +88,8 @@ ja:
       case_unlink_allowed_groups:
         admins: "管理者"
         moderators: "モデレーター"
+      case:
+        status: "ステータス:"
       lead:
         create: "リードを作成"
       contact:

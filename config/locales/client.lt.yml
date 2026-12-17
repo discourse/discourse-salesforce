@@ -77,6 +77,8 @@ lt:
       case_unlink_allowed_groups:
         admins: "Administratoriai"
         moderators: "Moderatoriai"
+      case:
+        status: "Statusas:"
       poster_icon:
         contact:
           text: "Susisiekite"

@@ -57,6 +57,8 @@ hy:
           weekly: "Շաբաթվա Ընթացքում"
       case_unlink_allowed_groups:
         moderators: "Մոդերատորներ"
+      case:
+        status: "Ստատուս:"
       poster_icon:
         contact:
           text: "Կապ"

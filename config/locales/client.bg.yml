@@ -51,3 +51,5 @@ bg:
       case_unlink_allowed_groups:
         admins: "Админи"
         moderators: "Модератори"
+      case:
+        status: "Статус:"

@@ -443,6 +443,7 @@ fr:
         admins: "Administrateurs "
         moderators: "Modérateurs"
       case:
+        status: "Statut:"
         unlink: "Dissocier la requête"
         unlink_confirmation: "Dissocier la demande Salesforce n° %{number} de ce sujet ? La demande restera dans Salesforce. Cette action supprime également les étiquettes de demande et de synchronisation automatique du sujet."
         unlink_success: "Demande Salesforce dissociée"

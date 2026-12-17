@@ -90,6 +90,8 @@ nl:
       case_unlink_allowed_groups:
         admins: "Beheerders"
         moderators: "Moderators"
+      case:
+        status: "Status:"
       lead:
         create: "Lead maken"
       contact:

@@ -91,6 +91,8 @@ ar:
       case_unlink_allowed_groups:
         admins: "المسؤولون"
         moderators: "المشرفون"
+      case:
+        status: "الحالة:"
       lead:
         create: "إنشاء عميل محتمل"
       contact:

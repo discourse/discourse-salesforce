@@ -58,6 +58,8 @@ gl:
       case_unlink_allowed_groups:
         admins: "Administradores"
         moderators: "Moderadores"
+      case:
+        status: "Estado:"
       poster_icon:
         contact:
           text: "Contacto"

@@ -93,6 +93,8 @@ zh_CN:
       case_unlink_allowed_groups:
         admins: "管理员"
         moderators: "版主"
+      case:
+        status: "状态:"
       lead:
         create: "创建潜在客户"
       contact:

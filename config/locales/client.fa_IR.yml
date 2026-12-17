@@ -73,6 +73,8 @@ fa_IR:
       case_unlink_allowed_groups:
         admins: "مدیران ارشد"
         moderators: "ناظران"
+      case:
+        status: "وضعیت:"
       poster_icon:
         contact:
           text: "تماس"

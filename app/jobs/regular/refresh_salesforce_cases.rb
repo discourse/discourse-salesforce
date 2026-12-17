@@ -23,6 +23,7 @@ module Jobs
       unless rows.is_a?(Array) && rows.size == records.size
         raise ::Salesforce::InvalidApiResponse, "Unexpected Salesforce Case collection response"
       end
+      api.cache_case_stages
       records
         .zip(rows)
         .each { |snapshot, row| apply_result(configuration, snapshot, row, started_at) }

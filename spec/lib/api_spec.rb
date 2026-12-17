@@ -46,6 +46,24 @@ RSpec.describe ::Salesforce::Api do
     expect(lookup).to have_been_requested.times(4)
   end
 
+  it "keeps case statuses with the connection that requested them" do
+    api = described_class.new
+    stub_request(:get, "#{api_path}/Case/describe").to_return do
+      SiteSetting.salesforce_username = "another-user"
+      {
+        body: {
+          fields: [{ name: "Status", picklistValues: [{ active: true, value: "New" }] }],
+        }.to_json,
+      }
+    end
+
+    api.cache_case_stages
+
+    expect(described_class.cached_case_stages).to be_nil
+    SiteSetting.salesforce_username = "SALESFORCE_API_USERNAME"
+    expect(described_class.cached_case_stages).to eq([{ id: "New", label: "New" }])
+  end
+
   it "escapes plus signs in SOQL query parameters" do
     soql = "SELECT Id FROM Contact WHERE Email = 'team+salesforce-discourse-dev-ed@example.com'"
 

@@ -92,8 +92,9 @@ module Salesforce
         api = Api.new
         raise Conflict unless SyncProvider.account == account
         data = api.get("sobjects/#{object}/#{remote_id}")
-        raise Conflict unless SyncProvider.account == account
         raise Conflict unless data.is_a?(Hash) && Associations.matching_id?(data["Id"], remote_id)
+        api.cache_case_stages if post.is_first_post?
+        raise Conflict unless SyncProvider.account == account
         Case.transaction do
           result = post.is_first_post? ? adopt_case!(post, data) : adopt_comment!(post, data)
           CaseDelivery.clear_pending(post)

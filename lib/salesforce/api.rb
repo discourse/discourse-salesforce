@@ -26,6 +26,7 @@ module ::Salesforce
     def initialize
       set_access_token
 
+      @describe_cache_prefix = self.class.describe_cache_prefix
       @session_token = access_token
       @faraday =
         Faraday.new(
@@ -46,8 +47,16 @@ module ::Salesforce
       end
       Rails
         .cache
-        .fetch(describe_cache_key(object), expires_in: WRITABLE_FIELDS_CACHE_TTL, force: refresh) do
+        .fetch(
+          "#{@describe_cache_prefix}:#{object}",
+          expires_in: WRITABLE_FIELDS_CACHE_TTL,
+          force: refresh,
+        ) do
           metadata = get("sobjects/#{object}/describe")
+          unless metadata.is_a?(Hash) && metadata["fields"].is_a?(Array) &&
+                   metadata["fields"].all? { |field| field.is_a?(Hash) }
+            raise InvalidApiResponse, "Invalid Salesforce object description"
+          end
           fields =
             metadata
               .fetch("fields")
@@ -64,6 +73,7 @@ module ::Salesforce
                   "autoNumber",
                 )
               end
+          cache_case_picklist(metadata["fields"]) if object == "Case"
           metadata.slice("queryable", "createable", "updateable").merge("fields" => fields)
         end
     end
@@ -180,7 +190,7 @@ module ::Salesforce
 
       case response.status
       when 200, 201
-        JSON.parse response.body
+        JSON.parse(response.body.to_s)
       when 204
         nil
       else
@@ -211,7 +221,37 @@ module ::Salesforce
       self.class.readable_fields(describe(object, refresh:))
     end
 
-    def describe_cache_key(object)
+    def cache_case_picklist(fields)
+      status = fields.find { |field| field["name"] == "Status" }
+      stages =
+        Array(status&.dig("picklistValues")).filter_map do |entry|
+          next unless entry.is_a?(Hash) && entry["active"] == true
+          value = entry["value"]
+          next unless value.is_a?(String) && value.present?
+
+          label = entry["label"]
+          { id: value, label: label.is_a?(String) && label.present? ? label : value }
+        end
+      # Keep the last known order between syncs without calling Salesforce on topic views.
+      Rails.cache.write("#{@describe_cache_prefix}:CaseStatus", stages, expires_in: 30.days)
+    end
+    private :cache_case_picklist
+
+    def self.cached_case_stages
+      Rails.cache.read("#{describe_cache_prefix}:CaseStatus")
+    end
+
+    def cache_case_stages
+      key = "#{@describe_cache_prefix}:CaseStatus"
+      return if Rails.cache.exist?("#{key}:failed")
+
+      describe("Case", refresh: !Rails.cache.exist?(key))
+    rescue InvalidApiResponse, InvalidCredentials, Faraday::Error, JSON::ParserError
+      # Keep syncing cases without retrying a failed picklist request for every case.
+      Rails.cache.write("#{key}:failed", true, expires_in: 5.minutes)
+    end
+
+    def self.describe_cache_prefix
       connection = [
         RailsMultisite::ConnectionManagement.current_db,
         SiteSetting.salesforce_authorization_server_url,
@@ -219,9 +259,8 @@ module ::Salesforce
         SiteSetting.salesforce_username,
         SiteSetting.salesforce_instance_url,
       ].join(":")
-      "salesforce:describe:v1:#{Digest::SHA256.hexdigest(connection)}:#{object}"
+      "salesforce:describe:v1:#{Digest::SHA256.hexdigest(connection)}"
     end
-    private :describe_cache_key
 
     def set_access_token
       if !self.class.has_credentials?

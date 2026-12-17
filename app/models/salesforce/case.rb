@@ -39,7 +39,10 @@ module ::Salesforce
     def sync!
       api = Salesforce::Api.new
       CaseDelivery.check_account!(topic)
-      apply_status!(api.get("sobjects/Case/#{self.uid}"))
+      data = api.get("sobjects/Case/#{self.uid}")
+      api.cache_case_stages
+      CaseDelivery.check_account!(topic)
+      apply_status!(data)
     end
 
     def apply_status!(data)

@@ -49,9 +49,9 @@ acceptance("HubSpot ticket on a topic", function (needs) {
   test("shows the pipeline once and updates the current stage from the wrench menu", async function (assert) {
     await visit("/t/internationalization-localization/280");
     assert.dom(".hubspot-ticket").exists({ count: 1 });
-    assert.dom("#post_1 .hubspot-ticket__title").hasText("HubSpot ticket #55");
-    assert.dom(".hubspot-ticket__link").hasAttribute("href", ticket.url);
-    assert.dom(".hubspot-ticket__stage.is-reached").exists({ count: 2 });
+    assert.dom("#post_1 .crm-status__title").hasText("HubSpot ticket #55");
+    assert.dom(".crm-status__link").hasAttribute("href", ticket.url);
+    assert.dom(".crm-status__stage.is-reached").exists({ count: 2 });
     assert
       .dom('.hubspot-ticket [aria-current="step"]')
       .hasText("Waiting on us");
@@ -101,7 +101,7 @@ acceptance("Missing HubSpot ticket", function (needs) {
     await click(".toggle-admin-menu");
     await click(".topic-admin-hubspot-ticket");
     assert.dom(".hubspot-ticket").includesText("Reply sync is paused");
-    assert.dom(".hubspot-ticket__stages").doesNotExist();
+    assert.dom(".crm-status__stages").doesNotExist();
     await click(".toggle-admin-menu");
     await click(".unlink-hubspot-ticket");
     assert.dom("#dialog-holder").includesText("#55");

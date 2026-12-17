@@ -49,3 +49,5 @@ th:
       case_unlink_allowed_groups:
         admins: "แอดมิน"
         moderators: "ผู้ดูแลระบบ"
+      case:
+        status: "สถานะ:"

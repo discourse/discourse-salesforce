@@ -49,6 +49,8 @@ be:
       case_unlink_allowed_groups:
         admins: "Адміністратары"
         moderators: "Мадэратары"
+      case:
+        status: "Статус:"
       poster_icon:
         contact:
           text: "кантакт"

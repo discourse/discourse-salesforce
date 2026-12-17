@@ -68,3 +68,5 @@ ug:
       case_unlink_allowed_groups:
         admins: "باشقۇرغۇچى"
         moderators: "رىياسەتچى"
+      case:
+        status: "ھالەت:"

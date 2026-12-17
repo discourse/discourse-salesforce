@@ -89,6 +89,8 @@ it:
       case_unlink_allowed_groups:
         admins: "Amministratori"
         moderators: "Moderatori"
+      case:
+        status: "Stato:"
       lead:
         create: "Crea lead"
       contact:

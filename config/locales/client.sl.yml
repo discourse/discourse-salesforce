@@ -50,3 +50,5 @@ sl:
       case_unlink_allowed_groups:
         admins: "Administratorji"
         moderators: "Moderatorji"
+      case:
+        status: "Stanje:"

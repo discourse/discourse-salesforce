@@ -57,6 +57,8 @@ id:
           trust: "Trust level"
       case_unlink_allowed_groups:
         moderators: "Moderator"
+      case:
+        status: "Status:"
       lead:
         create: "Buat Prospek"
       contact:

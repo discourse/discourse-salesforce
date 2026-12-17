@@ -66,3 +66,5 @@ vi:
       case_unlink_allowed_groups:
         admins: "Quản trị"
         moderators: "Điều hành viên"
+      case:
+        status: "Trạng thái:"

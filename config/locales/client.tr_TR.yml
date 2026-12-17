@@ -90,6 +90,8 @@ tr_TR:
       case_unlink_allowed_groups:
         admins: "Yöneticiler"
         moderators: "Moderatörler"
+      case:
+        status: "Durum:"
       lead:
         create: "Potansiyel Müşteri Oluştur"
         create_success: "Salesforce potansiyel müşterisi senkronize edildi"

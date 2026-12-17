@@ -81,6 +81,8 @@ pl_PL:
       case_unlink_allowed_groups:
         admins: "Administratorzy"
         moderators: "Moderatorzy"
+      case:
+        status: "Status:"
       poster_icon:
         contact:
           text: "Dane kontaktowe"

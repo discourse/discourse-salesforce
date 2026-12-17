@@ -85,6 +85,8 @@ he:
       case_unlink_allowed_groups:
         admins: "מנהלים ראשיים"
         moderators: "מפקחים"
+      case:
+        status: "מצב:"
       lead:
         create: "יצירת ליד"
       contact:

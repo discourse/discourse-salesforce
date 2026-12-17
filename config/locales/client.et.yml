@@ -54,6 +54,8 @@ et:
       case_unlink_allowed_groups:
         admins: "Adminnid"
         moderators: "Moderaatorid"
+      case:
+        status: "Staatus:"
       poster_icon:
         contact:
           text: "Kontakt"

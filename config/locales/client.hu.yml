@@ -75,6 +75,8 @@ hu:
       case_unlink_allowed_groups:
         admins: "Adminisztrátorok"
         moderators: "Moderátorok"
+      case:
+        status: "Állapot:"
       poster_icon:
         contact:
           text: "Kapcsolat"

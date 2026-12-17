@@ -68,6 +68,8 @@ ro:
       case_unlink_allowed_groups:
         admins: "Admini"
         moderators: "Moderatori"
+      case:
+        status: "Stare:"
       poster_icon:
         contact:
           text: "Contact"

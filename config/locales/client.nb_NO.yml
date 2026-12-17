@@ -54,3 +54,5 @@ nb_NO:
       case_unlink_allowed_groups:
         admins: "Adminer"
         moderators: "Moderatorer"
+      case:
+        status: "Status:"

@@ -380,6 +380,7 @@ sv:
         admins: "Administratörer"
         moderators: "Moderatorer"
       case:
+        status: "Status:"
         unlink: "Ta bort kundcasekopplingen"
         unlink_confirmation: "Ta bort länken till Salesforce-kundcase #%{number} från det här ämnet? Kundcaset finns kvar i Salesforce. Det här tar också bort ämnets kundcase- och automatiska synkroniseringstaggar."
         unlink_success: "Länken till Salesforce-kundcaset har tagits bort"

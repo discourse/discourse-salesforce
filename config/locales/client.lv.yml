@@ -49,3 +49,5 @@ lv:
       case_unlink_allowed_groups:
         admins: "Administratori"
         moderators: "Moderātori"
+      case:
+        status: "Statuss:"

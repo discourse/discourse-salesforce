@@ -78,6 +78,8 @@ zh_TW:
       case_unlink_allowed_groups:
         admins: "管理員"
         moderators: "版主"
+      case:
+        status: "狀態:"
       poster_icon:
         contact:
           text: "聯繫"

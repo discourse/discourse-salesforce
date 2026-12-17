@@ -55,3 +55,5 @@ sq:
       case_unlink_allowed_groups:
         admins: "Administratorët"
         moderators: "Moderatorë"
+      case:
+        status: "Status:"

@@ -73,6 +73,8 @@ ur:
       case_unlink_allowed_groups:
         admins: "منتظمین"
         moderators: "نگران"
+      case:
+        status: "حیثیت:"
       poster_icon:
         contact:
           text: "رابطہ"

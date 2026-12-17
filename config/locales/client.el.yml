@@ -74,6 +74,8 @@ el:
       case_unlink_allowed_groups:
         admins: "Διαχειριστές"
         moderators: "Συντονιστές"
+      case:
+        status: "Κατάσταση:"
       poster_icon:
         contact:
           text: "Επικοινωνία"

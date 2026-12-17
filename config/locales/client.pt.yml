@@ -74,6 +74,8 @@ pt:
       case_unlink_allowed_groups:
         admins: "Administradores"
         moderators: "Moderadores"
+      case:
+        status: "Estado:"
       lead:
         create: "Criar Lead"
       contact:

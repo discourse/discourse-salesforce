@@ -69,3 +69,5 @@ sk:
       case_unlink_allowed_groups:
         admins: "Administrátori"
         moderators: "Moderátori"
+      case:
+        status: "Stav:"

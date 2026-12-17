@@ -89,6 +89,8 @@ fi:
       case_unlink_allowed_groups:
         admins: "Ylläpitäjät"
         moderators: "Valvojat"
+      case:
+        status: "Tila:"
       lead:
         create: "Luo liidi"
       contact:

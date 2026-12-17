@@ -50,3 +50,5 @@ bs_BA:
       case_unlink_allowed_groups:
         admins: "Admins"
         moderators: "Moderators"
+      case:
+        status: "Status:"

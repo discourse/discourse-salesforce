@@ -67,6 +67,8 @@ da:
       case_unlink_allowed_groups:
         admins: "Admins"
         moderators: "Moderatorer"
+      case:
+        status: "Status:"
       poster_icon:
         contact:
           text: "Kontakt"

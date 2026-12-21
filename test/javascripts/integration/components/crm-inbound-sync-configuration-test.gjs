@@ -265,6 +265,35 @@ module(
       );
     });
 
+    test("company fields are pull-only and save without a destination", async function (assert) {
+      await render(
+        <template>
+          <CrmInboundSyncConfiguration
+            @targets={{this.targets}}
+            @onSave={{this.save}}
+          />
+        </template>
+      );
+
+      await chooseMenuItem('[data-name="target"]', "hubspot:company");
+      assert
+        .dom(
+          '[data-name="pull_mappings.0.destination"] .form-kit__control-menu-trigger'
+        )
+        .includesText("Only pull, don’t map")
+        .isDisabled("companies cannot populate user fields");
+
+      await click("#crm-editor-save");
+      assert.deepEqual(
+        this.saved.mappings,
+        [
+          { id: 1, object: "company", source: "name" },
+          { id: 2, object: "company", source: "domain" },
+        ],
+        "only stores the selected company fields"
+      );
+    });
+
     test("drops default copies into fields this site cannot fill", async function (assert) {
       pretender.get("/salesforce/admin/hubspot/properties.json", () =>
         json({
@@ -289,7 +318,10 @@ module(
 
       assert
         .dom('[data-name="pull_mappings.0.destination"]')
-        .includesText("Don’t copy", "skips the name set by the login provider");
+        .includesText(
+          "Only pull, don’t map",
+          "skips the name set by the login provider"
+        );
       assert
         .dom('[data-name="pull_mappings.1.destination"]')
         .includesText("Website", "keeps the other defaults");
@@ -320,7 +352,7 @@ module(
       );
       assert
         .dom('[data-name="pull_mappings.0.destination"]')
-        .includesText("Don’t copy", "adjusts the default rows");
+        .includesText("Only pull, don’t map", "adjusts the default rows");
       assert
         .dom(".d-floating-control-bar .btn-default")
         .hasText("Cancel", "offers to cancel rather than discard changes");
@@ -441,7 +473,7 @@ module(
       assert
         .dom('[data-name="pull_mappings.1.destination"]')
         .includesText(
-          "Don’t copy",
+          "Only pull, don’t map",
           "clears a Discourse field that no longer accepts the CRM field"
         );
       await click("#crm-editor-save");

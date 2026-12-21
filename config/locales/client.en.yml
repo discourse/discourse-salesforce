@@ -349,7 +349,7 @@ en:
           flair_properties_help: "Shown when hovering over the flair, with a link to the CRM record."
           choose_flair_properties: "Choose properties"
           flair_groups: "Visible to"
-          flair_groups_help: "Only members of these groups see the flair. Leave empty to show it to everyone, including visitors who are not logged in."
+          flair_groups_help: "Only members of these groups see the flair. Leave empty to show it to admins only."
           flair_deleted_group: "Deleted group #%{id}"
           choose_flair_groups: "Choose groups"
           flair_preview_value: "Example value"

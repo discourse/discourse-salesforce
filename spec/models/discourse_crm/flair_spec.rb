@@ -118,11 +118,13 @@ RSpec.describe DiscourseCrm::Flair do
       expect(flairs(viewer, [outsider.id])).to be_empty
     end
 
-    it "shows a flair without groups to everyone, including anonymous viewers" do
+    it "shows a flair without groups to admins only" do
       segment.update!(flair_group_ids: [])
 
-      expect(flairs(outsider).keys).to contain_exactly(lead_user.id, customer_user.id)
-      expect(flairs(nil).keys).to contain_exactly(lead_user.id, customer_user.id)
+      expect(flairs(Fabricate(:admin)).keys).to contain_exactly(lead_user.id, customer_user.id)
+      expect(flairs(Fabricate(:moderator))).to be_empty
+      expect(flairs(viewer)).to be_empty
+      expect(flairs(nil)).to be_empty
     end
 
     it "shows a flair whose only group was deleted to nobody" do

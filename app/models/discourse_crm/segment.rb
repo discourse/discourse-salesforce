@@ -62,7 +62,8 @@ module DiscourseCrm
     end
 
     def flair_visible_to?(user)
-      flair_group_ids.empty? || (user.present? && user.in_any_groups?(flair_group_ids))
+      return false if user.blank?
+      flair_group_ids.empty? ? user.admin? : user.in_any_groups?(flair_group_ids)
     end
 
     def missing_flair_properties(pulled)

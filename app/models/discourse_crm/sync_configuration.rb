@@ -424,7 +424,6 @@ module DiscourseCrm
     # Segments belong to user pulls and also read the companies a company pull stores, so a
     # company pull re-evaluates the segments of its provider's user pulls.
     def evaluate_segments_later(user_ids: nil)
-      return unless SiteSetting.crm_segments_enabled
       pull_ids =
         if kind == "users"
           [id]

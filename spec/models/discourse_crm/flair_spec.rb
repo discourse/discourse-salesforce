@@ -51,7 +51,6 @@ RSpec.describe DiscourseCrm::Flair do
   end
 
   before do
-    SiteSetting.crm_segments_enabled = true
     Fabricate(
       :crm_record,
       object: "company",
@@ -152,7 +151,7 @@ RSpec.describe DiscourseCrm::Flair do
       expect(DiscourseCrm::RecordLink.where(user_id: lead_user.id)).to be_empty
     end
 
-    it "honours automatic groups and ignores the flair while it is off or segments are disabled" do
+    it "honours automatic groups and ignores the flair while it is off or guided sync is disabled" do
       segment.update!(flair_group_ids: [Group::AUTO_GROUPS[:trust_level_0]])
       Group.user_trust_level_change!(outsider.id, outsider.trust_level)
       expect(flairs(outsider).keys).to contain_exactly(lead_user.id, customer_user.id)
@@ -161,7 +160,7 @@ RSpec.describe DiscourseCrm::Flair do
       expect(flairs(outsider)).to be_empty
 
       segment.update!(flair_enabled: true)
-      SiteSetting.crm_segments_enabled = false
+      SiteSetting.enable_guided_sync_configuration = false
       expect(flairs(outsider)).to be_empty
     end
 

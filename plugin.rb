@@ -170,7 +170,6 @@ after_initialize do
   end
 
   TopicView.on_preload do |topic_view|
-    next unless SiteSetting.crm_segments_enabled
     topic_view.set_preloaded_post_data(
       :crm_flair,
       DiscourseCrm::Flair.for_users(
@@ -197,9 +196,7 @@ after_initialize do
   add_to_serializer(
     :post,
     :crm_flair,
-    include_condition: -> do
-      SiteSetting.crm_segments_enabled && object.user_id.present? && crm_flair_payload.present?
-    end,
+    include_condition: -> { object.user_id.present? && crm_flair_payload.present? },
   ) { crm_flair_payload }
 
   on(:user_removed_from_group) do |user, group, *args|

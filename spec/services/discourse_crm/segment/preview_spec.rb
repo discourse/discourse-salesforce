@@ -36,7 +36,6 @@ RSpec.describe DiscourseCrm::Segment::Preview do
     let(:dependencies) { { guardian: admin.guardian } }
 
     before do
-      SiteSetting.crm_segments_enabled = true
       { matching_user => "CTO", other_user => "Engineer" }.each_with_index do |(user, title), index|
         Fabricate(:crm_record, external_id: "50#{index}", data: { "jobtitle" => title })
         DiscourseCrm::RecordLink.link_many!(

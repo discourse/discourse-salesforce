@@ -49,7 +49,6 @@ RSpec.describe "Define CRM segments" do
   before do
     stub_hubspot_properties(%w[jobtitle])
     stub_hubspot_properties(%w[plan_tier], object: "company")
-    SiteSetting.crm_segments_enabled = true
     Fabricate(
       :crm_record,
       object: "company",

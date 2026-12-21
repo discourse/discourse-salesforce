@@ -40,7 +40,6 @@ RSpec.describe Jobs::DiscourseCrm::PullUser do
   end
 
   it "unlinks a user who can no longer be matched without asking Salesforce, then updates segments" do
-    SiteSetting.crm_segments_enabled = true
     DiscourseCrm::RecordLink.link_many!(
       [
         {

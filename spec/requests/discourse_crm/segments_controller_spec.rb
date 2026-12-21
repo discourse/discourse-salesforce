@@ -45,7 +45,6 @@ RSpec.describe DiscourseCrm::SegmentsController do
   before do
     stub_hubspot_properties(%w[jobtitle])
     stub_hubspot_properties(%w[plan_tier], object: "company")
-    SiteSetting.crm_segments_enabled = true
     sign_in(admin)
   end
 
@@ -188,11 +187,6 @@ RSpec.describe DiscourseCrm::SegmentsController do
 
       sign_in(admin)
       SiteSetting.enable_guided_sync_configuration = false
-      get "/salesforce/admin/guided-sync/segments.json"
-      expect(response.status).to eq(404)
-
-      SiteSetting.enable_guided_sync_configuration = true
-      SiteSetting.crm_segments_enabled = false
       get "/salesforce/admin/guided-sync/segments.json"
       expect(response.status).to eq(404)
       post "/salesforce/admin/guided-sync/segments.json",

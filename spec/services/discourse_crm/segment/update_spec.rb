@@ -52,7 +52,6 @@ RSpec.describe DiscourseCrm::Segment::Update do
       segment.members.create!(user: member)
       old_group.add(member)
       Jobs::DiscourseCrm::EvaluateSegments.clear
-      SiteSetting.crm_segments_enabled = true
     end
 
     context "when the contract is invalid" do

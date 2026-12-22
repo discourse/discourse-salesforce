@@ -170,7 +170,7 @@ after_initialize do
   end
 
   TopicView.on_preload do |topic_view|
-    next unless SiteSetting.crm_segments_enabled
+    next if !enabled? || !SiteSetting.crm_segments_enabled
     topic_view.set_preloaded_post_data(
       :crm_flair,
       DiscourseCrm::Flair.for_users(

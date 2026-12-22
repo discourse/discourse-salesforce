@@ -77,6 +77,13 @@ RSpec.describe PostSerializer do
     expect(serialized_posts(viewer).map { |post| post.key?(:crm_flair) }).to all(eq(false))
   end
 
+  it "leaves the flair out while the plugin is disabled" do
+    SiteSetting.salesforce_enabled = false
+    SiteSetting.hubspot_enabled = false
+
+    expect(serialized_posts(viewer).map { |post| post.key?(:crm_flair) }).to all(eq(false))
+  end
+
   it "loads the flairs of a topic once rather than per post" do
     queries =
       track_sql_queries do

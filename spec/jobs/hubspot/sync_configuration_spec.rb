@@ -16,7 +16,6 @@ RSpec.describe Jobs::Hubspot::SyncConfiguration do
   before do
     Jobs::Hubspot::SyncConfiguration.clear
     Jobs::DiscourseCrm::EvaluateSegments.clear
-    SiteSetting.crm_segments_enabled = true
   end
 
   it "keeps a paged contact unlink and its history atomic across retries" do

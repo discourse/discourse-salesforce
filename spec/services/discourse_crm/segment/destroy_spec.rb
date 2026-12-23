@@ -24,7 +24,6 @@ RSpec.describe DiscourseCrm::Segment::Destroy do
     let(:dependencies) { { guardian: admin.guardian } }
 
     before do
-      SiteSetting.crm_segments_enabled = true
       segment.members.create!(user: member)
       group.add(member)
     end

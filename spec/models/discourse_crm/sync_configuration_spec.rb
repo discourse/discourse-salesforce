@@ -366,7 +366,6 @@ RSpec.describe DiscourseCrm::SyncConfiguration do
     end
 
     it "re-evaluates its active contact pull's segments when a company pull finishes" do
-      SiteSetting.crm_segments_enabled = true
       hubspot = Fabricate(:hubspot_sync_configuration)
       companies = Fabricate(:hubspot_company_pull)
       Jobs::DiscourseCrm::EvaluateSegments.clear

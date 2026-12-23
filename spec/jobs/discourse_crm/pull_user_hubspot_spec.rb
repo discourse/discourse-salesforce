@@ -14,7 +14,6 @@ RSpec.describe Jobs::DiscourseCrm::PullUser do
   before do
     freeze_time Time.utc(2026, 11, 2, 12)
     Jobs::DiscourseCrm::EvaluateSegments.clear
-    SiteSetting.crm_segments_enabled = true
   end
 
   it "records daily quota exhaustion without scheduling another import" do
@@ -212,7 +211,6 @@ RSpec.describe Jobs::DiscourseCrm::PullUser do
   end
 
   it "records and re-evaluates the former and current owners when an individual pull moves a contact" do
-    SiteSetting.crm_segments_enabled = true
     next_owner = Fabricate(:verified_user)
     args = { configuration_id: configuration.id, reason: "change" }
     stub_hubspot_batch_read([hubspot_contact(501, user.email)])

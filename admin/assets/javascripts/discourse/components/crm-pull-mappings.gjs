@@ -118,9 +118,8 @@ export default class CrmPullMappings extends Component {
       {{else}}
         <div class="salesforce-sync-configuration__mapping-headings">
           <span>{{i18n "salesforce.guided_sync.salesforce_field"}}</span>
+          <span>{{i18n "salesforce.guided_sync.discourse_field"}}</span>
           {{#unless @storeOnly}}
-            <span></span>
-            <span>{{i18n "salesforce.guided_sync.discourse_field"}}</span>
             <span>{{i18n "salesforce.guided_sync.pull.existing_value"}}</span>
           {{/unless}}
         </div>
@@ -174,46 +173,47 @@ export default class CrmPullMappings extends Component {
                 @value={{row.source}}
               />
             </collection.Field>
-            {{#unless @storeOnly}}
-              <span class="salesforce-sync-configuration__mapping-arrow">{{dIcon
-                  "arrow-right"
-                }}</span>
+            <span class="salesforce-sync-configuration__mapping-arrow">{{dIcon
+                "arrow-right"
+              }}</span>
+            <collection.Field
+              @description={{if
+                (eq row.moved "destination")
+                (i18n "salesforce.guided_sync.pull.destination_moved")
+              }}
+              @disabled={{@storeOnly}}
+              @name="destination"
+              @onSet={{fn this.setRow "destination"}}
+              @showOptional={{false}}
+              @title={{i18n "salesforce.guided_sync.discourse_field"}}
+              @type="menu"
+              as |field|
+            >
+              <CrmDestinationMenu
+                @control={{field.Control}}
+                @destinations={{this.destinationsFor row.source}}
+                @value={{row.destination}}
+              />
+            </collection.Field>
+            {{#if row.destination}}
               <collection.Field
-                @description={{if
-                  (eq row.moved "destination")
-                  (i18n "salesforce.guided_sync.pull.destination_moved")
-                }}
-                @name="destination"
-                @onSet={{fn this.setRow "destination"}}
-                @title={{i18n "salesforce.guided_sync.discourse_field"}}
-                @type="menu"
+                @name="policy"
+                @onSet={{fn this.setRow "policy"}}
+                @showOptional={{false}}
+                @title={{i18n "salesforce.guided_sync.pull.existing_value"}}
+                @type="select"
                 as |field|
               >
-                <CrmDestinationMenu
-                  @control={{field.Control}}
-                  @destinations={{this.destinationsFor row.source}}
-                  @value={{row.destination}}
-                />
+                <field.Control @includeNone={{false}} as |select|>
+                  <select.Option
+                    @value="overwrite"
+                  >{{this.overwriteLabel}}</select.Option>
+                  <select.Option
+                    @value="keep"
+                  >{{this.keepLabel}}</select.Option>
+                </field.Control>
               </collection.Field>
-              {{#if row.destination}}
-                <collection.Field
-                  @name="policy"
-                  @onSet={{fn this.setRow "policy"}}
-                  @title={{i18n "salesforce.guided_sync.pull.existing_value"}}
-                  @type="select"
-                  as |field|
-                >
-                  <field.Control @includeNone={{false}} as |select|>
-                    <select.Option
-                      @value="overwrite"
-                    >{{this.overwriteLabel}}</select.Option>
-                    <select.Option
-                      @value="keep"
-                    >{{this.keepLabel}}</select.Option>
-                  </field.Control>
-                </collection.Field>
-              {{/if}}
-            {{/unless}}
+            {{/if}}
             <@form.Button
               class="btn-transparent salesforce-sync-configuration__remove"
               data-test-remove-mapping={{row.id}}

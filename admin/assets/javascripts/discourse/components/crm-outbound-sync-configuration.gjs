@@ -687,7 +687,6 @@ export default class CrmOutboundSyncConfiguration extends Component {
               {{else}}
                 <div class="salesforce-sync-configuration__mapping-headings">
                   <span>{{i18n "salesforce.guided_sync.discourse_field"}}</span>
-                  <span></span>
                   <span>{{i18n
                       "salesforce.guided_sync.salesforce_field"
                     }}</span>

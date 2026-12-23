@@ -139,7 +139,7 @@ module DiscourseCrm
           @configuration
             .record_links
             .where(user_id: user_ids)
-            .where.not(user_id: UserEligibility.eligible_users.select(:id))
+            .where.not(user_id: UserEligibility.pull_eligible_users.select(:id))
         unlinked = links.distinct.pluck(:user_id)
         next if unlinked.empty?
         record_ids = links.distinct.pluck(:external_id)
@@ -157,7 +157,7 @@ module DiscourseCrm
       by_email =
         entries.select { |entry| entry.email.present? }.group_by { |entry| entry.email.downcase }
       UserEligibility
-        .eligible_users
+        .pull_eligible_users
         .with_email(by_email.keys)
         .pluck("users.id", "user_emails.email")
         .flat_map do |user_id, email|

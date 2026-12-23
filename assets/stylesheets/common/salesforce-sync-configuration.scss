@@ -75,19 +75,29 @@
 
     @include viewport.from(lg) {
       @include mapping-grid;
+
+      > :first-child {
+        grid-column: span 2;
+      }
     }
   }
 
   &__locked-mapping {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
     padding-block-end: var(--space-4);
     color: var(--primary-medium);
 
-    @include viewport.until(md) {
+    @include viewport.until(lg) {
       margin-block-end: var(--space-4);
       border-block-end: var(--table-border-width) solid
         var(--table-border-color);
+
+      > :last-child {
+        margin-inline-start: auto;
+      }
     }
 
     @include viewport.from(lg) {
@@ -101,30 +111,40 @@
   }
 
   &__mapping-arrow {
-    display: none;
+    display: flex;
     justify-content: center;
     align-items: center;
     color: var(--primary-medium);
     height: 100%;
 
-    @include viewport.from(lg) {
-      display: flex;
+    @include viewport.until(lg) {
+      .salesforce-sync-configuration__mapping-row & {
+        display: none;
+      }
     }
   }
 
   &__mapping-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-items: start;
 
-    @include viewport.until(md) {
+    @include viewport.until(lg) {
       padding-block-end: var(--space-4);
       border-block-end: var(--table-border-width) solid
         var(--table-border-color);
 
-      > * {
-        grid-column: 1;
+      > :first-child {
+        grid-area: 1 / 1;
+
+        .form-kit__container-title {
+          display: flex;
+          align-items: center;
+          inline-size: auto;
+          min-block-size: 2.5rem;
+          margin-inline-end: 3rem;
+        }
       }
     }
 
@@ -137,9 +157,18 @@
     }
   }
 
+  &__mapping-row .form-kit__control-select,
   &__remove {
-    @include viewport.until(md) {
-      grid-column: 2;
+    min-block-size: 2.5rem;
+  }
+
+  &__remove {
+    grid-column: -2 / -1;
+
+    @include viewport.until(lg) {
+      grid-row: 1;
+      justify-self: end;
+      inline-size: 2.5rem;
     }
   }
 

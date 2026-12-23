@@ -250,7 +250,7 @@ en:
           matching_help: "%{provider} records are matched to users by any of their email addresses."
           field_in_use: "Already pulled in another row. Selecting moves it here."
           field_moved: "This field was moved to another row. Choose a different one or remove this row."
-          no_destination: "Don’t copy"
+          no_destination: "Only pull, don’t map"
           filter_destinations: "Filter Discourse fields"
           destination_moved: "This Discourse field was moved to another row. Choose a different one or remove this row."
           destination_groups:

@@ -3,6 +3,29 @@
 require_relative "../../spec_helper"
 
 RSpec.describe DiscourseCrm::UserEligibility do
+  describe ".pull_eligible_users" do
+    it "returns active and staged users who are not suspended, anonymous or system users" do
+      SiteSetting.allow_anonymous_mode = true
+      active = Fabricate(:user)
+      staged = Fabricate(:user, staged: true, active: false)
+      Fabricate(:user, active: false)
+      Fabricate(:user, staged: true, active: false, suspended_till: 1.day.from_now)
+      anonymous = Fabricate(:user, trust_level: 1)
+      AnonymousUser.create!(user: anonymous, master_user: active, active: true)
+
+      expect(described_class.pull_eligible_users).to contain_exactly(active, staged)
+    end
+  end
+
+  describe ".eligible_users" do
+    it "leaves staged users out" do
+      active = Fabricate(:user)
+      Fabricate(:user, staged: true, active: false)
+
+      expect(described_class.eligible_users).to contain_exactly(active)
+    end
+  end
+
   describe ".email_verified?" do
     it "preserves core verification rules without queries when associations are preloaded" do
       confirmed = Fabricate(:user)

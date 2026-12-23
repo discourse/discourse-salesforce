@@ -554,7 +554,7 @@ module DiscourseCrm
       users =
         (
           if inbound?
-            DiscourseCrm::UserEligibility.eligible_users
+            DiscourseCrm::UserEligibility.pull_eligible_users
           else
             DiscourseCrm::UserEligibility.eligible_group_members(group_ids)
           end

@@ -537,6 +537,11 @@ match multiple contacts per user; outbound links select one stable contact. The 
 keeps those directions separate, so an import cannot replace or remove the contact used
 for a push. Imported properties remain in `crm_records`; they do not change user profiles.
 
+Pulls match CRM records by email to active users and to staged users, so people who only
+write in by email get their records, segments, and flair. A staged user is pulled when
+created. Inactive users who are not staged, and suspended, anonymous, and system users, are
+not matched. Pushes never send staged users.
+
 The configuration list, outbound editor, mapping controls, and group controls are shared
 `crm-*` components. The inbound HubSpot editor retains its property-selection UI, with
 both editors using the shared configuration heading.

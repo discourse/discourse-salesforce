@@ -8,7 +8,7 @@ RSpec.describe ::Hubspot::ContactImport do
   let!(:configuration) { Fabricate(:hubspot_sync_configuration) }
   fab!(:user) { Fabricate(:verified_user, email: "ada@example.com") }
   fab!(:other_user) { Fabricate(:verified_user, email: "grace@example.com") }
-  fab!(:staged_user) { Fabricate(:user, staged: true, email: "staged@example.com") }
+  fab!(:staged_user) { Fabricate(:user, staged: true, active: false, email: "staged@example.com") }
 
   let(:scope) { { provider: "hubspot", account: "12345", object: "contact" } }
 
@@ -52,8 +52,9 @@ RSpec.describe ::Hubspot::ContactImport do
   end
 
   describe "#import_page" do
-    it "links eligible users by any of their emails and stores only the selected properties" do
+    it "links active and staged users by any of their emails and stores only the selected properties" do
       UserEmail.create!(user: user, email: "ada.work@example.com")
+      Fabricate(:user, active: false, email: "inactive@example.com")
       contacts = [
         hubspot_contact(
           501,
@@ -66,6 +67,7 @@ RSpec.describe ::Hubspot::ContactImport do
         hubspot_contact(503, "staged@example.com", lifecyclestage: "lead"),
         hubspot_contact(504, "nobody@example.com", lifecyclestage: "lead"),
         hubspot_contact(505, nil, lifecyclestage: "lead"),
+        hubspot_contact(506, "inactive@example.com", lifecyclestage: "lead"),
       ]
 
       described_class.new(configuration).import_page(contacts)
@@ -73,10 +75,12 @@ RSpec.describe ::Hubspot::ContactImport do
       expect(configuration.record_links.pluck(:user_id, :external_id)).to contain_exactly(
         [user.id, "501"],
         [user.id, "502"],
+        [staged_user.id, "503"],
       )
       expect(configuration.records.pluck(:external_id, :data)).to contain_exactly(
         ["501", { "lifecyclestage" => "customer", "jobtitle" => "CTO" }],
         ["502", { "lifecyclestage" => "lead" }],
+        ["503", { "lifecyclestage" => "lead" }],
       )
     end
 

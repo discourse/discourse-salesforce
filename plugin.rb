@@ -99,6 +99,9 @@ after_initialize do
   end
 
   on(:user_created) do |user, opts|
+    if user.staged?
+      DiscourseCrm::ConfigurationScheduler.enqueue_user(user, reason: "join", inbound: true)
+    end
     if SiteSetting.salesforce_enabled && ::Salesforce::Api.has_credentials?
       Jobs.enqueue(:sync_salesforce_user, user_id: user.id)
     end

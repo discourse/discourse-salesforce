@@ -109,6 +109,20 @@ RSpec.describe DiscourseCrm::SegmentEvaluation do
       expect(group.reload.users).to eq([enterprise_user])
     end
 
+    it "adds matching staged users to the segment and its group" do
+      staged_user = Fabricate(:user, staged: true, active: false)
+      segment = Fabricate(:crm_segment, configuration:, group_id: group.id)
+      link(staged_user, "503", company: "acme")
+
+      run_all
+
+      expect(segment.reload.members.pluck(:user_id)).to contain_exactly(
+        enterprise_user.id,
+        staged_user.id,
+      )
+      expect(group.reload.users).to contain_exactly(enterprise_user, staged_user)
+    end
+
     it "drops members whose link is gone and leaves users who are no longer eligible out" do
       segment = Fabricate(:crm_segment, configuration:, group_id: group.id, remove_unmatched: true)
       run_all

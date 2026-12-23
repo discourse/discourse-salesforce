@@ -263,6 +263,21 @@ RSpec.describe Jobs::DiscourseCrm::PullUser do
     expect(configuration.reload.sync_status["error"]).to eq("Hubspot::InvalidApiResponse")
   end
 
+  it "links a staged user's contacts" do
+    staged_user = Fabricate(:user, staged: true, active: false, email: "staged@example.com")
+    stub_hubspot_batch_read([hubspot_contact(501, staged_user.email)])
+
+    described_class.new.execute(
+      configuration_id: configuration.id,
+      user_id: staged_user.id,
+      reason: "join",
+    )
+
+    expect(DiscourseCrm::RecordLink.where(user_id: staged_user.id).pluck(:external_id)).to eq(
+      ["501"],
+    )
+  end
+
   it "skips ineligible users" do
     user.update!(suspended_till: 1.day.from_now)
 

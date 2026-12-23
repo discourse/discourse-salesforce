@@ -3,14 +3,11 @@
 module DiscourseCrm
   class UserEligibility
     def self.eligible_users
-      users = User.activated.human_users.not_staged.not_suspended
-      if SiteSetting.allow_anonymous_mode
-        users =
-          users.where.not(
-            id: User.joins(:anonymous_user_master).where("trust_level >= 1").select(:id),
-          )
-      end
-      users
+      without_anonymous(User.activated.human_users.not_staged.not_suspended)
+    end
+
+    def self.pull_eligible_users
+      without_anonymous(User.human_users.not_suspended.where("users.active OR users.staged"))
     end
 
     def self.eligible_group_members(group_ids)
@@ -30,5 +27,11 @@ module DiscourseCrm
         user.email_tokens.any? { |token| token.confirmed? && token.email == user.email } ||
         user.single_sign_on_record&.external_email&.downcase == user.email
     end
+
+    def self.without_anonymous(users)
+      return users unless SiteSetting.allow_anonymous_mode
+      users.where.not(id: User.joins(:anonymous_user_master).where("trust_level >= 1").select(:id))
+    end
+    private_class_method :without_anonymous
   end
 end

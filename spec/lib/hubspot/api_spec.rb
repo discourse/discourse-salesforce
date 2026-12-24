@@ -86,6 +86,7 @@ RSpec.describe ::Hubspot::Api do
           name: "lifecyclestage",
           label: "Lifecyclestage",
           type: "string",
+          field_type: nil,
           group: "contactinformation",
           options: {
           },

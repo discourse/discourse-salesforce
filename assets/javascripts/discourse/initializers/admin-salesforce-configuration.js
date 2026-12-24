@@ -21,6 +21,10 @@ export default {
           route: "adminPlugins.show.salesforce-configurations",
         },
         {
+          label: "salesforce.card_templates.nav_title",
+          route: "adminPlugins.show.crm-card-templates",
+        },
+        {
           label: "admin.plugins.change_settings_short",
           route: "adminPlugins.show.settings",
         },

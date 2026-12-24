@@ -51,4 +51,9 @@ Discourse::Application.routes.draw do
           "discourse_crm/sync_configuration#index",
         :constraints => AdminConstraint.new
   end
+
+  %w[card-templates card-templates/new card-templates/:id/edit].each do |path|
+    get "/admin/plugins/discourse-salesforce/#{path}" => "discourse_crm/sync_configuration#index",
+        :constraints => AdminConstraint.new
+  end
 end

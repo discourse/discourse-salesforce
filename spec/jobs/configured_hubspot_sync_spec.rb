@@ -670,6 +670,7 @@ RSpec.describe Jobs::Hubspot::PushUser do
       Jobs::DiscourseCrm::SyncOutboundConfiguration.jobs.map { |job| job["args"].first },
     ).to include(hash_including("configuration_id" => configuration.id, "reason" => "scheduled"))
   end
+
   it "syncs false confirmation values to HubSpot single-checkbox properties" do
     confirmation = Fabricate(:user_field, field_type: "confirm")
     user.custom_fields["user_field_#{confirmation.id}"] = "false"
@@ -729,6 +730,7 @@ RSpec.describe Jobs::Hubspot::PushUser do
     expect(configuration.record_link_for(user.id).external_id).to eq("42")
     expect(configuration.reload.sync_status["error"]).to be_nil
   end
+
   it "records an account mismatch without retrying or changing stored links" do
     DiscourseCrm::RecordLink.link!(
       provider: "hubspot",

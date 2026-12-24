@@ -1,2 +1,13 @@
 inherit_gem:
   rubocop-discourse: stree-compat.yml
+
+Discourse/RequestSpecStructure:
+  Enabled: true
+
+Discourse/UseSafeHttpClient:
+  inherit_mode:
+    merge:
+      - Exclude
+  Exclude:
+    - "lib/hubspot/api.rb"
+    - "lib/salesforce/api.rb"

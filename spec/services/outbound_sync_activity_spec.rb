@@ -20,6 +20,7 @@ RSpec.describe DiscourseCrm::OutboundSyncActivity do
 
   context "with Salesforce" do
     let(:activity) { Salesforce::SyncActivity }
+
     fab!(:configuration, :sync_configuration)
 
     include_examples "an outbound activity recorder"
@@ -27,6 +28,7 @@ RSpec.describe DiscourseCrm::OutboundSyncActivity do
 
   context "with HubSpot" do
     let(:activity) { Hubspot::SyncActivity }
+
     fab!(:configuration) do
       Fabricate(
         :sync_configuration,

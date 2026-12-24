@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../spec_helper"
+require_relative "../../spec_helper"
 
 RSpec.describe DiscourseCrm::TopicReconciliationsController do
   include_context "with salesforce spec helper"
@@ -46,19 +46,21 @@ RSpec.describe DiscourseCrm::TopicReconciliationsController do
          as: :json
   end
 
-  context "when authentication switches Salesforce instances" do
-    let(:api_response_body) do
-      { access_token:, instance_url: "https://other.salesforce.com/" }.to_json
-    end
+  describe "#create" do
+    context "when authentication switches Salesforce instances" do
+      let(:api_response_body) do
+        { access_token:, instance_url: "https://other.salesforce.com/" }.to_json
+      end
 
-    it "keeps the pending write without looking up the Case in the new instance" do
-      attempt = uncertain(first_post)
-      resolve(attempt, remote_id: case_id)
+      it "keeps the pending write without looking up the Case in the new instance" do
+        attempt = uncertain(first_post)
+        resolve(attempt, remote_id: case_id)
 
-      expect(response).to have_http_status(:conflict)
-      expect(configuration.connection_changed?).to be(true)
-      expect(a_request(:get, %r{/sobjects/Case/})).not_to have_been_made
-      expect(attempt.reload.pending_case_write).to be_present
+        expect(response).to have_http_status(:conflict)
+        expect(configuration.connection_changed?).to be(true)
+        expect(a_request(:get, %r{/sobjects/Case/})).not_to have_been_made
+        expect(attempt.reload.pending_case_write).to be_present
+      end
     end
   end
 

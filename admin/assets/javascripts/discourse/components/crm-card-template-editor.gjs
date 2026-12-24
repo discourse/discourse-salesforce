@@ -89,13 +89,6 @@ export default class CrmCardTemplateEditor extends Component {
   }
 
   @action
-  hasContent({ heading, subheading, highlight, tags, details }) {
-    return Boolean(
-      heading || subheading || highlight || tags.length || details.length
-    );
-  }
-
-  @action
   moveDetail({ proposedToItems }) {
     this.#clearDetailErrors();
     this.form.set("details", [...proposedToItems]);
@@ -168,7 +161,7 @@ export default class CrmCardTemplateEditor extends Component {
             <form.Field
               @format="large"
               @name="name"
-              @title={{i18n "salesforce.card_templates.name"}}
+              @title={{i18n "salesforce.card_templates.template_name"}}
               @type="input"
               @validation="required"
               as |field|
@@ -301,6 +294,7 @@ export default class CrmCardTemplateEditor extends Component {
                 @format="full"
                 @subtitle={{i18n
                   "salesforce.card_templates.details_description"
+                  maximum=MAX_DETAILS
                 }}
                 @title={{i18n "salesforce.card_templates.details"}}
               >
@@ -366,7 +360,7 @@ export default class CrmCardTemplateEditor extends Component {
       {{#let this.draft as |data|}}
         {{#let (this.sourceFor data.source_id) as |source|}}
           <div class="crm-card-template-editor__preview">
-            <h2>{{i18n "salesforce.card_templates.preview"}}</h2>
+            <h3>{{i18n "salesforce.card_templates.preview"}}</h3>
             <div>{{i18n "salesforce.card_templates.preview_description"}}</div>
             {{#let (this.contactFor source) as |contact|}}
               {{#let (contactCard data source contact) as |card|}}
@@ -390,15 +384,11 @@ export default class CrmCardTemplateEditor extends Component {
                       @label={{card.badge}}
                       @type="info"
                     />
+                  {{else if card.placeholders.badge}}
+                    <div class="crm-contact-card__placeholder"></div>
                   {{/if}}
                 </div>
-                {{#if (this.hasContent card)}}
-                  <CrmContactCard @card={{card}} @preview={{true}} />
-                {{else}}
-                  <span>{{i18n
-                      "salesforce.card_templates.preview_empty"
-                    }}</span>
-                {{/if}}
+                <CrmContactCard @card={{card}} @preview={{true}} />
               {{/let}}
             {{/let}}
           </div>

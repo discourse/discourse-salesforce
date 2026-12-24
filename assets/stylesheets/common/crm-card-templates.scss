@@ -1,0 +1,51 @@
+@use "lib/viewport";
+
+.crm-card-templates {
+  &__groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+}
+
+.crm-card-template-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: start;
+
+  @include viewport.from(lg) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  &__details {
+    @include viewport.until(sm) {
+      display: grid;
+      gap: var(--space-3);
+    }
+  }
+
+  &__preview {
+    container-type: inline-size;
+
+    @include viewport.from(lg) {
+      position: sticky;
+    }
+  }
+
+  &__poster {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block: var(--space-4);
+
+    .crm-contact-card__placeholder {
+      width: clamp(3em, 20cqi, 5em);
+    }
+  }
+
+  &__username {
+    @include ellipsis;
+    font-weight: var(--token-font-weight-semibold);
+  }
+}

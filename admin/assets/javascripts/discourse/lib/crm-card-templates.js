@@ -246,6 +246,14 @@ export function contactCard(template, source, contact) {
 
   return {
     provider: source.provider,
+    placeholders: {
+      badge: !find(template.badge),
+      heading: !find(template.heading),
+      subheading: !find(template.subheading),
+      highlight: !find(template.highlight),
+      tags: !template.tags.some(find),
+      details: !template.details.some(({ property }) => find(property)),
+    },
     badge: show(template.badge),
     heading: show(template.heading),
     subheading: show(template.subheading),

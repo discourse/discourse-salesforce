@@ -39,6 +39,8 @@ end
 require_relative "lib/salesforce/engine"
 
 register_asset "stylesheets/salesforce.scss"
+register_asset "stylesheets/common/crm-card-templates.scss", :admin
+register_asset "stylesheets/common/crm-contact-card.scss", :admin
 register_asset "stylesheets/common/crm-sync-activity.scss", :admin
 register_asset "stylesheets/common/salesforce-sync-configuration.scss", :admin
 

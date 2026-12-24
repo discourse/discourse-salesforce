@@ -1,0 +1,90 @@
+.crm-contact-card {
+  border: 1px solid var(--token-color-border-default);
+  border-radius: var(--d-border-radius);
+  background: var(--secondary);
+  box-shadow: var(--shadow-dropdown);
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  &__heading {
+    font-size: var(--font-up-1);
+    font-weight: var(--token-font-weight-semibold);
+  }
+
+  &__subheading,
+  &__label {
+    color: var(--token-color-text-subtle);
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  &__details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+
+    > :only-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__label {
+    font-size: var(--font-down-1-rem);
+  }
+
+  &__value {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__placeholder {
+    height: 1.25em;
+    border: 1px dashed var(--token-color-border-default);
+    border-radius: var(--d-border-radius);
+
+    &.--heading {
+      width: clamp(6em, 50cqi, 12em);
+    }
+
+    &.--subheading {
+      width: clamp(4em, 35cqi, 9em);
+    }
+
+    .crm-contact-card__header > &,
+    .crm-contact-card__tags & {
+      width: clamp(3em, 20cqi, 5em);
+    }
+
+    .crm-contact-card__details & {
+      width: auto;
+      height: 2.5em;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-block-start: 1px solid var(--token-color-border-default);
+  }
+}

@@ -46,6 +46,7 @@ export default class CrmBadge extends Component {
       @untriggers={{hash mobile=(array "click") desktop=(array "hover")}}
       ...attributes
       {{on "keydown" this.openFromKeyboard}}
+      {{! template-lint-disable no-pointer-down-event-binding }}
       {{on "mousedown" this.keepFocus}}
     >
       <:trigger>

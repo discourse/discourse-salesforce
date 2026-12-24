@@ -148,7 +148,7 @@ end
 #
 # Table name: crm_segments
 #
-#  id                  :bigint           not null, primary key
+#  id                :bigint           not null, primary key
 #  conditions        :jsonb            not null
 #  last_evaluated_at :datetime
 #  name              :string           not null

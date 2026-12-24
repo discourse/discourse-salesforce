@@ -28,6 +28,8 @@ import {
   withStored,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
 
+const INDEX_KEY = "@index";
+
 export default class CrmCardTemplateEditor extends Component {
   @service capabilities;
   @service router;
@@ -326,7 +328,7 @@ export default class CrmCardTemplateEditor extends Component {
                 <DReorderableList
                   class="crm-card-template-editor__details"
                   @items={{data.details}}
-                  @key="@index"
+                  @key={{INDEX_KEY}}
                   @label={{fn this.detailLabel source}}
                   @onMove={{this.moveDetail}}
                   @onRemove={{this.removeDetail}}

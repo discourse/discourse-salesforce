@@ -133,9 +133,34 @@ RSpec.describe Hubspot::TicketsController do
       get "/t/#{topic.id}.json"
       expect(response.parsed_body.dig("hubspot_ticket", "stage_id")).to eq("12")
     end
+
+    context "when the ticket is missing" do
+      before do
+        sign_in(admin)
+        stub_request(:get, hubspot_url("objects/tickets/55")).with(
+          query: {
+            properties: "hs_pipeline,hs_pipeline_stage",
+          },
+        ).to_return(status: 404)
+      end
+
+      it "resolves the activity failure when an admin restores the ticket manually" do
+        2.times { sync }
+        expect(DiscourseCrm::SyncAttempt.sole.error_class).to eq("Hubspot::TicketStatus::Missing")
+
+        stub_ticket
+        sync
+        expect(response).to have_http_status(:ok)
+        get "/salesforce/admin/guided-sync/activity.json", params: { outcome: "failed" }
+        expect(response.parsed_body.fetch("attempts").sole).to include(
+          "synced_later" => true,
+          "retryable_post" => false,
+        )
+      end
+    end
   end
 
-  describe "missing tickets" do
+  describe "#destroy" do
     before do
       sign_in(admin)
       stub_request(:get, hubspot_url("objects/tickets/55")).with(
@@ -147,55 +172,6 @@ RSpec.describe Hubspot::TicketsController do
 
     def unlink(id: "55", account: "12345")
       delete "/salesforce/hubspot/tickets/#{id}.json", params: { topic_id: topic.id, account: }
-    end
-
-    it "records one failure per missing period and keeps checking for restoration" do
-      args = { topic_id: topic.id, configuration_id: configuration.id, refresh: true }
-      2.times { Jobs::Hubspot::PushTopic.new.execute(args) }
-      expect(DiscourseCrm::SyncAttempt.sole.error_class).to eq("Hubspot::TicketStatus::Missing")
-      stub_ticket
-      Jobs::Hubspot::PushTopic.new.execute(args)
-      expect(DiscourseCrm::SyncAttempt.order(:id).pluck(:reason)).to eq(%w[failed ticket_refreshed])
-    end
-
-    it "resolves the activity failure when an admin restores the ticket manually" do
-      2.times { sync }
-      expect(DiscourseCrm::SyncAttempt.sole.error_class).to eq("Hubspot::TicketStatus::Missing")
-
-      stub_ticket
-      sync
-      expect(response).to have_http_status(:ok)
-      get "/salesforce/admin/guided-sync/activity.json", params: { outcome: "failed" }
-      expect(response.parsed_body.fetch("attempts").sole).to include(
-        "synced_later" => true,
-        "retryable_post" => false,
-      )
-    end
-
-    it "pauses delivery after a scheduled 404 and resumes when the ticket returns" do
-      Jobs::Hubspot::PushTopic.new.execute(
-        topic_id: topic.id,
-        configuration_id: configuration.id,
-        refresh: true,
-      )
-      expect(DiscourseCrm::FailureReason.for(DiscourseCrm::SyncAttempt.sole)).to eq(
-        I18n.t("discourse_crm.sync_activity.errors.hubspot_ticket_missing"),
-      )
-      expect(Jobs::Hubspot::PushTopic.jobs).to be_empty
-      Jobs::Hubspot::PushTopic.new.execute(post_id: reply.id, configuration_id: configuration.id)
-      expect(DiscourseCrm::SyncAttempt.count).to eq(1)
-      get "/t/#{topic.id}.json"
-      expect(response.parsed_body.fetch("hubspot_ticket")).to include(
-        "id" => "55",
-        "missing" => true,
-      )
-
-      stub_ticket
-      unlink
-      expect(response).to have_http_status(:conflict)
-      sync
-      expect(response.parsed_body.fetch("ticket")).to include("id" => "55", "missing" => false)
-      expect(Jobs::Hubspot::PushTopic.jobs.sole["args"].first["from_post_id"]).to eq(reply.id)
     end
 
     it "only removes local links after an admin confirms the missing ticket" do

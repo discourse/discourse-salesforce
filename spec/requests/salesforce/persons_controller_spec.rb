@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../spec_helper"
+require_relative "../../spec_helper"
 
 RSpec.describe ::Salesforce::PersonsController do
   include_context "with salesforce spec helper"

@@ -10,12 +10,12 @@ RSpec.describe Jobs::CreateCaseComment do
   fab!(:first_post) { Fabricate(:post, topic: topic) }
   fab!(:post) { Fabricate(:post, topic: topic) }
 
-  it "will not create comment if topic not linked to Salesforce case" do
+  it "does not create comment if topic not linked to Salesforce case" do
     ::Salesforce::CaseComment.any_instance.expects(:create!).never
     described_class.new.execute(post_id: post.id)
   end
 
-  it "will not create comment if post is already linked to one" do
+  it "does not create comment if post is already linked to one" do
     post.custom_fields[::Salesforce::CaseComment::ID_FIELD] = "CASE123"
     post.save_custom_fields
 

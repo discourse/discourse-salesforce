@@ -50,6 +50,7 @@ RSpec.describe Salesforce::RecordImport do
           "ORDER BY SystemModstamp, Id LIMIT 200",
       )
     end
+
     it "treats a short batch as the last page only when Salesforce says the query is done or it is empty" do
       import = described_class.new(configuration)
       response = { totalSize: 2, done: false, records: [record("003A", user.email)] }

@@ -19,31 +19,20 @@ RSpec.describe PostSerializer do
       mappings: [{ "id" => 1, "object" => "contact", "source" => "lifecyclestage" }],
     )
   end
-  let!(:segment) do
+  let!(:card_template) do
     Fabricate(
-      :crm_segment,
+      :crm_card_template,
       configuration:,
-      flair_enabled: true,
-      flair_text_property: "contact.lifecyclestage",
-      flair_group_ids: [viewers.id],
+      badge_property: "contact.lifecyclestage",
+      group_ids: [viewers.id],
     )
   end
+  let!(:segment) { Fabricate(:crm_segment, configuration:, card_template:) }
 
   before do
     SiteSetting.crm_segments_enabled = true
     Fabricate(:crm_record, external_id: "501", data: { "lifecyclestage" => "lead" })
-    DiscourseCrm::RecordLink.link_many!(
-      [
-        {
-          provider: "hubspot",
-          account: "12345",
-          object: "contact",
-          direction: "inbound",
-          user_id: lead_user.id,
-          external_id: "501",
-        },
-      ],
-    )
+    Fabricate(:crm_record_link, user_id: lead_user.id, external_id: "501")
     segment.members.create!(user: lead_user)
   end
 
@@ -56,35 +45,39 @@ RSpec.describe PostSerializer do
     ]
   end
 
-  it "adds the flair of members for viewers in the flair groups" do
+  it "adds the card of members for viewers in the card template's groups" do
     posts = serialized_posts(viewer)
 
-    expect(posts.find { |post| post[:id] == lead_post.id }[:crm_flair]).to eq(
+    expect(posts.find { |post| post[:id] == lead_post.id }[:crm_card]).to eq(
       provider: "hubspot",
       icon: "fab-hubspot",
-      text: "lead",
-      properties: [],
       url: "https://app.hubspot.com/contacts/12345/record/0-1/501",
+      badge: "lead",
+      heading: nil,
+      subheading: nil,
+      highlight: nil,
+      tags: [],
+      details: [],
     )
-    expect(posts.find { |post| post[:id] == other_post.id }).not_to have_key(:crm_flair)
+    expect(posts.find { |post| post[:id] == other_post.id }).not_to have_key(:crm_card)
   end
 
-  it "leaves the flair out for other viewers, anonymous viewers and while segments are disabled" do
-    expect(serialized_posts(outsider).map { |post| post.key?(:crm_flair) }).to all(eq(false))
-    expect(serialized_posts(nil).map { |post| post.key?(:crm_flair) }).to all(eq(false))
+  it "leaves the card out for other viewers, anonymous viewers and while segments are disabled" do
+    expect(serialized_posts(outsider).map { |post| post.key?(:crm_card) }).to all(eq(false))
+    expect(serialized_posts(nil).map { |post| post.key?(:crm_card) }).to all(eq(false))
 
     SiteSetting.crm_segments_enabled = false
-    expect(serialized_posts(viewer).map { |post| post.key?(:crm_flair) }).to all(eq(false))
+    expect(serialized_posts(viewer).map { |post| post.key?(:crm_card) }).to all(eq(false))
   end
 
-  it "leaves the flair out while the plugin is disabled" do
+  it "leaves the card out while the plugin is disabled" do
     SiteSetting.salesforce_enabled = false
     SiteSetting.hubspot_enabled = false
 
-    expect(serialized_posts(viewer).map { |post| post.key?(:crm_flair) }).to all(eq(false))
+    expect(serialized_posts(viewer).map { |post| post.key?(:crm_card) }).to all(eq(false))
   end
 
-  it "loads the flairs of a topic once rather than per post" do
+  it "loads the cards of a topic once rather than per post" do
     queries =
       track_sql_queries do
         topic_view = TopicView.new(topic, viewer)
@@ -95,13 +88,13 @@ RSpec.describe PostSerializer do
     expect(queries.count { |query| query.include?("crm_record_links") }).to eq(1)
   end
 
-  it "builds the flair for a post serialized outside a topic view" do
+  it "builds the card for a post serialized outside a topic view" do
     json = described_class.new(lead_post, scope: Guardian.new(viewer), root: false).as_json
 
-    expect(json[:crm_flair][:text]).to eq("lead")
+    expect(json[:crm_card][:badge]).to eq("lead")
   end
 
-  it "looks the viewer's flair segments up once per request outside a topic view" do
+  it "looks the viewer's card segments up once per request outside a topic view" do
     guardian = Guardian.new(viewer)
     queries =
       track_sql_queries do

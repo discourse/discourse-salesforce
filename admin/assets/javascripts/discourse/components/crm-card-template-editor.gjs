@@ -18,11 +18,14 @@ import CrmCardTemplatePreview from "discourse/plugins/discourse-salesforce/disco
 import {
   badgeProperties,
   emptyContent,
+  highlightProperties,
   loadSource,
   MAX_DETAILS,
   MAX_TAGS,
+  missingProperty,
   saveCardTemplate,
   TEMPLATES_ROUTE,
+  withStored,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
 
 export default class CrmCardTemplateEditor extends Component {
@@ -167,6 +170,7 @@ export default class CrmCardTemplateEditor extends Component {
             </form.Field>
 
             <form.Field
+              @disabled={{if @template.id true}}
               @format="large"
               @name="source_id"
               @onSet={{this.changeSource}}
@@ -196,6 +200,14 @@ export default class CrmCardTemplateEditor extends Component {
             {{#if source.error}}
               <form.Alert @type="error">{{source.error}}</form.Alert>
             {{else if source.loaded}}
+              {{#let (missingProperty data source) as |missing|}}
+                {{#if missing}}
+                  <form.Alert @type="warning">{{i18n
+                      "salesforce.card_templates.property_not_pulled"
+                      property=missing
+                    }}</form.Alert>
+                {{/if}}
+              {{/let}}
               <form.Field
                 @description={{i18n
                   "salesforce.card_templates.badge_description"
@@ -208,7 +220,11 @@ export default class CrmCardTemplateEditor extends Component {
               >
                 <field.Control
                   @labelField="label"
-                  @options={{badgeProperties source}}
+                  @options={{withStored
+                    (badgeProperties source)
+                    source
+                    data.badge
+                  }}
                 />
               </form.Field>
 
@@ -224,7 +240,11 @@ export default class CrmCardTemplateEditor extends Component {
                   >
                     <field.Control
                       @labelField="label"
-                      @options={{source.properties}}
+                      @options={{withStored
+                        source.properties
+                        source
+                        data.heading
+                      }}
                     />
                   </form.Field>
                 </row.Col>
@@ -239,7 +259,11 @@ export default class CrmCardTemplateEditor extends Component {
                   >
                     <field.Control
                       @labelField="label"
-                      @options={{source.properties}}
+                      @options={{withStored
+                        source.properties
+                        source
+                        data.subheading
+                      }}
                     />
                   </form.Field>
                 </row.Col>
@@ -254,7 +278,11 @@ export default class CrmCardTemplateEditor extends Component {
               >
                 <field.Control
                   @labelField="label"
-                  @options={{source.properties}}
+                  @options={{withStored
+                    (highlightProperties source)
+                    source
+                    data.highlight
+                  }}
                 />
               </form.Field>
 
@@ -280,7 +308,7 @@ export default class CrmCardTemplateEditor extends Component {
                     @maximum={{MAX_TAGS}}
                     @multiple={{true}}
                     @onChange={{field.set}}
-                    @options={{source.properties}}
+                    @options={{withStored source.properties source data.tags}}
                     @value={{field.value}}
                   />
                 </field.Control>
@@ -303,7 +331,7 @@ export default class CrmCardTemplateEditor extends Component {
                   @onMove={{this.moveDetail}}
                   @onRemove={{this.removeDetail}}
                 >
-                  <:row as |_item row|>
+                  <:row as |item row|>
                     <form.Object
                       @name={{concat "details." row.index}}
                       as |detail|
@@ -322,7 +350,11 @@ export default class CrmCardTemplateEditor extends Component {
                       >
                         <field.Control
                           @labelField="label"
-                          @options={{source.properties}}
+                          @options={{withStored
+                            source.properties
+                            source
+                            item.property
+                          }}
                         />
                       </detail.Field>
                     </form.Object>

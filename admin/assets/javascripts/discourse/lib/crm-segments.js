@@ -26,10 +26,8 @@ export function createSegment(configurationId) {
     sync_group: true,
     group_id: null,
     remove_unmatched: false,
-    flair_enabled: false,
-    flair_text_property: "",
-    flair_properties: [],
-    flair_group_ids: [],
+    show_card: false,
+    card_template_id: null,
   };
 }
 
@@ -49,10 +47,8 @@ export function segmentForm(segment) {
     sync_group: !!segment.group_id,
     group_id: segment.group_id,
     remove_unmatched: segment.remove_unmatched,
-    flair_enabled: segment.flair_enabled,
-    flair_text_property: segment.flair_text_property || "",
-    flair_properties: segment.flair_properties,
-    flair_group_ids: segment.flair_group_ids,
+    show_card: !!segment.card_template_id,
+    card_template_id: segment.card_template_id,
   };
 }
 
@@ -80,33 +76,32 @@ export function segmentPayload(form) {
     conditions: conditionsPayload(form),
     group_id: form.sync_group ? form.group_id : null,
     remove_unmatched: form.sync_group && form.remove_unmatched,
-    ...flairPayload(form),
-    flair_group_ids: form.flair_group_ids,
+    card_template_id: form.show_card ? form.card_template_id : null,
   };
 }
 
-export function flairPayload(form) {
-  return {
-    flair_enabled: form.flair_enabled,
-    flair_text_property: form.flair_text_property || null,
-    flair_properties: form.flair_properties,
-  };
-}
-
-export function flairGroups(ids, groups) {
-  return ids.map(
-    (id) =>
-      groups.find((group) => String(group.id) === String(id)) || {
-        id,
-        name: i18n(`${PREFIX}.flair_deleted_group`, { id }),
-        deleted: true,
-      }
-  );
+export function loadSegmentChoices() {
+  return ajax(`${URL}.json`);
 }
 
 export function configurationProperties(properties, configurationId) {
   return properties.filter(
     (property) => String(property.configuration_id) === String(configurationId)
+  );
+}
+
+export function propertyOptions(properties, configurationId) {
+  return configurationProperties(properties, configurationId).map(
+    (property) => ({
+      ...property,
+      shortLabel: property.label,
+      label: i18n(`${PREFIX}.property_option`, {
+        object: i18n(`${PREFIX}.objects.${property.object}`, {
+          defaultValue: property.object,
+        }),
+        label: property.label,
+      }),
+    })
   );
 }
 

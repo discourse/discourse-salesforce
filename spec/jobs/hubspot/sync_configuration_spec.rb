@@ -223,9 +223,10 @@ RSpec.describe Jobs::Hubspot::SyncConfiguration do
             name: "lifecyclestage",
             label: "Lifecycle stage",
             type: "enumeration",
+            fieldType: "select",
             options: [{ value: "lead", label: "Lead" }],
           },
-          { name: "jobtitle", label: "Job title", type: "string" },
+          { name: "jobtitle", label: "Job title", type: "string", fieldType: "text" },
         ],
       }.to_json,
     )
@@ -240,11 +241,13 @@ RSpec.describe Jobs::Hubspot::SyncConfiguration do
           "options" => {
             "lead" => "Lead",
           },
+          "type" => "picklist",
         },
         "jobtitle" => {
           "label" => "Job title",
           "options" => {
           },
+          "type" => "text",
         },
       },
     )

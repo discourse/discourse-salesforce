@@ -1,6 +1,10 @@
 @use "lib/viewport";
 
 .crm-card-templates {
+  &__warning {
+    color: var(--danger);
+  }
+
   &__groups {
     display: flex;
     flex-wrap: wrap;

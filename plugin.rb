@@ -39,8 +39,8 @@ end
 require_relative "lib/salesforce/engine"
 
 register_asset "stylesheets/salesforce.scss"
+register_asset "stylesheets/common/crm-contact-card.scss"
 register_asset "stylesheets/common/crm-card-templates.scss", :admin
-register_asset "stylesheets/common/crm-contact-card.scss", :admin
 register_asset "stylesheets/common/crm-sync-activity.scss", :admin
 register_asset "stylesheets/common/salesforce-sync-configuration.scss", :admin
 
@@ -174,35 +174,40 @@ after_initialize do
   TopicView.on_preload do |topic_view|
     next if !enabled? || !SiteSetting.crm_segments_enabled
     topic_view.set_preloaded_post_data(
-      :crm_flair,
-      DiscourseCrm::Flair.for_users(
+      :crm_card,
+      DiscourseCrm::Card.for_users(
         topic_view.posts.map(&:user_id).compact.uniq,
         guardian: topic_view.guardian,
       ),
     )
   end
 
-  add_to_class(:guardian, :crm_flair_segments) do
-    @crm_flair_segments ||= DiscourseCrm::Flair.visible_segments(self)
+  add_to_class(:guardian, :crm_card_segments) do
+    @crm_card_segments ||= DiscourseCrm::Card.visible_segments(self)
   end
 
-  add_to_class(:post_serializer, :crm_flair_payload) do
-    return @crm_flair_payload if defined?(@crm_flair_payload)
-    @crm_flair_payload =
-      if (preloaded = topic_view&.preloaded_post_data(:crm_flair))
+  add_to_class(:guardian, :can_manage_crm_card_templates?) do
+    SiteSetting.crm_segments_enabled && is_admin? &&
+      user.upcoming_change_enabled?(:enable_guided_sync_configuration)
+  end
+
+  add_to_class(:post_serializer, :crm_card_payload) do
+    return @crm_card_payload if defined?(@crm_card_payload)
+    @crm_card_payload =
+      if (preloaded = topic_view&.preloaded_post_data(:crm_card))
         preloaded[object.user_id]
       else
-        DiscourseCrm::Flair.for_users([object.user_id], guardian: scope)[object.user_id]
+        DiscourseCrm::Card.for_users([object.user_id], guardian: scope)[object.user_id]
       end
   end
 
   add_to_serializer(
     :post,
-    :crm_flair,
+    :crm_card,
     include_condition: -> do
-      SiteSetting.crm_segments_enabled && object.user_id.present? && crm_flair_payload.present?
+      SiteSetting.crm_segments_enabled && object.user_id.present? && crm_card_payload.present?
     end,
-  ) { crm_flair_payload }
+  ) { crm_card_payload }
 
   on(:user_removed_from_group) do |user, group, *args|
     DiscourseCrm::ConfigurationScheduler.enqueue_user(user, reason: "change", inbound: false)

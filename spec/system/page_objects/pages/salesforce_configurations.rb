@@ -144,6 +144,15 @@ module PageObjects
         self
       end
 
+      def has_no_configuration?(name)
+        has_no_css?("[data-test-configuration]", text: name)
+      end
+
+      def delete_configuration(name)
+        find("[data-test-configuration]", text: name).find("[data-test-delete-configuration]").click
+        self
+      end
+
       def open_configuration(name)
         find("[data-test-configuration]", text: name).find("[data-test-configure]").click
         self

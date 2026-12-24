@@ -1,12 +1,13 @@
 import { ajax } from "discourse/lib/ajax";
+import { extractError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
-import { fieldLoadError } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
+
+const URL = "/salesforce/admin/guided-sync/card-templates";
+const HIGHLIGHT_TYPES = ["picklist", "boolean"];
 
 export const TEMPLATES_ROUTE = "adminPlugins.show.crm-card-templates";
 export const MAX_TAGS = 5;
 export const MAX_DETAILS = 4;
-
-const DAY = 24 * 60 * 60 * 1000;
 
 const EMPTY_CONTENT = {
   badge: null,
@@ -17,93 +18,67 @@ const EMPTY_CONTENT = {
   details: [],
 };
 
-// Placeholder contacts and templates, reset on reload, until the server provides them.
-// Values are keyed by lowercase field name, which Salesforce and HubSpot largely share.
-const SAMPLE_CONTACTS = [
-  {
-    id: "sample-1",
-    name: "Vanessa Neves",
-    username: "vneves",
-    avatar_template: "/letter_avatar_proxy/v4/letter/v/3ab097/{size}.png",
-    checked: true,
-    date: "2025-01-01",
-    values: {
-      name: "Vanessa Neves",
-      "firstname+lastname": "Vanessa Neves",
-      firstname: "Vanessa",
-      lastname: "Neves",
-      salutation: "Ms.",
-      title: "Project Coordinator",
-      jobtitle: "Project Coordinator",
-      email: "vanessa@example.com",
-      company: "Acme",
-      website: "https://example.com",
-      status: "Working",
-      rating: "Hot",
-      city: "Lisbon",
-      country: "Portugal",
-      numberofemployees: 250,
-    },
-  },
-  {
-    id: "sample-2",
-    name: "Tomasz Lindqvist",
-    username: "tlindqvist",
-    avatar_template: "/letter_avatar_proxy/v4/letter/t/b487fb/{size}.png",
-    checked: false,
-    date: "2024-06-18",
-    values: {
-      name: "Tomasz Lindqvist",
-      "firstname+lastname": "Tomasz Lindqvist",
-      firstname: "Tomasz",
-      lastname: "Lindqvist",
-      salutation: "Mr.",
-      title: "Support Engineer",
-      jobtitle: "Support Engineer",
-      email: "tomasz@example.com",
-      company: "Globex",
-      website: "https://example.org",
-      status: "New",
-      rating: "Cold",
-      city: "Malmö",
-      country: "Sweden",
-      numberofemployees: 40,
-    },
-  },
-];
-
-let nextId = 2;
-let templates;
-
 export async function loadCardTemplates() {
-  const { configurations, groups } = await ajax(
-    "/salesforce/admin/guided-sync/configurations.json"
+  const { card_templates, configurations, groups, properties } = await ajax(
+    `${URL}.json`
   );
-  const sources = configurations
-    .filter(
-      (item) =>
-        item.kind === "users" &&
-        item.direction === "inbound" &&
-        !item.connection_changed
-    )
-    .map(({ id, name, provider, object, mappings }) => ({
+  const sources = cardSources(configurations, properties);
+  return {
+    templates: card_templates
+      .filter((template) =>
+        sources.some(({ id }) => id === template.configuration_id)
+      )
+      .map(cardTemplate),
+    sources,
+    groups,
+  };
+}
+
+export function cardSources(configurations, properties) {
+  return configurations.map(({ id, name, provider }) => {
+    const pulled = properties.filter(
+      (property) => property.configuration_id === id
+    );
+    const objects = new Set(pulled.map(({ object }) => object));
+    return {
       id,
       name,
       provider,
-      object,
-      mappings,
-      properties: [],
-      contacts: SAMPLE_CONTACTS,
-    }));
-  if (!templates && sources.length) {
-    templates = [sampleTemplate(sources[0])];
-  }
+      properties: pulled.map((property) => ({
+        id: property.id,
+        label: objects.size > 1 ? objectLabel(property) : property.label,
+        cardLabel: property.label,
+        type: property.type,
+      })),
+      contacts: [],
+    };
+  });
+}
+
+function objectLabel({ object, label }) {
+  return i18n("salesforce.guided_sync.segments.property_option", {
+    object: i18n(`salesforce.guided_sync.segments.objects.${object}`, {
+      defaultValue: object,
+    }),
+    label,
+  });
+}
+
+export function cardTemplate(template) {
   return {
-    templates: structuredClone(templates ?? []).filter((template) =>
-      sources.some(({ id }) => id === template.source_id)
-    ),
-    sources,
-    groups,
+    id: template.id,
+    name: template.name,
+    source_id: template.configuration_id,
+    group_ids: template.group_ids,
+    badge: template.badge_property,
+    heading: template.heading_property,
+    subheading: template.subheading_property,
+    highlight: template.highlight_property,
+    tags: template.tag_properties,
+    details: template.details.map(({ property }) => ({ property })),
+    updated_at: template.updated_at,
+    segment_count: template.segment_count,
+    missing_properties: template.missing_properties,
   };
 }
 
@@ -114,111 +89,41 @@ export async function withLoadedSource({ template, sources, ...data }) {
   return {
     ...data,
     sources: sources.map((item) => (item.id === source.id ? source : item)),
-    template: clearRemovedProperties(fillSample(template, source), source),
-  };
-}
-
-function clearRemovedProperties(template, { error, properties }) {
-  if (error) {
-    return template;
-  }
-  const exists = (id) => properties.some((property) => property.id === id);
-  const keep = (id) => (exists(id) ? id : null);
-
-  return {
-    ...template,
-    badge: keep(template.badge),
-    heading: keep(template.heading),
-    subheading: keep(template.subheading),
-    highlight: keep(template.highlight),
-    tags: template.tags.filter(exists),
-    details: template.details.map((detail) => ({
-      ...detail,
-      property: keep(detail.property),
-    })),
+    template,
   };
 }
 
 export async function loadSource(source) {
   try {
-    const { fields } = await ajax(
-      `/salesforce/admin/guided-sync/providers/${source.provider}/pull-fields.json`,
-      { data: { object: source.object } }
-    );
-    return {
-      ...source,
-      error: null,
-      loaded: true,
-      properties: source.mappings
-        .map((mapping) => fields.find((field) => field.name === mapping.source))
-        .filter(Boolean)
-        .map((field) => ({
-          id: field.name,
-          label: field.label || field.name,
-          type: propertyType(field),
-        })),
-    };
+    const { samples } = await ajax(`${URL}/samples.json`, {
+      data: { configuration_id: source.id },
+    });
+    return { ...source, error: null, loaded: true, contacts: samples };
   } catch (error) {
-    return { ...source, error: fieldLoadError(error).message };
+    return { ...source, error: extractError(error) };
   }
 }
 
-function propertyType({ field_type, source_type }) {
-  return source_type === "boolean" || field_type === "booleancheckbox"
-    ? "checkbox"
-    : source_type;
+export function saveCardTemplate(id, form) {
+  return ajax(`${URL}${id ? `/${id}` : ""}.json`, {
+    type: id ? "PUT" : "POST",
+    contentType: "application/json",
+    data: JSON.stringify({
+      configuration_id: form.source_id,
+      name: form.name,
+      group_ids: form.group_ids,
+      badge_property: form.badge,
+      heading_property: form.heading,
+      subheading_property: form.subheading,
+      highlight_property: form.highlight,
+      tag_properties: form.tags,
+      details: form.details.map(({ property }) => ({ property })),
+    }),
+  });
 }
 
-function sampleTemplate(source) {
-  return {
-    id: 1,
-    name: "Support team card",
-    source_id: source.id,
-    group_ids: [3],
-    ...emptyContent(),
-    updated_at: new Date(Date.now() - 2 * DAY).toISOString(),
-    sample: true,
-  };
-}
-
-function fillSample({ sample, ...template }, source) {
-  if (!sample) {
-    return template;
-  }
-  const { properties } = source;
-  const find = (...names) =>
-    properties.find(({ id }) => names.includes(id.toLowerCase()))?.id ?? null;
-
-  return {
-    ...template,
-    badge:
-      find("status", "lifecyclestage") ??
-      badgeProperties(source)[0]?.id ??
-      null,
-    heading: find("name", "firstname+lastname") ?? properties[0]?.id ?? null,
-    subheading: find("title", "jobtitle"),
-    tags: properties
-      .slice(MAX_DETAILS, MAX_DETAILS + MAX_TAGS)
-      .map(({ id }) => id),
-    details: properties
-      .slice(0, MAX_DETAILS)
-      .map(({ id }) => ({ property: id })),
-  };
-}
-
-export async function saveCardTemplate(id, form) {
-  const template = {
-    ...structuredClone(form),
-    id: id ?? nextId++,
-    updated_at: new Date().toISOString(),
-  };
-  templates = id
-    ? templates.map((item) => (item.id === id ? template : item))
-    : [...templates, template];
-}
-
-export async function deleteCardTemplate(id) {
-  templates = templates.filter((item) => item.id !== id);
+export function deleteCardTemplate(id) {
+  return ajax(`${URL}/${id}.json`, { type: "DELETE" });
 }
 
 export function createCardTemplate(sourceId) {
@@ -230,29 +135,63 @@ export function emptyContent() {
 }
 
 export function badgeProperties({ properties }) {
-  return properties.filter(({ type }) => type !== "checkbox");
+  return properties.filter(({ type }) => type !== "boolean");
+}
+
+export function highlightProperties({ properties }) {
+  return properties.filter(({ type }) => HIGHLIGHT_TYPES.includes(type));
+}
+
+export function withStored(options, source, value) {
+  const stored = [value]
+    .flat()
+    .filter((id) => id && !options.some((option) => option.id === id));
+  return stored.length
+    ? [...options, ...stored.map((id) => storedProperty(id, source))]
+    : options;
+}
+
+function storedProperty(id, { properties }) {
+  return (
+    properties.find((property) => property.id === id) ?? {
+      id,
+      label: i18n("salesforce.card_templates.missing_property", {
+        property: propertyName(id),
+      }),
+    }
+  );
+}
+
+export function propertyName(id) {
+  return id.split(".").slice(1).join(".");
+}
+
+export function missingProperty(template, { properties }) {
+  const missing = [
+    template.badge,
+    template.heading,
+    template.subheading,
+    template.highlight,
+    ...template.tags,
+    ...template.details.map(({ property }) => property),
+  ].find((id) => id && !properties.some((property) => property.id === id));
+  return missing && propertyName(missing);
 }
 
 export function contactCard(template, source, contact) {
   const find = (id) => source.properties.find((item) => item.id === id);
-  const show = (id) => {
-    const property = find(id);
-    const value = sampleValue(contact, property);
-    if (property?.type === "checkbox") {
-      return value ? property.label : null;
-    }
-    return property ? detailValue(property, value) : null;
-  };
+  const show = (id) => (find(id) && contact?.values[id]) ?? null;
+  const detail = (id) => find(id) && contact?.detail_values[id];
 
   return {
     provider: source.provider,
     placeholders: {
-      badge: !find(template.badge),
-      heading: !find(template.heading),
-      subheading: !find(template.subheading),
-      highlight: !find(template.highlight),
-      tags: !template.tags.some(find),
-      details: !template.details.some(({ property }) => find(property)),
+      badge: !template.badge,
+      heading: !template.heading,
+      subheading: !template.subheading,
+      highlight: !template.highlight,
+      tags: !template.tags.length,
+      details: !template.details.some(({ property }) => property),
     },
     badge: show(template.badge),
     heading: show(template.heading),
@@ -260,33 +199,10 @@ export function contactCard(template, source, contact) {
     highlight: show(template.highlight),
     tags: template.tags.map(show).filter((value) => value !== null),
     details: template.details
-      .filter((detail) => find(detail.property))
-      .map((detail) => ({
-        label: find(detail.property).label,
-        value: detailValue(
-          find(detail.property),
-          sampleValue(contact, find(detail.property))
-        ),
+      .filter(({ property }) => detail(property))
+      .map(({ property }) => ({
+        label: find(property).cardLabel,
+        value: detail(property),
       })),
   };
-}
-
-function sampleValue(contact, property) {
-  switch (property?.type) {
-    case undefined:
-      return null;
-    case "checkbox":
-      return contact.checked;
-    case "date":
-      return contact.date;
-    default:
-      return contact.values[property.id.toLowerCase()] ?? property.label;
-  }
-}
-
-function detailValue({ type }, value) {
-  if (type === "checkbox") {
-    return i18n(value ? "yes_value" : "no_value");
-  }
-  return type === "date" ? moment(value).format("ll") : value;
 }

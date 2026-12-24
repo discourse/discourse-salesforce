@@ -18,6 +18,7 @@ export async function loadConfigurations(siteSettings) {
     segmentConfigurations: segments?.configurations,
     segmentProperties: segments?.properties,
     segmentGroups: segments?.groups,
+    segmentCardTemplates: segments?.card_templates,
   };
 }
 

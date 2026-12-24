@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "salesforce_configurations"
+require_relative "../components/crm_card_template_preview"
 
 module PageObjects
   module Pages
@@ -85,48 +86,46 @@ module PageObjects
         has_css?("[data-test-preview]", text: text)
       end
 
-      def enable_flair
-        form.field("flair_enabled").check
+      def enable_card
+        form.field("show_card").check
         self
       end
 
-      def has_flair_enabled?
-        form.field("flair_enabled").checked?
+      def has_card_enabled?
+        form.field("show_card").checked?
       end
 
-      def choose_flair_text(property_id)
-        form.field("flair_text_property").select(property_id)
+      def choose_card_template(template)
+        form.field("card_template_id").select(template.id)
         self
       end
 
-      def has_flair_text?(property_id)
-        form.field("flair_text_property").has_value?(property_id)
+      def has_card_template?(template)
+        form.field("card_template_id").has_value?(template.id.to_s)
       end
 
-      def choose_flair_property(label)
-        pick_from_multi_select("flair_properties", label)
-      end
-
-      def has_flair_property?(label)
-        has_css?(
-          '[data-name="flair_properties"] .d-multi-select-trigger__selected-item',
-          text: label,
+      def has_card_template_choices?(*templates)
+        has_select?(
+          "card_template_id",
+          options: [
+            I18n.t("js.salesforce.guided_sync.segments.choose_card_template"),
+            *templates.map(&:name),
+          ],
         )
       end
 
-      def choose_flair_group(group)
-        pick_from_multi_select("flair_group_ids", group.name)
-      end
-
-      def has_flair_group?(group)
+      def has_manage_templates_link?
         has_css?(
-          '[data-name="flair_group_ids"] .d-multi-select-trigger__selected-item',
-          text: group.name,
+          "[data-test-manage-templates-link][href='/admin/plugins/discourse-salesforce/card-templates']",
         )
       end
 
-      def has_flair_preview?(text)
-        has_css?("[data-test-flair-preview] .crm-flair__text", exact_text: text)
+      def has_error?(text)
+        has_css?(".crm-segment-form .form-kit__errors-summary-list", text: text)
+      end
+
+      def card_preview
+        PageObjects::Components::CrmCardTemplatePreview.new
       end
 
       def has_condition_value?(index, value)
@@ -166,14 +165,6 @@ module PageObjects
       end
 
       private
-
-      def pick_from_multi_select(field, text)
-        find("[data-name=\"#{field}\"] .d-multi-select-trigger__expand-btn").click
-        find(".d-multi-select__search-input").fill_in(with: text)
-        find(".d-multi-select__result", text: text).click
-        find(".crm-segment-editor__heading").click
-        self
-      end
 
       def form
         PageObjects::Components::FormKit.new(".crm-segment-form")

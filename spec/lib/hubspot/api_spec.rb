@@ -86,7 +86,7 @@ RSpec.describe ::Hubspot::Api do
           name: "lifecyclestage",
           label: "Lifecyclestage",
           type: "string",
-          field_type: nil,
+          field_type: "text",
           group: "contactinformation",
           options: {
           },
@@ -99,7 +99,7 @@ RSpec.describe ::Hubspot::Api do
         expect(a_request(:get, hubspot_url("properties/contacts"))).to have_been_made.twice
       end
 
-      it "maps enumeration options to their labels" do
+      it "maps enumeration options to their labels and keeps the field type" do
         stub_request(:get, hubspot_url("properties/contacts")).to_return(
           body: {
             results: [
@@ -107,15 +107,20 @@ RSpec.describe ::Hubspot::Api do
                 name: "lifecyclestage",
                 label: "Lifecycle stage",
                 type: "enumeration",
+                fieldType: "radio",
                 options: [{ value: "lead", label: "Lead" }, { value: 123, label: "Partner" }],
               },
             ],
           }.to_json,
         )
 
-        expect(api.cached_properties("contact").first[:options]).to eq(
-          "lead" => "Lead",
-          "123" => "Partner",
+        expect(api.cached_properties("contact").first).to include(
+          type: "enumeration",
+          field_type: "radio",
+          options: {
+            "lead" => "Lead",
+            "123" => "Partner",
+          },
         )
       end
 

@@ -62,17 +62,22 @@ const CrmContactCard = <template>
     </div>
     <div class="crm-contact-card__footer" inert={{@preview}}>
       <DButton
+        rel="noopener noreferrer"
+        target="_blank"
         @display="link"
+        @href={{@card.url}}
         @suffixIcon="up-right-from-square"
         @translatedLabel={{i18n
-          "salesforce.crm_flair.open_in"
+          "salesforce.crm_card.open_in"
           provider=(providerLabel @card.provider)
         }}
       />
-      <DButton
-        class="btn-primary btn-small"
-        @label="salesforce.card_templates.view_all_details"
-      />
+      {{#if @preview}}
+        <DButton
+          class="btn-primary btn-small"
+          @label="salesforce.card_templates.view_all_details"
+        />
+      {{/if}}
     </div>
   </div>
 </template>;

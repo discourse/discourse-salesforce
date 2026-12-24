@@ -1,8 +1,8 @@
 import { withPluginApi } from "discourse/lib/plugin-api";
-import CrmPostFlair from "../components/crm-post-flair";
+import CrmPostBadge from "../components/crm-post-badge";
 
 export default {
-  name: "crm-flair",
+  name: "crm-card",
 
   initialize(container) {
     const siteSettings = container.lookup("service:site-settings");
@@ -11,8 +11,8 @@ export default {
     }
 
     withPluginApi((api) => {
-      api.addTrackedPostProperties("crm_flair");
-      api.renderAfterWrapperOutlet("post-meta-data-poster-name", CrmPostFlair);
+      api.addTrackedPostProperties("crm_card");
+      api.renderAfterWrapperOutlet("post-meta-data-poster-name", CrmPostBadge);
     });
   },
 };

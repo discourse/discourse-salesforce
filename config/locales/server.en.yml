@@ -1,6 +1,11 @@
 en:
   discourse_crm:
     deleted_tag: "Deleted tag (#%{id})"
+    card:
+      example_contact: "Example contact"
+      example_value: "Example value"
+      "yes": "Yes"
+      "no": "No"
     sync_activity:
       errors:
         malformed_id: "Invalid Salesforce record ID"
@@ -135,6 +140,9 @@ en:
       records:
         unknown_provider: "\"%{value}\" does not pull records from a CRM"
         unknown_object: "\"%{value}\" is not an object the pull keeps"
+    card_templates:
+      errors:
+        no_pull_configured: "Set up a pull from the CRM before creating card templates."
     segments:
       errors:
         no_pull_configured: "Set up a pull from the CRM before defining segments."
@@ -199,12 +207,30 @@ en:
               taken: "is already targeted by another segment"
             remove_unmatched:
               requires_group: "needs a group to sync to"
-            flair_text_property:
+            card_template_id:
+              invalid: "must be a card template that uses the segment’s pull configuration"
+        discourse_crm/card_template:
+          attributes:
+            base:
+              property_not_pulled: "%{property} is not pulled from the CRM. Add it to the pull or remove it from the template."
+            configuration_id:
+              not_pull: "must be a pull configuration"
+            badge_property:
               invalid: "is not a pulled property"
-            flair_properties:
+            heading_property:
+              invalid: "is not a pulled property"
+            subheading_property:
+              invalid: "is not a pulled property"
+            highlight_property:
+              invalid: "is not a pulled property"
+              not_a_choice: "must be a picklist or checkbox property"
+            tag_properties:
               invalid: "must be a list of pulled properties"
               too_many: "can have at most %{count} properties"
-            flair_group_ids:
+            details:
+              invalid: "must each have one pulled property and a label of at most %{count} characters"
+              too_many: "can have at most %{count} rows"
+            group_ids:
               invalid: "must only name groups that exist"
   dashboard:
     problem:

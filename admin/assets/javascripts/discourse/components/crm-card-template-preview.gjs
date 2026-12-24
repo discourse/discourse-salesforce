@@ -19,18 +19,26 @@ export default class CrmCardTemplatePreview extends Component {
   <template>
     <div class="crm-card-template-editor__preview" ...attributes>
       {{yield}}
-      <div>{{i18n "salesforce.card_templates.preview_description"}}</div>
+      <div>{{i18n
+          (if
+            this.contact.example
+            "salesforce.card_templates.preview_example"
+            "salesforce.card_templates.preview_description"
+          )
+        }}</div>
       {{#let this.contact as |contact|}}
         {{#let (contactCard @template @source contact) as |card|}}
-          <DSelect
-            @clearMode="never"
-            @onChange={{@onChangeContact}}
-            @options={{@source.contacts}}
-            @texts={{hash
-              ariaLabel=(i18n "salesforce.card_templates.preview_contact")
-            }}
-            @value={{contact.id}}
-          />
+          {{#unless contact.example}}
+            <DSelect
+              @clearMode="never"
+              @onChange={{@onChangeContact}}
+              @options={{@source.contacts}}
+              @texts={{hash
+                ariaLabel=(i18n "salesforce.card_templates.preview_contact")
+              }}
+              @value={{contact.id}}
+            />
+          {{/unless}}
           <div class="crm-card-template-editor__poster">
             {{dBoundAvatarTemplate contact.avatar_template "small"}}
             <span

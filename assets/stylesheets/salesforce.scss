@@ -1,3 +1,5 @@
+@use "lib/viewport";
+
 .poster-icon.salesforce svg {
   margin-right: 4px;
 }
@@ -11,64 +13,25 @@
   height: 16px;
 }
 
-.crm-flair,
-.crm-flair__tooltip {
-  --crm-flair-color: var(--tertiary);
+.crm-badge-trigger {
+  min-width: 0;
+  margin-inline-start: var(--space-1);
 
-  &.--hubspot {
-    --crm-flair-color: var(--crm-hubspot-color, light-dark(#ff7a59, #ff9a7f));
+  @include viewport.until(sm) {
+    order: 2;
+    margin-inline-start: 0;
   }
 }
 
-.crm-flair {
-  display: inline-flex;
-  margin-inline-start: var(--space-1);
-  color: var(--crm-flair-color);
-  font-size: var(--font-down-1-rem);
-
-  &__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-
-    .d-icon {
-      color: var(--crm-flair-color);
-    }
+.fk-d-tooltip__content[data-identifier="crm-card"] {
+  .fk-d-tooltip__inner-content {
+    padding: 0;
   }
 
-  &__tooltip {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  &__row {
-    display: flex;
-    flex-direction: column;
-  }
-
-  &__label {
-    color: var(--primary-medium);
-    font-size: var(--font-down-1-rem);
-  }
-
-  &__value {
-    color: var(--primary);
-    overflow-wrap: anywhere;
-  }
-
-  &__link {
-    display: inline-flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: var(--space-1);
-    font-size: var(--font-down-1-rem);
-    color: var(--crm-flair-color);
-
-    .crm-flair__row ~ & {
-      border-top: 1px solid var(--token-color-border-default);
-      padding-block-start: var(--space-2);
-    }
+  .crm-contact-card {
+    width: min(24em, 90vw);
+    border: 0;
+    box-shadow: none;
   }
 }
 

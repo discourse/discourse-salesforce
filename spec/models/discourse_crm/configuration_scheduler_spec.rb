@@ -152,6 +152,21 @@ RSpec.describe DiscourseCrm::ConfigurationScheduler do
       )
     end
 
+    it "matches staged users when they are created" do
+      Jobs::DiscourseCrm::PullUser.clear
+
+      Fabricate(:user)
+      staged_user = Fabricate(:user, staged: true, active: false)
+
+      expect(Jobs::DiscourseCrm::PullUser.jobs.map { |job| job["args"].first }).to contain_exactly(
+        hash_including(
+          "configuration_id" => hubspot.id,
+          "user_id" => staged_user.id,
+          "reason" => "join",
+        ),
+      )
+    end
+
     it "matches users on email changes and sign-ups but not on other profile or group changes" do
       user = Fabricate(:user)
       group = Fabricate(:group)

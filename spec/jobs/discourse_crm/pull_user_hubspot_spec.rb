@@ -14,7 +14,6 @@ RSpec.describe Jobs::DiscourseCrm::PullUser do
   before do
     freeze_time Time.utc(2026, 11, 2, 12)
     Jobs::DiscourseCrm::EvaluateSegments.clear
-    SiteSetting.crm_segments_enabled = true
   end
 
   it "records daily quota exhaustion without scheduling another import" do
@@ -212,7 +211,6 @@ RSpec.describe Jobs::DiscourseCrm::PullUser do
   end
 
   it "records and re-evaluates the former and current owners when an individual pull moves a contact" do
-    SiteSetting.crm_segments_enabled = true
     next_owner = Fabricate(:verified_user)
     args = { configuration_id: configuration.id, reason: "change" }
     stub_hubspot_batch_read([hubspot_contact(501, user.email)])
@@ -263,6 +261,21 @@ RSpec.describe Jobs::DiscourseCrm::PullUser do
     }.to raise_error(Hubspot::InvalidApiResponse)
 
     expect(configuration.reload.sync_status["error"]).to eq("Hubspot::InvalidApiResponse")
+  end
+
+  it "links a staged user's contacts" do
+    staged_user = Fabricate(:user, staged: true, active: false, email: "staged@example.com")
+    stub_hubspot_batch_read([hubspot_contact(501, staged_user.email)])
+
+    described_class.new.execute(
+      configuration_id: configuration.id,
+      user_id: staged_user.id,
+      reason: "join",
+    )
+
+    expect(DiscourseCrm::RecordLink.where(user_id: staged_user.id).pluck(:external_id)).to eq(
+      ["501"],
+    )
   end
 
   it "skips ineligible users" do

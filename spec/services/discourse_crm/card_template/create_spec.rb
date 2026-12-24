@@ -53,18 +53,10 @@ RSpec.describe DiscourseCrm::CardTemplate::Create do
     end
     let(:dependencies) { { guardian: admin.guardian } }
 
-    before { SiteSetting.crm_segments_enabled = true }
-
     context "when the contract is invalid" do
       let(:params) { super().merge(name: "") }
 
       it { is_expected.to fail_a_contract }
-    end
-
-    context "when segments are disabled" do
-      before { SiteSetting.crm_segments_enabled = false }
-
-      it { is_expected.to fail_a_policy(:can_manage) }
     end
 
     context "when guided sync configuration is disabled" do

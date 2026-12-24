@@ -3,7 +3,7 @@
 module DiscourseCrm
   class Card
     def self.visible_segments(guardian)
-      return [] unless SiteSetting.crm_segments_enabled
+      return [] unless SyncConfiguration.enabled?
       Segment
         .with_card
         .joins(:configuration)

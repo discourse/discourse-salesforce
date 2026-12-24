@@ -4,7 +4,7 @@ module Jobs
   module DiscourseCrm
     class EvaluateSegments < ::Jobs::Base
       def execute(args)
-        return unless SiteSetting.crm_segments_enabled && ::DiscourseCrm::SyncConfiguration.enabled?
+        return unless ::DiscourseCrm::SyncConfiguration.enabled?
         configuration_id = args[:configuration_id]
         if args[:user_ids]
           ::DiscourseCrm::SegmentEvaluation.run_for_users(

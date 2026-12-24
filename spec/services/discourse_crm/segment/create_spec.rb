@@ -47,10 +47,7 @@ RSpec.describe DiscourseCrm::Segment::Create do
     end
     let(:dependencies) { { guardian: admin.guardian } }
 
-    before do
-      Jobs::DiscourseCrm::EvaluateSegments.clear
-      SiteSetting.crm_segments_enabled = true
-    end
+    before { Jobs::DiscourseCrm::EvaluateSegments.clear }
 
     context "when the contract is invalid" do
       let(:params) { super().merge(name: "") }
@@ -58,8 +55,8 @@ RSpec.describe DiscourseCrm::Segment::Create do
       it { is_expected.to fail_a_contract }
     end
 
-    context "when segments are disabled" do
-      before { SiteSetting.crm_segments_enabled = false }
+    context "when guided sync is disabled" do
+      before { SiteSetting.enable_guided_sync_configuration = false }
 
       it { is_expected.to fail_a_policy(:can_manage) }
     end

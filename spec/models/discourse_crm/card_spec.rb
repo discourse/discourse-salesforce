@@ -118,7 +118,6 @@ RSpec.describe DiscourseCrm::Card do
   end
 
   before do
-    SiteSetting.crm_segments_enabled = true
     segment.members.create!(user: lead_user)
     segment.members.create!(user: customer_user)
   end
@@ -196,8 +195,8 @@ RSpec.describe DiscourseCrm::Card do
       expect(cards(viewer)).to be_empty
     end
 
-    it "shows nothing while segments are disabled" do
-      SiteSetting.crm_segments_enabled = false
+    it "shows nothing while guided sync is disabled" do
+      SiteSetting.enable_guided_sync_configuration = false
 
       expect(cards(viewer)).to be_empty
     end

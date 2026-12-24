@@ -28,7 +28,6 @@ RSpec.describe DiscourseCrm::CardTemplate::ListSamples do
     end
 
     before do
-      SiteSetting.crm_segments_enabled = true
       Fabricate(:crm_record, object: "company", external_id: "acme", data: { "name" => "Acme" })
       contacts.each do |user, external_id, data|
         Fabricate(:crm_record, external_id:, company_external_id: "acme", data:)
@@ -96,6 +95,16 @@ RSpec.describe DiscourseCrm::CardTemplate::ListSamples do
         stub_const(described_class, :SAMPLE_LIMIT, 1) do
           expect(result[:samples].map(&:user)).to eq([lead_user])
         end
+      end
+    end
+
+    context "when a linked user is staged" do
+      fab!(:staged_user) { Fabricate(:user, staged: true, active: false) }
+
+      let(:contacts) { [[staged_user, "503", { "lifecyclestage" => "lead" }]] }
+
+      it "samples the staged user" do
+        expect(result[:samples].map(&:user)).to eq([staged_user])
       end
     end
 

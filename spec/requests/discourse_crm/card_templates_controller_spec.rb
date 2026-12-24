@@ -19,10 +19,7 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
     }
   end
 
-  before do
-    SiteSetting.crm_segments_enabled = true
-    sign_in(admin)
-  end
+  before { sign_in(admin) }
 
   describe "#index" do
     it "lists card templates with their state, the groups that can see them, the pull configurations and their properties" do
@@ -115,11 +112,6 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
 
       sign_in(admin)
       SiteSetting.enable_guided_sync_configuration = false
-      get "/salesforce/admin/guided-sync/card-templates.json"
-      expect(response.status).to eq(404)
-
-      SiteSetting.enable_guided_sync_configuration = true
-      SiteSetting.crm_segments_enabled = false
       get "/salesforce/admin/guided-sync/card-templates.json"
       expect(response.status).to eq(404)
       post "/salesforce/admin/guided-sync/card-templates.json",

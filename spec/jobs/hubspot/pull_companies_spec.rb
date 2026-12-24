@@ -89,7 +89,6 @@ RSpec.describe Jobs::Hubspot::PullCompanies do
   end
 
   it "refreshes only the companies a user pull asks for, reports to that user and updates every linked user's segments" do
-    SiteSetting.crm_segments_enabled = true
     contact_pull = Fabricate(:hubspot_sync_configuration)
     Jobs::DiscourseCrm::EvaluateSegments.clear
     configuration.update!(schedule: "manual")

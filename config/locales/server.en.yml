@@ -71,7 +71,6 @@ en:
   site_settings:
     salesforce_leads_enabled: "Enable Salesforce Lead lookups, creation, conversion sync, feed items, and association cleanup. Disable for Salesforce organizations where the integration user cannot access Leads. Contact operations continue and existing Lead links are retained."
     enable_guided_sync_configuration: "Configure how Discourse syncs users and topics with Salesforce or HubSpot."
-    crm_segments_enabled: "Let admins define segments of users from pulled CRM data and keep Discourse groups in sync with them. Requires a CRM pull configured through {{setting:enable_guided_sync_configuration}}."
     crm_sync_activity_retention_days: "Number of days to keep CRM sync activity. Unconfirmed Salesforce writes stay in the log until resolved. Set to 0 to keep the full history."
     salesforce_enabled: 'Enable the discourse-salesforce plugin'
     salesforce_login_enabled: 'Enable Salesforce Social Login'

@@ -30,7 +30,6 @@ RSpec.describe PostSerializer do
   let!(:segment) { Fabricate(:crm_segment, configuration:, card_template:) }
 
   before do
-    SiteSetting.crm_segments_enabled = true
     Fabricate(:crm_record, external_id: "501", data: { "lifecyclestage" => "lead" })
     Fabricate(:crm_record_link, user_id: lead_user.id, external_id: "501")
     segment.members.create!(user: lead_user)
@@ -62,11 +61,11 @@ RSpec.describe PostSerializer do
     expect(posts.find { |post| post[:id] == other_post.id }).not_to have_key(:crm_card)
   end
 
-  it "leaves the card out for other viewers, anonymous viewers and while segments are disabled" do
+  it "leaves the card out for other viewers, anonymous viewers and while guided sync is disabled" do
     expect(serialized_posts(outsider).map { |post| post.key?(:crm_card) }).to all(eq(false))
     expect(serialized_posts(nil).map { |post| post.key?(:crm_card) }).to all(eq(false))
 
-    SiteSetting.crm_segments_enabled = false
+    SiteSetting.enable_guided_sync_configuration = false
     expect(serialized_posts(viewer).map { |post| post.key?(:crm_card) }).to all(eq(false))
   end
 

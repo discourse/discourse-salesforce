@@ -29,7 +29,7 @@ module DiscourseCrm
 
     def fetch_users(configuration:)
       DiscourseCrm::UserEligibility
-        .eligible_users
+        .pull_eligible_users
         .where(id: configuration.record_links.select(:user_id))
         .order(:id)
         .limit(SAMPLE_LIMIT)

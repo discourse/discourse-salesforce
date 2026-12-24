@@ -17,7 +17,7 @@ module DiscourseCrm
     private
 
     def can_manage(guardian:)
-      SiteSetting.crm_segments_enabled && guardian.is_admin? &&
+      guardian.is_admin? &&
         guardian.user.upcoming_change_enabled?(:enable_guided_sync_configuration)
     end
 

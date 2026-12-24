@@ -55,10 +55,6 @@ export default class CrmSyncConfigurations extends Component {
     return this.pullTargets.filter((target) => !target.configured);
   }
 
-  get segmentsEnabled() {
-    return this.args.segments !== undefined;
-  }
-
   get canDefineSegments() {
     return this.args.segmentConfigurations?.length > 0;
   }
@@ -103,9 +99,7 @@ export default class CrmSyncConfigurations extends Component {
             ? "salesforce.guided_sync.pull.already_configured"
             : null,
       },
-    ];
-    if (this.segmentsEnabled) {
-      options.push({
+      {
         id: "segment",
         label: "salesforce.guided_sync.segments.add",
         action: () => this.#startNew(this.addSegment),
@@ -113,8 +107,8 @@ export default class CrmSyncConfigurations extends Component {
         title: this.canDefineSegments
           ? null
           : "salesforce.guided_sync.segments.requires_pull",
-      });
-    }
+      },
+    ];
     if (this.args.topicTargets?.length) {
       options.push({
         id: "posts",
@@ -514,26 +508,24 @@ export default class CrmSyncConfigurations extends Component {
                 />
               </:buttons>
             </AdminSectionLandingItem>
-            {{#if this.segmentsEnabled}}
-              <AdminSectionLandingItem
-                @descriptionLabel="salesforce.guided_sync.segments.card_description"
-                @icon="arrow-right-arrow-left"
-                @titleLabel="salesforce.guided_sync.segments.card_title"
-              >
-                <:buttons as |buttons|>
-                  <buttons.Primary
-                    data-test-define-segment
-                    @action={{this.addSegment}}
-                    @disabled={{not this.canDefineSegments}}
-                    @label="salesforce.guided_sync.segments.add"
-                    @title={{unless
-                      this.canDefineSegments
-                      "salesforce.guided_sync.segments.requires_pull"
-                    }}
-                  />
-                </:buttons>
-              </AdminSectionLandingItem>
-            {{/if}}
+            <AdminSectionLandingItem
+              @descriptionLabel="salesforce.guided_sync.segments.card_description"
+              @icon="arrow-right-arrow-left"
+              @titleLabel="salesforce.guided_sync.segments.card_title"
+            >
+              <:buttons as |buttons|>
+                <buttons.Primary
+                  data-test-define-segment
+                  @action={{this.addSegment}}
+                  @disabled={{not this.canDefineSegments}}
+                  @label="salesforce.guided_sync.segments.add"
+                  @title={{unless
+                    this.canDefineSegments
+                    "salesforce.guided_sync.segments.requires_pull"
+                  }}
+                />
+              </:buttons>
+            </AdminSectionLandingItem>
             {{#if @topicTargets.length}}
               <AdminSectionLandingItem
                 @descriptionLabel="salesforce.guided_sync.crm_posts_description"

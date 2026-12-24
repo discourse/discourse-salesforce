@@ -20,8 +20,6 @@ RSpec.describe DiscourseCrm::CardTemplate::Destroy do
     let(:params) { { card_template_id: card_template.id } }
     let(:dependencies) { { guardian: admin.guardian } }
 
-    before { SiteSetting.crm_segments_enabled = true }
-
     context "when the contract is invalid" do
       let(:params) { { card_template_id: nil } }
 

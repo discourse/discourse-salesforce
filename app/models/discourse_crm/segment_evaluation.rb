@@ -80,7 +80,7 @@ module DiscourseCrm
     end
 
     def eligible_ids(user_ids)
-      UserEligibility.eligible_users.where(id: user_ids).order(:id).pluck(:id)
+      UserEligibility.pull_eligible_users.where(id: user_ids).order(:id).pluck(:id)
     end
 
     def records_by_user(user_ids)

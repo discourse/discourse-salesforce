@@ -101,6 +101,9 @@ after_initialize do
   end
 
   on(:user_created) do |user, opts|
+    if user.staged?
+      DiscourseCrm::ConfigurationScheduler.enqueue_user(user, reason: "join", inbound: true)
+    end
     if SiteSetting.salesforce_enabled && ::Salesforce::Api.has_credentials?
       Jobs.enqueue(:sync_salesforce_user, user_id: user.id)
     end
@@ -172,7 +175,8 @@ after_initialize do
   end
 
   TopicView.on_preload do |topic_view|
-    next if !enabled? || !SiteSetting.crm_segments_enabled
+    next if !enabled?
+
     topic_view.set_preloaded_post_data(
       :crm_card,
       DiscourseCrm::Card.for_users(
@@ -187,8 +191,7 @@ after_initialize do
   end
 
   add_to_class(:guardian, :can_manage_crm_card_templates?) do
-    SiteSetting.crm_segments_enabled && is_admin? &&
-      user.upcoming_change_enabled?(:enable_guided_sync_configuration)
+    is_admin? && user.upcoming_change_enabled?(:enable_guided_sync_configuration)
   end
 
   add_to_class(:post_serializer, :crm_card_payload) do
@@ -204,9 +207,7 @@ after_initialize do
   add_to_serializer(
     :post,
     :crm_card,
-    include_condition: -> do
-      SiteSetting.crm_segments_enabled && object.user_id.present? && crm_card_payload.present?
-    end,
+    include_condition: -> { object.user_id.present? && crm_card_payload.present? },
   ) { crm_card_payload }
 
   on(:user_removed_from_group) do |user, group, *args|

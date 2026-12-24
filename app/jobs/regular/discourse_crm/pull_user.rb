@@ -11,7 +11,7 @@ module Jobs::DiscourseCrm
       return unless configuration&.reason_enabled?(args[:reason])
       flow = configuration.flow
       return unless flow.user_job
-      user = ::DiscourseCrm::UserEligibility.eligible_users.find_by(id: args[:user_id])
+      user = ::DiscourseCrm::UserEligibility.pull_eligible_users.find_by(id: args[:user_id])
       unless user
         # Users who can no longer be matched lose their links.
         ::DiscourseCrm::RecordImport

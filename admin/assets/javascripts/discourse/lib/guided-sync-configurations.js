@@ -5,20 +5,18 @@ import DiscourseRoute from "discourse/routes/discourse";
 export const CONFIGURATIONS_ROUTE =
   "adminPlugins.show.salesforce-configurations";
 
-export async function loadConfigurations(siteSettings) {
+export async function loadConfigurations() {
   const [result, segments] = await Promise.all([
     ajax("/salesforce/admin/guided-sync/configurations.json"),
-    siteSettings.crm_segments_enabled
-      ? ajax("/salesforce/admin/guided-sync/segments.json")
-      : null,
+    ajax("/salesforce/admin/guided-sync/segments.json"),
   ]);
   return {
     ...result,
-    segments: segments?.segments,
-    segmentConfigurations: segments?.configurations,
-    segmentProperties: segments?.properties,
-    segmentGroups: segments?.groups,
-    segmentCardTemplates: segments?.card_templates,
+    segments: segments.segments,
+    segmentConfigurations: segments.configurations,
+    segmentProperties: segments.properties,
+    segmentGroups: segments.groups,
+    segmentCardTemplates: segments.card_templates,
   };
 }
 
@@ -50,10 +48,9 @@ export function pullTargetsWithStatus(pullTargets = [], records = []) {
 
 export class ConfigurationEditorRoute extends DiscourseRoute {
   @service router;
-  @service siteSettings;
 
   async model(params) {
-    const data = await loadConfigurations(this.siteSettings);
+    const data = await loadConfigurations();
     const record = credentialsConfigured(data.providers)
       ? this.recordFor(data, params)
       : null;

@@ -59,8 +59,6 @@ RSpec.describe DiscourseCrm::CardTemplate::Update do
     end
     let(:dependencies) { { guardian: admin.guardian } }
 
-    before { SiteSetting.crm_segments_enabled = true }
-
     context "when the contract is invalid" do
       let(:params) { super().merge(name: "") }
 

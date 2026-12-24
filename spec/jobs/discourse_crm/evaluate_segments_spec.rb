@@ -45,7 +45,6 @@ RSpec.describe Jobs::DiscourseCrm::EvaluateSegments do
       )
     end
     described_class.clear
-    SiteSetting.crm_segments_enabled = true
   end
 
   def enqueued_args
@@ -82,12 +81,7 @@ RSpec.describe Jobs::DiscourseCrm::EvaluateSegments do
       expect(segment.reload.last_evaluated_at).to be_nil
     end
 
-    it "does nothing while segments or every provider are disabled" do
-      SiteSetting.crm_segments_enabled = false
-      described_class.new.execute(configuration_id: configuration.id)
-      expect(group.reload.users).to be_empty
-
-      SiteSetting.crm_segments_enabled = true
+    it "does nothing while every provider is disabled" do
       SiteSetting.hubspot_enabled = false
 
       described_class.new.execute(configuration_id: configuration.id)

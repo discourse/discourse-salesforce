@@ -6,8 +6,6 @@ module DiscourseCrm
 
     include GuidedSyncEndpoint
 
-    before_action :ensure_segments_enabled
-
     def index
       render json: {
                segments:
@@ -89,10 +87,6 @@ module DiscourseCrm
     end
 
     private
-
-    def ensure_segments_enabled
-      raise Discourse::NotFound unless SiteSetting.crm_segments_enabled
-    end
 
     def segment_params
       service_params.deep_merge(params: { segment_id: params[:id] })

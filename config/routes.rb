@@ -31,6 +31,11 @@ Salesforce::Engine.routes.draw do
   post "/admin/guided-sync/segments/preview" => "/discourse_crm/segments#preview"
   put "/admin/guided-sync/segments/:id" => "/discourse_crm/segments#update"
   delete "/admin/guided-sync/segments/:id" => "/discourse_crm/segments#destroy"
+  get "/admin/guided-sync/card-templates" => "/discourse_crm/card_templates#index"
+  get "/admin/guided-sync/card-templates/samples" => "/discourse_crm/card_templates#samples"
+  post "/admin/guided-sync/card-templates" => "/discourse_crm/card_templates#create"
+  put "/admin/guided-sync/card-templates/:id" => "/discourse_crm/card_templates#update"
+  delete "/admin/guided-sync/card-templates/:id" => "/discourse_crm/card_templates#destroy"
   get "/admin/authorize" => "admin#authorize"
 end
 
@@ -49,6 +54,11 @@ Discourse::Application.routes.draw do
         :constraints => AdminConstraint.new
     get "/admin/plugins/discourse-salesforce/configurations/#{type}/:id/edit" =>
           "discourse_crm/sync_configuration#index",
+        :constraints => AdminConstraint.new
+  end
+
+  %w[card-templates card-templates/new card-templates/:id/edit].each do |path|
+    get "/admin/plugins/discourse-salesforce/#{path}" => "discourse_crm/sync_configuration#index",
         :constraints => AdminConstraint.new
   end
 end

@@ -209,6 +209,7 @@ module ::Hubspot
           name: name,
           label: property["label"],
           type: property["type"],
+          field_type: property["fieldType"],
           group: property["groupName"],
           options: option_labels(property),
         }

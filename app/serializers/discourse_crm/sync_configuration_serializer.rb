@@ -15,7 +15,8 @@ module DiscourseCrm
                :connection_changed,
                :active,
                :sync_status,
-               :segment_count
+               :segment_count,
+               :card_template_count
     # AMS reserves `object` for the serialized record, so the CRM object name needs a key alias.
     attribute :crm_object, key: :object
 
@@ -64,6 +65,13 @@ module DiscourseCrm
     def include_segment_count?
       object.inbound?
     end
+
+    def card_template_count
+      counts = @options[:card_template_counts]
+      counts ? counts.fetch(object.id, 0) : object.card_templates.count
+    end
+
+    alias include_card_template_count? include_segment_count?
 
     private
 

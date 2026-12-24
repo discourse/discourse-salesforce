@@ -103,6 +103,21 @@ RSpec.describe "CRM configuration pages" do
     expect(configurations_page).to have_schedule("weekly")
   end
 
+  it "warns that deleting a pull also deletes its segments and card templates" do
+    pull = Fabricate(:hubspot_sync_configuration, name: "Import contacts")
+    Fabricate(:crm_segment, configuration: pull)
+    Fabricate(:crm_card_template, configuration: pull)
+
+    configurations_page.visit.delete_configuration("Import contacts")
+
+    expect(dialog).to have_content("Its 1 segment is deleted too.")
+    expect(dialog).to have_content("Its 1 card template is deleted too.")
+
+    dialog.click_danger
+
+    expect(configurations_page).to have_no_configuration("Import contacts")
+  end
+
   it "lets an admin start and edit a configuration that sends users" do
     push =
       Fabricate(

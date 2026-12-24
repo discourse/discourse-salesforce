@@ -101,6 +101,15 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       end
     end
 
+    it "renders the admin application when opening a card templates page directly" do
+      sign_in(admin)
+
+      %w[card-templates card-templates/new card-templates/1/edit].each do |page|
+        get "/admin/plugins/discourse-salesforce/#{page}"
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
     it "rejects non-admin users" do
       sign_in(user)
 

@@ -6,7 +6,6 @@ import { cancel } from "@ember/runloop";
 import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
 import Form from "discourse/components/form";
-import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import discourseDebounce from "discourse/lib/debounce";
 import getURL from "discourse/lib/get-url";
@@ -14,21 +13,25 @@ import { escapeExpression } from "discourse/lib/utilities";
 import GroupChooser from "discourse/select-kit/components/group-chooser";
 import { gt } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
-import DMultiSelect from "discourse/ui-kit/d-multi-select";
+import dScrollIntoView from "discourse/ui-kit/modifiers/d-scroll-into-view";
 import { i18n } from "discourse-i18n";
+import CrmCardTemplatePreview from "discourse/plugins/discourse-salesforce/discourse/components/crm-card-template-preview";
 import CrmEditorSaveBar from "discourse/plugins/discourse-salesforce/discourse/components/crm-editor-save-bar";
-import CrmFlair from "discourse/plugins/discourse-salesforce/discourse/components/crm-flair";
 import SyncConfigurationHeading from "discourse/plugins/discourse-salesforce/discourse/components/sync-configuration-heading";
+import {
+  cardSources,
+  cardTemplate,
+  loadSource,
+} from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
 import {
   conditionNeedsValue,
   conditionsPayload,
-  configurationProperties,
-  flairGroups,
+  loadSegmentChoices,
   OPERATORS,
   previewSegment,
   propertyLabel,
+  propertyOptions,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-segments";
-import { providerIcon } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
 
 const PREFIX = "salesforce.guided_sync.segments";
 const PREVIEW_DELAY = 300;
@@ -36,9 +39,13 @@ const PREVIEW_DELAY = 300;
 export default class CrmSegmentEditor extends Component {
   @service a11y;
 
+  @tracked cardContactId;
+  @tracked cardSource;
+  @tracked foundCardTemplates;
   @tracked foundGroups = [];
   @tracked preview;
   @tracked segment = structuredClone(this.args.record);
+  cardJustEnabled = false;
   formData = this.segment;
 
   #closing = false;
@@ -51,10 +58,13 @@ export default class CrmSegmentEditor extends Component {
   constructor() {
     super(...arguments);
     this.#schedulePreview();
+    this.#refreshCardPreview();
+    window.addEventListener("focus", this.refreshCardTemplates);
   }
 
   willDestroy() {
     super.willDestroy(...arguments);
+    window.removeEventListener("focus", this.refreshCardTemplates);
     this.#previewRequest++;
     cancel(this.#previewTimer);
   }
@@ -82,10 +92,6 @@ export default class CrmSegmentEditor extends Component {
     ];
   }
 
-  get syncGroups() {
-    return this.groups.filter((group) => !group.automatic);
-  }
-
   get selectedGroupIds() {
     return this.segment.group_id ? [this.segment.group_id] : [];
   }
@@ -97,43 +103,44 @@ export default class CrmSegmentEditor extends Component {
     );
   }
 
-  get selectedFlairGroups() {
-    return flairGroups(this.segment.flair_group_ids, this.groups);
-  }
-
-  get selectedFlairProperties() {
-    return this.segment.flair_properties
-      .map((id) => this.properties.find((item) => item.id === id))
-      .filter(Boolean);
-  }
-
-  get flairPreview() {
-    const provider = this.args.configurations.find(
-      (item) => String(item.id) === String(this.segment.configuration_id)
-    )?.provider;
-    const textProperty = this.properties.find(
-      (item) => item.id === this.segment.flair_text_property
+  get availableCardTemplates() {
+    const templates = this.foundCardTemplates ?? this.args.cardTemplates;
+    return templates.filter(
+      (template) =>
+        String(template.configuration_id) ===
+        String(this.segment.configuration_id)
     );
-    return {
-      provider,
-      icon: providerIcon(provider),
-      text: textProperty?.shortLabel || this.title,
-      properties: this.selectedFlairProperties.map((property) => ({
-        label: property.shortLabel,
-        value: i18n(`${PREFIX}.flair_preview_value`),
-      })),
-    };
   }
 
-  get configurationProperties() {
-    return configurationProperties(
-      this.args.properties,
-      this.segment.configuration_id
+  get selectedCardTemplate() {
+    return this.availableCardTemplates.find(
+      (template) =>
+        String(template.id) === String(this.segment.card_template_id)
+    );
+  }
+
+  get cardPreviewSource() {
+    const source = this.cardSource;
+    return this.selectedCardTemplate &&
+      source?.loaded &&
+      String(source.id) === String(this.segment.configuration_id)
+      ? source
+      : null;
+  }
+
+  get cardPreviewTemplate() {
+    return cardTemplate(this.selectedCardTemplate);
+  }
+
+  get cardTemplateHelpText() {
+    const link = `<a href="${getURL("/admin/plugins/discourse-salesforce/card-templates")}" rel="noopener noreferrer" target="_blank" data-test-manage-templates-link><span>${escapeExpression(i18n(`${PREFIX}.manage_templates`))}</span></a>`;
+    return trustHTML(
+      i18n(`${PREFIX}.manage_templates_help`, { manage_link: link })
     );
   }
 
   get missingProperty() {
-    const properties = this.configurationProperties;
+    const properties = this.properties;
     const missing = this.segment.conditions
       .map((item) => item.property)
       .filter(
@@ -169,16 +176,7 @@ export default class CrmSegmentEditor extends Component {
   }
 
   get properties() {
-    return this.configurationProperties.map((property) => ({
-      ...property,
-      shortLabel: property.label,
-      label: i18n(`${PREFIX}.property_option`, {
-        object: i18n(`${PREFIX}.objects.${property.object}`, {
-          defaultValue: property.object,
-        }),
-        label: property.label,
-      }),
-    }));
+    return propertyOptions(this.args.properties, this.segment.configuration_id);
   }
 
   get submitLabel() {
@@ -223,36 +221,30 @@ export default class CrmSegmentEditor extends Component {
   }
 
   @action
-  async refreshGroups() {
-    try {
-      const result = await ajax("/salesforce/admin/guided-sync/segments.json");
-      this.foundGroups = result.groups;
-    } catch (error) {
-      popupAjaxError(error);
+  changeCardContact(contactId) {
+    this.cardContactId = contactId;
+  }
+
+  @action
+  async refreshCardTemplates() {
+    if (!this.segment.show_card) {
+      return;
+    }
+    const result = await loadSegmentChoices().catch(() => null);
+    if (result) {
+      this.foundCardTemplates = result.card_templates;
+      this.#refreshCardPreview();
     }
   }
 
   @action
-  async findFlairGroups(query) {
-    const term = (query || "").toLowerCase();
-    return this.groups.filter((group) =>
-      group.name.toLowerCase().includes(term)
-    );
-  }
-
-  @action
-  async findFlairProperties(query) {
-    const term = (query || "").toLowerCase();
-    return this.properties.filter(
-      (property) =>
-        property.label.toLowerCase().includes(term) ||
-        property.name.toLowerCase().includes(term)
-    );
-  }
-
-  @action
-  compareProperties(a, b) {
-    return a.id === b.id;
+  async refreshGroups() {
+    try {
+      const result = await loadSegmentChoices();
+      this.foundGroups = result.groups;
+    } catch (error) {
+      popupAjaxError(error);
+    }
   }
 
   @action
@@ -268,20 +260,6 @@ export default class CrmSegmentEditor extends Component {
       group_id: groupId,
       remove_unmatched: false,
     };
-  }
-
-  @action
-  selectFlairGroups(groups) {
-    const ids = groups.map((group) => group.id);
-    this.#form?.set("flair_group_ids", ids);
-    this.segment = { ...this.segment, flair_group_ids: ids };
-  }
-
-  @action
-  selectFlairProperties(properties) {
-    const ids = properties.map((property) => property.id);
-    this.#form?.set("flair_properties", ids);
-    this.segment = { ...this.segment, flair_properties: ids };
   }
 
   @action
@@ -330,7 +308,12 @@ export default class CrmSegmentEditor extends Component {
   @action
   setConfiguration(value, { set }) {
     set("configuration_id", value);
-    this.segment = { ...this.segment, configuration_id: value };
+    set("card_template_id", null);
+    this.segment = {
+      ...this.segment,
+      configuration_id: value,
+      card_template_id: null,
+    };
     this.#setConditions([
       {
         id: this.#nextConditionId++,
@@ -348,10 +331,17 @@ export default class CrmSegmentEditor extends Component {
     if (name === "match") {
       this.#schedulePreview();
     }
+    if (name === "show_card") {
+      this.cardJustEnabled = value;
+    }
+    if (name === "show_card" || name === "card_template_id") {
+      this.#refreshCardPreview();
+    }
   }
 
   @action
   validateSegment(data, { addError, removeError }) {
+    removeError("card_template_id");
     removeError("conditions");
     removeError("group_id");
     const complete = data.conditions.filter(
@@ -371,6 +361,32 @@ export default class CrmSegmentEditor extends Component {
         title: i18n(`${PREFIX}.group`),
         message: i18n(`${PREFIX}.errors.group_required`),
       });
+    }
+    if (data.show_card && !this.selectedCardTemplate) {
+      addError("card_template_id", {
+        title: i18n(`${PREFIX}.card_template`),
+        message: i18n(`${PREFIX}.errors.card_template_required`),
+      });
+    }
+  }
+
+  async #refreshCardPreview() {
+    if (
+      !this.segment.show_card ||
+      !this.selectedCardTemplate ||
+      this.cardPreviewSource
+    ) {
+      return;
+    }
+    const [source] = cardSources(
+      this.args.configurations.filter(
+        (item) => String(item.id) === String(this.segment.configuration_id)
+      ),
+      this.args.properties
+    );
+    const loaded = await loadSource(source);
+    if (String(loaded.id) === String(this.segment.configuration_id)) {
+      this.cardSource = loaded;
     }
   }
 
@@ -612,7 +628,7 @@ export default class CrmSegmentEditor extends Component {
             >
               <field.Control>
                 <GroupChooser
-                  @content={{this.syncGroups}}
+                  @content={{this.groups}}
                   @onChange={{this.selectGroup}}
                   @onOpen={{this.refreshGroups}}
                   @options={{hash
@@ -640,106 +656,55 @@ export default class CrmSegmentEditor extends Component {
             {{/if}}
           {{/if}}
           <form.Field
-            @name="flair_enabled"
+            @name="show_card"
             @onSet={{this.setField}}
-            @title={{i18n "salesforce.guided_sync.segments.show_flair"}}
+            @title={{i18n "salesforce.guided_sync.segments.show_card"}}
             @type="checkbox"
             as |field|
           >
             <field.Control />
           </form.Field>
-          {{#if this.segment.flair_enabled}}
+          {{#if this.segment.show_card}}
             <form.Field
-              @format="large"
+              class="crm-segment-editor__card-template"
               @description={{i18n
-                "salesforce.guided_sync.segments.flair_text_help"
+                "salesforce.guided_sync.segments.card_template_help"
               }}
-              @name="flair_text_property"
+              @format="large"
+              @helpText={{this.cardTemplateHelpText}}
+              @name="card_template_id"
               @onSet={{this.setField}}
               @showOptional={{false}}
-              @title={{i18n "salesforce.guided_sync.segments.flair_text"}}
+              @title={{i18n "salesforce.guided_sync.segments.card_template"}}
               @type="select"
+              {{dScrollIntoView this.cardJustEnabled}}
               as |field|
             >
               <field.Control
                 @includeNone={{true}}
                 @nonePlaceholder={{i18n
-                  "salesforce.guided_sync.segments.flair_segment_name"
+                  "salesforce.guided_sync.segments.choose_card_template"
                 }}
                 as |select|
               >
-                {{#each this.properties key="id" as |property|}}
+                {{#each this.availableCardTemplates key="id" as |template|}}
                   <select.Option
-                    @value={{property.id}}
-                  >{{property.label}}</select.Option>
+                    @value={{template.id}}
+                  >{{template.name}}</select.Option>
                 {{/each}}
               </field.Control>
             </form.Field>
-            <form.Field
-              @format="max"
-              @description={{i18n
-                "salesforce.guided_sync.segments.flair_properties_help"
-              }}
-              @name="flair_properties"
-              @showOptional={{false}}
-              @title={{i18n "salesforce.guided_sync.segments.flair_properties"}}
-              @type="custom"
-              as |field|
-            >
-              <field.Control>
-                <DMultiSelect
-                  @compareFn={{this.compareProperties}}
-                  @label={{i18n
-                    "salesforce.guided_sync.segments.choose_flair_properties"
-                  }}
-                  @loadFn={{this.findFlairProperties}}
-                  @matchTriggerWidth={{true}}
-                  @onChange={{this.selectFlairProperties}}
-                  @selection={{this.selectedFlairProperties}}
-                >
-                  <:selection as |property|>{{property.shortLabel}}</:selection>
-                  <:result as |property|>
-                    <span class="crm-segment-editor__property-label">
-                      {{property.label}}
-                      <code>{{property.name}}</code>
-                    </span>
-                  </:result>
-                </DMultiSelect>
-              </field.Control>
-            </form.Field>
-            <form.Field
-              @format="max"
-              @description={{i18n
-                "salesforce.guided_sync.segments.flair_groups_help"
-              }}
-              @name="flair_group_ids"
-              @showOptional={{false}}
-              @title={{i18n "salesforce.guided_sync.segments.flair_groups"}}
-              @type="custom"
-              as |field|
-            >
-              <field.Control>
-                <DMultiSelect
-                  @compareFn={{this.compareGroups}}
-                  @label={{i18n
-                    "salesforce.guided_sync.segments.choose_flair_groups"
-                  }}
-                  @loadFn={{this.findFlairGroups}}
-                  @matchTriggerWidth={{true}}
-                  @onChange={{this.selectFlairGroups}}
-                  @selection={{this.selectedFlairGroups}}
-                >
-                  <:selection as |group|>{{group.name}}</:selection>
-                  <:result as |group|>{{group.name}}</:result>
-                </DMultiSelect>
-              </field.Control>
-            </form.Field>
-            <div class="crm-segment-editor__preview" data-test-flair-preview>
-              <span class="crm-segment-editor__preview-label">{{i18n
-                  "salesforce.guided_sync.segments.preview_label"
-                }}</span>
-              <CrmFlair @flair={{this.flairPreview}} />
-            </div>
+            {{#if this.cardPreviewSource}}
+              <CrmCardTemplatePreview
+                class="crm-segment-editor__card-preview"
+                @contactId={{this.cardContactId}}
+                @onChangeContact={{this.changeCardContact}}
+                @source={{this.cardPreviewSource}}
+                @template={{this.cardPreviewTemplate}}
+              >
+                <h3>{{i18n "salesforce.card_templates.preview"}}</h3>
+              </CrmCardTemplatePreview>
+            {{/if}}
           {{/if}}
         </form.Section>
 

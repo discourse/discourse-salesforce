@@ -370,12 +370,13 @@
 }
 
 .crm-segment-editor {
-  &__property-label {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-4);
-    width: 100%;
+  &__card-template {
+    scroll-margin-block-end: var(--d-floating-control-bar-clearance);
+  }
+
+  &__card-preview {
+    position: static;
+    max-width: 28em;
   }
 
   &__preview {
@@ -392,17 +393,6 @@
 
   &__preview-summary {
     font-weight: bold;
-  }
-
-  &__preview-label {
-    position: absolute;
-    inset-block-start: var(--space-1);
-    inset-inline-end: var(--space-1);
-    font-size: var(--font-down-2-rem);
-    border: 1px solid var(--token-color-border-default);
-    border-radius: var(--d-border-radius);
-    padding: var(--space-1) var(--space-2);
-    background: var(--secondary);
   }
 
   &__preview-placeholder {

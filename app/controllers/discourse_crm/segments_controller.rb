@@ -7,7 +7,6 @@ module DiscourseCrm
     include GuidedSyncEndpoint
 
     def index
-      configurations = SyncConfiguration.active.user_pulls.order(:id).to_a
       render json: {
                segments:
                  serialize_data(
@@ -15,16 +14,14 @@ module DiscourseCrm
                    SegmentSerializer,
                    member_counts: SegmentMember.group(:segment_id).count,
                  ),
-               configurations:
-                 configurations.map do |configuration|
-                   {
-                     id: configuration.id,
-                     name: configuration.name,
-                     provider: configuration.provider,
-                   }
-                 end,
-               properties: available_properties(configurations),
+               card_templates:
+                 serialize_data(
+                   CardTemplate.includes(:configuration).order(:id),
+                   CardTemplateSerializer,
+                   segment_counts: CardTemplate.segment_counts,
+                 ),
                groups: available_groups,
+               **SyncConfiguration.user_pull_choices,
              }
     end
 
@@ -107,35 +104,21 @@ module DiscourseCrm
     end
 
     def render_property_not_pulled(segment, pulled_properties)
-      missing =
-        segment.missing_properties(pulled_properties) +
-          segment.missing_flair_properties(pulled_properties)
       render_json_error(
-        I18n.t("salesforce.segments.errors.property_not_pulled", property: missing.first),
+        I18n.t(
+          "salesforce.segments.errors.property_not_pulled",
+          property: segment.missing_properties(pulled_properties).first,
+        ),
         status: :unprocessable_entity,
       )
     end
 
-    def available_properties(configurations)
-      configurations.flat_map do |configuration|
-        configuration.pulled_properties.map do |property|
-          {
-            id: "#{property[:object]}.#{property[:name]}",
-            configuration_id: configuration.id,
-            object: property[:object],
-            name: property[:name],
-            label: configuration.property_label(property[:object], property[:name]),
-          }
-        end
-      end
-    end
-
     def available_groups
       Group
-        .where.not(id: Segment::UNSUPPORTED_FLAIR_GROUP_IDS)
+        .where(automatic: false)
         .order(:name)
-        .pluck(:id, :name, :user_count, :automatic)
-        .map { |id, name, user_count, automatic| { id:, name:, user_count:, automatic: } }
+        .pluck(:id, :name, :user_count)
+        .map { |id, name, user_count| { id:, name:, user_count: } }
     end
   end
 end

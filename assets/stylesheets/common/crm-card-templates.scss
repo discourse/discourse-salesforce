@@ -19,6 +19,8 @@
   }
 
   &__details {
+    width: 100%;
+
     @include viewport.until(sm) {
       display: grid;
       gap: var(--space-3);
@@ -30,6 +32,7 @@
 
     @include viewport.from(lg) {
       position: sticky;
+      inset-block-start: calc(var(--header-offset) + var(--space-4));
     }
   }
 

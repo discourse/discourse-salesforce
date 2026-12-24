@@ -1,6 +1,6 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { concat, fn, hash } from "@ember/helper";
+import { concat, fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { trackedMap } from "@ember/reactive/collections";
 import { service } from "@ember/service";
@@ -9,16 +9,14 @@ import Form from "discourse/components/form";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { gte, not } from "discourse/truth-helpers";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
+import DModal from "discourse/ui-kit/d-modal";
 import DPageSubheader from "discourse/ui-kit/d-page-subheader";
-import DPill from "discourse/ui-kit/d-pill";
 import DReorderableList from "discourse/ui-kit/d-reorderable-list";
-import dBoundAvatarTemplate from "discourse/ui-kit/helpers/d-bound-avatar-template";
 import DSelect from "discourse/ui-kit/select/d-select";
 import { i18n } from "discourse-i18n";
-import CrmContactCard from "discourse/plugins/discourse-salesforce/discourse/components/crm-contact-card";
+import CrmCardTemplatePreview from "discourse/plugins/discourse-salesforce/discourse/components/crm-card-template-preview";
 import {
   badgeProperties,
-  contactCard,
   emptyContent,
   loadSource,
   MAX_DETAILS,
@@ -28,11 +26,13 @@ import {
 } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
 
 export default class CrmCardTemplateEditor extends Component {
+  @service capabilities;
   @service router;
   @service toasts;
 
   @tracked contactId;
   @tracked form;
+  @tracked previewOpen = false;
 
   loadedSources = trackedMap();
 
@@ -70,14 +70,6 @@ export default class CrmCardTemplateEditor extends Component {
       this.loadedSources.set(sourceId, { ...source, error: null });
       this.loadedSources.set(sourceId, await loadSource(source));
     }
-  }
-
-  @action
-  contactFor(source) {
-    return (
-      source.contacts.find((contact) => contact.id === this.contactId) ??
-      source.contacts[0]
-    );
   }
 
   @action
@@ -140,6 +132,11 @@ export default class CrmCardTemplateEditor extends Component {
       .forEach((_, index) =>
         this.form.removeError(`details.${index}.property`)
       );
+  }
+
+  @action
+  togglePreview() {
+    this.previewOpen = !this.previewOpen;
   }
 
   <template>
@@ -349,6 +346,14 @@ export default class CrmCardTemplateEditor extends Component {
               @disabled={{not source.loaded}}
               @label="salesforce.card_templates.save"
             />
+            {{#unless this.capabilities.viewport.lg}}
+              <form.Button
+                class="btn-default"
+                data-test-open-preview
+                @action={{this.togglePreview}}
+                @label="salesforce.card_templates.preview"
+              />
+            {{/unless}}
             <form.Button
               @display="link"
               @label="cancel"
@@ -359,39 +364,30 @@ export default class CrmCardTemplateEditor extends Component {
       </Form>
       {{#let this.draft as |data|}}
         {{#let (this.sourceFor data.source_id) as |source|}}
-          <div class="crm-card-template-editor__preview">
-            <h3>{{i18n "salesforce.card_templates.preview"}}</h3>
-            <div>{{i18n "salesforce.card_templates.preview_description"}}</div>
-            {{#let (this.contactFor source) as |contact|}}
-              {{#let (contactCard data source contact) as |card|}}
-                <DSelect
-                  @clearMode="never"
-                  @onChange={{this.changeContact}}
-                  @options={{source.contacts}}
-                  @texts={{hash
-                    ariaLabel=(i18n "salesforce.card_templates.preview_contact")
-                  }}
-                  @value={{contact.id}}
+          {{#if this.capabilities.viewport.lg}}
+            <CrmCardTemplatePreview
+              @contactId={{this.contactId}}
+              @onChangeContact={{this.changeContact}}
+              @source={{source}}
+              @template={{data}}
+            >
+              <h3>{{i18n "salesforce.card_templates.preview"}}</h3>
+            </CrmCardTemplatePreview>
+          {{else if this.previewOpen}}
+            <DModal
+              @closeModal={{this.togglePreview}}
+              @title={{i18n "salesforce.card_templates.preview"}}
+            >
+              <:body>
+                <CrmCardTemplatePreview
+                  @contactId={{this.contactId}}
+                  @onChangeContact={{this.changeContact}}
+                  @source={{source}}
+                  @template={{data}}
                 />
-                <div class="crm-card-template-editor__poster">
-                  {{dBoundAvatarTemplate contact.avatar_template "small"}}
-                  <span
-                    class="crm-card-template-editor__username"
-                  >{{contact.username}}</span>
-                  {{#if card.badge}}
-                    <DPill
-                      data-test-preview-badge
-                      @label={{card.badge}}
-                      @type="info"
-                    />
-                  {{else if card.placeholders.badge}}
-                    <div class="crm-contact-card__placeholder"></div>
-                  {{/if}}
-                </div>
-                <CrmContactCard @card={{card}} @preview={{true}} />
-              {{/let}}
-            {{/let}}
-          </div>
+              </:body>
+            </DModal>
+          {{/if}}
         {{/let}}
       {{/let}}
     </div>

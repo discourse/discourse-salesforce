@@ -230,7 +230,6 @@ es:
           matching_help: "Los registros de %{provider} se asocian a los usuarios mediante cualquiera de sus direcciones de correo electrónico."
           field_in_use: "Ya se importa en otra fila. Si lo seleccionas, se moverá aquí."
           field_moved: "Este campo se ha movido a otra fila. Elige otro o elimina esta fila."
-          no_destination: "No copiar"
           filter_destinations: "Filtrar campos de Discourse"
           destination_moved: "Este campo de Discourse se ha movido a otra fila. Elige otro o elimina esta fila."
           destination_groups:
@@ -325,7 +324,6 @@ es:
           flair_properties_help: "Se muestran al pasar el cursor sobre el distintivo, con un enlace al registro del CRM."
           choose_flair_properties: "Elige propiedades"
           flair_groups: "Visible para"
-          flair_groups_help: "Solo los miembros de estos grupos ven el distintivo. Déjalo vacío para mostrarlo a todo el mundo, incluidos los visitantes que no han iniciado sesión."
           flair_deleted_group: "Grupo eliminado n.º %{id}"
           choose_flair_groups: "Elige grupos"
           flair_preview_value: "Valor de ejemplo"

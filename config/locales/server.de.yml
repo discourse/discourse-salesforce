@@ -67,7 +67,6 @@ de:
       loop: "Diese Zuordnungen würden einen Wert immer wieder dorthin zurückkopieren, woher er stammt: %{path}. Entferne eine dieser Zuordnungen oder stelle eine davon so ein, dass der vorhandene Wert beibehalten wird."
   site_settings:
     salesforce_leads_enabled: "Aktiviere für Salesforce-Leads die Suche, die Erstellung, die Synchronisierung von Konvertierungen, Feed-Elemente und die Bereinigung von Verknüpfungen. Deaktiviere diese Option für Salesforce-Organisationen, in denen der Integrationsbenutzer keinen Zugriff auf Leads hat. Kontaktvorgänge laufen weiter, und bestehende Lead-Verknüpfungen bleiben erhalten."
-    crm_segments_enabled: "Erlaube Administratoren, Benutzersegmente anhand abgerufener CRM-Daten festzulegen und Discourse-Gruppen mit ihnen synchron zu halten. Erfordert einen CRM-Abruf, der über {{setting:enable_guided_sync_configuration}} konfiguriert wurde."
     crm_sync_activity_retention_days: "Anzahl der Tage, für die die CRM-Synchronisierungsaktivität aufbewahrt wird. Unbestätigte Schreibvorgänge in Salesforce bleiben bis zu ihrer Klärung im Protokoll. Setze den Wert auf 0, um den gesamten Verlauf aufzubewahren."
     salesforce_enabled: '„discourse-salesforce“-Plug-in aktivieren'
     salesforce_login_enabled: 'Salesforce-Social-Log-in aktivieren'

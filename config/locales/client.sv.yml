@@ -189,7 +189,6 @@ sv:
           matching_help: "Poster från %{provider} matchas med användare via deras e-postadresser."
           field_in_use: "Fältet hämtas redan på en annan rad. Om du väljer det flyttas det hit."
           field_moved: "Fältet flyttades till en annan rad. Välj ett annat eller ta bort den här raden."
-          no_destination: "Kopiera inte"
           filter_destinations: "Filtrera Discourse-fält"
           destination_moved: "Discourse-fältet flyttades till en annan rad. Välj ett annat eller ta bort den här raden."
           destination_groups:
@@ -273,7 +272,6 @@ sv:
           flair_properties_help: "Visas när pekaren hålls över etiketten, tillsammans med en länk till CRM-posten."
           choose_flair_properties: "Välj egenskaper"
           flair_groups: "Synlig för"
-          flair_groups_help: "Endast medlemmar i dessa grupper ser etiketten. Lämna tomt för att visa den för alla, även utloggade besökare."
           flair_deleted_group: "Borttagen grupp #%{id}"
           choose_flair_groups: "Välj grupper"
           flair_preview_value: "Exempelvärde"

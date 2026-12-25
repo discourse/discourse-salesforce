@@ -67,7 +67,6 @@ pt_BR:
       loop: "Estes mapeamentos ficariam copiando um valor de volta para sua origem: %{path}. Remova um desses mapeamentos ou configure um deles para manter o valor existente."
   site_settings:
     salesforce_leads_enabled: "Ativar pesquisas, criação, sincronização de conversão, itens de feed e limpeza de associações de Leads do Salesforce. Desative para organizações do Salesforce em que o(a) usuário(a) de integração não pode acessar Leads. As operações de Contact continuam e os vínculos de Leads existentes são mantidos."
-    crm_segments_enabled: "Permitir que administradores(as) definam segmentos de usuários(as) a partir de dados importados do CRM e mantenham os grupos do Discourse sincronizados com eles. Requer uma importação do CRM configurada por meio de {{setting:enable_guided_sync_configuration}}."
     crm_sync_activity_retention_days: "Número de dias para manter a atividade de sincronização do CRM. Gravações não confirmadas no Salesforce permanecem no registro até serem resolvidas. Defina como 0 para manter o histórico completo."
     salesforce_enabled: 'Ativar o plug-in discourse-salesforce'
     salesforce_login_enabled: 'Ativar o login social do Salesforce'

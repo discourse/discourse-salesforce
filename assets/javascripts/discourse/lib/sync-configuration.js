@@ -1,5 +1,5 @@
 import { extractErrorInfo } from "discourse/lib/ajax-error";
-import { i18n } from "discourse-i18n";
+import I18n, { i18n } from "discourse-i18n";
 import hubspot from "discourse/plugins/discourse-salesforce/discourse/lib/hubspot/sync-provider";
 import salesforce from "discourse/plugins/discourse-salesforce/discourse/lib/salesforce/sync-provider";
 
@@ -36,6 +36,10 @@ export function providerLabel(id) {
 
 export function providerIcon(id) {
   return providers.get(id)?.icon;
+}
+
+export function objectIcon(provider, object) {
+  return providers.get(provider)?.objectIcons?.[object] ?? "cube";
 }
 
 export function guidedSyncEnabled(siteSettings) {
@@ -83,6 +87,16 @@ export function targetLabel(provider, object) {
     return `${definition?.name || provider} - ${object}`;
   }
   return i18n(`salesforce.guided_sync.targets.${provider}.${translationKey}`);
+}
+
+export function objectLabel(provider, object) {
+  const key = `salesforce.guided_sync.object_names.${provider}.${object}`;
+  return I18n.lookup(key)
+    ? i18n(key)
+    : i18n("salesforce.guided_sync.object_name_fallback", {
+        object,
+        provider: providerLabel(provider),
+      });
 }
 
 export function createTopicConfiguration(target) {

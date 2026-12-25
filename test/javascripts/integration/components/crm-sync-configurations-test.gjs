@@ -21,6 +21,7 @@ import {
 } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
 
 const NEW_MENU = ".salesforce-sync-configurations__new";
+const ACTIONS_MENU = ".salesforce-sync-configurations__more";
 const newOption = (id) => `[data-test-new-option="${id}"]`;
 
 module("Integration | Component | CrmSyncConfigurations", function (hooks) {
@@ -91,16 +92,19 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       </template>
     );
     assert
-      .dom('[data-test-configuration="custom"]')
-      .includesText("Salesforce - Custom__c");
-    assert
-      .dom('[data-test-configuration="unknown"]')
-      .includesText("other-crm - Person");
+      .dom('[data-test-configuration="custom"] [data-test-pill="object"]')
+      .hasText("Salesforce Custom__c", "names an object it has no label for");
     assert
       .dom(
-        '[data-test-configuration="quota"] .salesforce-sync-configurations__status'
+        '[data-test-configuration="custom"] .salesforce-sync-configurations__type .d-icon-cube'
       )
-      .doesNotExist();
+      .exists("leads with a generic icon for an object it has none for");
+    assert
+      .dom('[data-test-configuration="unknown"] [data-test-pill="object"]')
+      .hasText("other-crm Person", "names a provider it does not know");
+    assert
+      .dom('[data-test-configuration="quota"] [data-test-row-error]')
+      .doesNotExist("sync errors are not shown inline");
   });
 
   test("previews and saves a category without requiring tags", async function (assert) {
@@ -513,6 +517,127 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     assert.dom(newOption("posts")).doesNotExist();
   });
 
+  test("shows who a push sends and where, without a schedule", async function (assert) {
+    this.records = [
+      {
+        ...createSyncConfiguration(),
+        id: "lead",
+        name: "Lead sync",
+        groups: ["customers", "partners", "staff", "team", "vips"],
+        group_ids: [1, 2, 3, 4, 5],
+      },
+    ];
+    await render(
+      <template>
+        <CrmSyncConfigurations
+          @targets={{this.targets}}
+          @providers={{this.providers}}
+          @records={{this.records}}
+        />
+      </template>
+    );
+    assert
+      .dom('[data-test-configuration="lead"] [data-test-pill="scope"]')
+      .exists({ count: 3 }, "shows the first groups");
+    assert
+      .dom('[data-test-configuration="lead"] [data-test-pill="more"]')
+      .hasText("+2 more", "counts the groups it leaves out")
+      .hasAttribute("title", "team, vips", "names them on hover");
+    assert
+      .dom('[data-test-configuration="lead"] [data-test-pill="object"]')
+      .hasText("Salesforce leads", "names the CRM object");
+    assert
+      .dom('[data-test-configuration="lead"] [data-test-pill="schedule"]')
+      .doesNotExist("leaves out the refresh schedule");
+  });
+
+  test("shows when each configuration last synced", async function (assert) {
+    this.records = [
+      { ...createSyncConfiguration(), id: "new", name: "New sync" },
+      {
+        ...createSyncConfiguration(),
+        id: "running",
+        name: "Running sync",
+        object: "Contact",
+        sync_status: {
+          last_synced_at: new Date(
+            Date.now() - 2 * 60 * 60 * 1000
+          ).toISOString(),
+        },
+      },
+    ];
+    await render(
+      <template>
+        <CrmSyncConfigurations
+          @targets={{this.targets}}
+          @providers={{this.providers}}
+          @records={{this.records}}
+        />
+      </template>
+    );
+    assert
+      .dom('[data-test-configuration="new"] [data-test-sync-status]')
+      .hasText("Not synced yet", "says when a configuration has never run");
+    assert
+      .dom('[data-test-configuration="running"] [data-test-sync-status]')
+      .hasText("Synced 2h", "says when a configuration last ran");
+  });
+
+  test("explains a segment's missing property by where the segment uses it", async function (assert) {
+    const segment = {
+      configuration_id: 1,
+      configuration_name: "Pull contacts",
+      conditions: {
+        all: [
+          { id: 1, object: "contact", property: "jobtitle", operator: "set" },
+        ],
+      },
+      flair_enabled: true,
+      group_id: 5,
+      group_name: "customers",
+      member_count: 0,
+    };
+    this.segments = [
+      {
+        ...segment,
+        id: "condition",
+        name: "Decision makers",
+        missing_properties: ["contact.jobtitle"],
+      },
+      {
+        ...segment,
+        id: "flair",
+        name: "Enterprise customers",
+        missing_properties: ["contact.plan"],
+      },
+    ];
+    this.segmentProperties = [];
+    await render(
+      <template>
+        <CrmSyncConfigurations
+          @providers={{this.providers}}
+          @segmentProperties={{this.segmentProperties}}
+          @segments={{this.segments}}
+        />
+      </template>
+    );
+    assert
+      .dom('[data-test-segment="condition"] [data-test-row-error]')
+      .hasText("Missing property", "flags the segment")
+      .hasAttribute(
+        "title",
+        "Property jobtitle is no longer pulled. Add it to a pull configuration or change the condition.",
+        "points at the condition"
+      );
+    assert
+      .dom('[data-test-segment="flair"] [data-test-row-error]')
+      .hasAttribute(
+        "title",
+        "Property plan is no longer pulled. Add it to a pull configuration or remove it from the flair.",
+        "points at the flair"
+      );
+  });
+
   test("requires configured plugin credentials before opening setup", async function (assert) {
     this.noCredentials = [
       { name: "salesforce", credentials_configured: false },
@@ -577,22 +702,20 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       </template>
     );
     assert
-      .dom(
-        '[data-test-configuration="lead"] .salesforce-sync-configurations__status'
-      )
+      .dom('[data-test-configuration="lead"] [data-test-row-error]')
       .doesNotExist("successful configurations do not need a status label");
     assert
-      .dom(
-        '[data-test-configuration="contact"] .salesforce-sync-configurations__status'
-      )
+      .dom('[data-test-configuration="contact"] [data-test-row-error]')
       .doesNotExist();
     assert
-      .dom(
-        '[data-test-configuration="stale-connection"] .salesforce-sync-configurations__status'
-      )
-      .hasText(
-        "CRM connection changed. Configure and save again to resume syncing."
+      .dom('[data-test-configuration="stale-connection"] [data-test-row-error]')
+      .hasText("Connection changed", "flags a changed CRM connection")
+      .hasAttribute(
+        "title",
+        "CRM connection changed. Configure and save again to resume syncing.",
+        "explains the error on hover"
       );
+    await click(`[data-test-configuration="lead"] ${ACTIONS_MENU}`);
     await click('[data-test-delete-configuration="lead"]');
     assert
       .dom(".dialog-body")
@@ -608,6 +731,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     assert
       .dom('[data-test-configuration="lead"]')
       .exists("keeps the configuration after cancellation");
+    await click(`[data-test-configuration="lead"] ${ACTIONS_MENU}`);
     await click('[data-test-delete-configuration="lead"]');
     await click(".dialog-footer .btn-danger");
     assert.strictEqual(requests, 1, "deletes only after confirmation");
@@ -665,13 +789,21 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       .dom('[data-test-configuration="hubspot"]')
       .includesText("Pull users from CRM", "labels the type");
     assert
-      .dom('[data-test-configuration="hubspot"]')
-      .includesText("HubSpot - Contacts", "labels the CRM object");
+      .dom(
+        '[data-test-configuration="hubspot"] .salesforce-sync-configurations__type .d-icon-address-book'
+      )
+      .exists("leads with the CRM object's icon");
+    assert
+      .dom('[data-test-configuration="hubspot"] [data-test-pill="object"]')
+      .hasText("HubSpot contacts", "names the CRM object");
     assert
       .dom(
-        '[data-test-configuration="hubspot"] [data-test-configuration-scope]'
+        '[data-test-configuration="hubspot"] [data-test-pill="object"] .d-icon-fab-hubspot'
       )
-      .includesText("All users", "pulls apply to every user");
+      .exists("shows the CRM logo in the tag");
+    assert
+      .dom('[data-test-configuration="hubspot"] [data-test-pill="schedule"]')
+      .hasText("Daily", "shows how often it pulls");
     this.records = this.pullTargets.map((target) => ({
       ...createPullConfiguration(target),
       id: `${target.provider}-${target.object}`,

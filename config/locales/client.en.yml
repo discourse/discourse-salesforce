@@ -168,7 +168,6 @@ en:
         configurations_title: "Salesforce configurations"
         configurations_description: "Create and manage Salesforce configurations."
         crm_object: "CRM object"
-        all_users: "All users"
         credentials_title: "Configure Salesforce access"
         credentials_required: "Add your Salesforce API credentials in the plugin settings before creating configurations."
         open_settings: "Open Salesforce settings"
@@ -265,7 +264,6 @@ en:
           create_contact: "Find or create a HubSpot contact if needed"
           create_contact_help: "If unchecked, topics sync only when the author has a linked HubSpot contact."
           companies_description: "Companies are stored for the contacts that the HubSpot contacts pull links to users. They appear on those users once both pulls have run."
-          company_scope: "Companies of pulled contacts"
         scope: "Scope"
         back: "Back to configurations"
         cancel_title: "Discard configuration changes?"
@@ -288,6 +286,9 @@ en:
         deleted_message: "Configuration deleted."
         save_success: "Configuration saved."
         connection_changed: "CRM connection changed. Configure and save again to resume syncing."
+        connection_changed_short: "Connection changed"
+        synced_at: "Synced %{time}"
+        not_synced: "Not synced yet"
         segments:
           card_title: "Sync groups from CRM data"
           card_description: "Define a segment of users from pulled CRM properties and keep a Discourse group in sync with it."
@@ -335,6 +336,10 @@ en:
           member_count:
             one: "%{count} member"
             other: "%{count} members"
+          group_members:
+            one: "%{group} · %{count} member"
+            other: "%{group} · %{count} members"
+          flair_pill: "Flair"
           create: "Create segment"
           saved: "Segment saved."
           deleted: "Segment deleted."
@@ -353,11 +358,12 @@ en:
           flair_deleted_group: "Deleted group #%{id}"
           choose_flair_groups: "Choose groups"
           flair_preview_value: "Example value"
-          status_synced: "Synced to group"
           status_pending: "Not evaluated yet"
-          status_unsynced: "Not synced to a group"
           errors:
             property_not_pulled: "Property %{property} is no longer pulled. Add it to a pull configuration or change the condition."
+            property_not_pulled_short: "Missing property"
+            flair_property_not_pulled: "Property %{property} is no longer pulled. Add it to a pull configuration or remove it from the flair."
+            connection_changed: "CRM connection changed. Save this segment's pull configuration again to resume syncing."
             incomplete_conditions: "Add at least one complete condition."
             group_required: "Choose a group or turn off group sync."
         title: "Configurations"
@@ -373,6 +379,20 @@ en:
         private_group_notice: "This group was defaulted to private because you’re coming from the CRM: only group owners can see it and its members, and people can only join by invitation. You can change this below."
         group_option: "%{name} · %{count} members"
         target: "Create or update"
+        object_names:
+          salesforce:
+            Lead: "Salesforce leads"
+            Contact: "Salesforce contacts"
+            Case: "Salesforce cases"
+          hubspot:
+            contact: "HubSpot contacts"
+            company: "HubSpot companies"
+            ticket: "HubSpot tickets"
+        more_actions: "More actions"
+        more_count:
+          one: "+%{count} more"
+          other: "+%{count} more"
+        object_name_fallback: "%{provider} %{object}"
         targets:
           salesforce:
             Lead: "Salesforce - Leads"

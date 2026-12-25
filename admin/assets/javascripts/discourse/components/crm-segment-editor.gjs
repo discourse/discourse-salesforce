@@ -143,6 +143,18 @@ export default class CrmSegmentEditor extends Component {
     return missing[0] && propertyLabel(missing[0], properties);
   }
 
+  get missingFlairProperty() {
+    const properties = this.configurationProperties;
+    const missing = [
+      this.segment.flair_text_property,
+      ...this.segment.flair_properties,
+    ].find(
+      (propertyId) =>
+        propertyId && !properties.some((item) => item.id === propertyId)
+    );
+    return missing && propertyLabel(missing, properties);
+  }
+
   get operators() {
     return OPERATORS.map((operator) => ({
       ...operator,
@@ -649,6 +661,12 @@ export default class CrmSegmentEditor extends Component {
             <field.Control />
           </form.Field>
           {{#if this.segment.flair_enabled}}
+            {{#if this.missingFlairProperty}}
+              <form.Alert @type="warning">{{i18n
+                  "salesforce.guided_sync.segments.errors.flair_property_not_pulled"
+                  property=this.missingFlairProperty
+                }}</form.Alert>
+            {{/if}}
             <form.Field
               @format="large"
               @description={{i18n

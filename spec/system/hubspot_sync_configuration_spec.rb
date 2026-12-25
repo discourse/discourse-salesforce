@@ -60,7 +60,7 @@ RSpec.describe "HubSpot sync configuration" do
     expect(configurations_page).to have_configuration(
       "Pull HubSpot contacts",
       type: "Pull users from CRM",
-      scope: "All users",
+      object: "HubSpot contacts",
     )
 
     configurations_page.start_pull
@@ -74,7 +74,7 @@ RSpec.describe "HubSpot sync configuration" do
     expect(configurations_page).to have_configuration(
       "Pull HubSpot companies",
       type: "Pull companies from CRM",
-      scope: "Companies of pulled contacts",
+      object: "HubSpot companies",
     )
     configurations_page.open_new_menu
     expect(configurations_page).to have_pull_disabled

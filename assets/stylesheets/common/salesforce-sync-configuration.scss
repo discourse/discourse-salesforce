@@ -1,29 +1,111 @@
 @use "lib/viewport";
 
 .salesforce-sync-configurations {
-  &__status {
+  &__list {
+    margin: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "type body actions"
+      ". status status";
+    column-gap: var(--space-3);
+    align-items: center;
+    padding-block: var(--space-3);
+    border-block-end: var(--table-border-width) solid var(--table-border-color);
+
+    @include viewport.from(md) {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-areas: "type body status actions";
+    }
+  }
+
+  &__type {
+    grid-area: type;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25em;
+    height: 2.25em;
+    border-radius: var(--d-border-radius);
+    background: var(--primary-low);
     color: var(--primary-high);
+  }
+
+  &__body {
+    grid-area: body;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  &__name {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+
+  &__pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+
+    .d-icon-fab-hubspot {
+      color: var(--crm-hubspot-color, light-dark(#ff7a59, #ff9a7f));
+    }
+
+    .d-icon-fab-salesforce {
+      color: var(--crm-salesforce-color, light-dark(#00a1e0, #4bc0ef));
+    }
+  }
+
+  &__pill {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  &__arrow {
+    color: var(--token-color-icon-subtle);
+    font-size: var(--font-down-2);
+  }
+
+  &__status {
+    grid-area: status;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--token-color-text-subtle);
     font-size: var(--font-down-1-rem);
 
-    &.--error {
-      color: var(--danger);
-    }
-  }
-
-  &__muted {
-    color: var(--primary-medium);
-  }
-
-  &__age {
-    margin-inline-start: var(--space-1);
-    color: var(--primary-medium);
-  }
-
-  &__scope {
     @include viewport.until(md) {
-      text-align: end;
+      padding-block-start: var(--space-1);
     }
   }
+
+  &__state {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+
+    &.--success {
+      color: var(--success);
+    }
+  }
+
+  &__actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+  }
+}
+
+.crm-connection-notice {
+  display: block;
+  margin-block: var(--space-2) var(--space-4);
 }
 
 .sync-configuration-heading {

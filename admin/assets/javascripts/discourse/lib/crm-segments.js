@@ -53,6 +53,7 @@ export function segmentForm(segment) {
     flair_text_property: segment.flair_text_property || "",
     flair_properties: segment.flair_properties,
     flair_group_ids: segment.flair_group_ids,
+    connection_changed: segment.connection_changed,
   };
 }
 

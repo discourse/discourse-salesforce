@@ -195,7 +195,7 @@ RSpec.describe "Define CRM segments" do
       segments_page.visit
 
       expect(segments_page).to have_segment("Enterprise customers", group: group, status: "synced")
-      expect(segments_page).to have_member_count("Enterprise customers", 1)
+      expect(segments_page).to have_member_count("Enterprise customers", 1, group: group)
 
       group_members_page.visit(group)
 
@@ -222,6 +222,19 @@ RSpec.describe "Define CRM segments" do
       expect(topic_page).to have_post_number(enterprise_post.post_number)
       expect(flair).to have_no_flair
     end
+  end
+
+  it "tells an admin a segment stopped syncing once the CRM connection changes" do
+    Fabricate(:crm_segment, configuration:, name: "Churn risk", group_id: group.id)
+    configuration.update!(account: "previous-portal")
+
+    segments_page.visit
+
+    expect(segments_page).to have_segment("Churn risk", status: "connection_changed")
+
+    segments_page.open_segment("Churn risk")
+
+    expect(segments_page).to have_connection_changed_notice
   end
 
   it "lets an admin delete a segment from the list" do

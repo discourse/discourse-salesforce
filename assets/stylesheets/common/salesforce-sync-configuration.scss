@@ -11,8 +11,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
       "type name actions"
-      "details details details"
-      "status status status";
+      "summary summary summary";
     gap: var(--space-1) var(--space-3);
     align-items: center;
     padding-block: var(--space-3);
@@ -20,8 +19,9 @@
 
     @include viewport.from(md) {
       grid-template-columns: auto minmax(0, 1fr) auto auto;
-      grid-template-areas: "type body status actions";
-      row-gap: 0;
+      grid-template-areas:
+        "type name status actions"
+        "type details status actions";
     }
   }
 
@@ -37,25 +37,27 @@
     color: var(--primary-high);
   }
 
-  &__body {
-    display: contents;
-
-    @include viewport.from(md) {
-      grid-area: body;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-1);
-    }
-  }
-
   &__name {
     grid-area: name;
     font-weight: bold;
     overflow-wrap: anywhere;
   }
 
+  &__summary {
+    grid-area: summary;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-1) var(--space-3);
+
+    @include viewport.from(md) {
+      display: contents;
+    }
+  }
+
   &__details {
     grid-area: details;
+    min-width: 0;
     overflow-x: clip;
     color: var(--token-color-text-subtle);
     font-size: var(--font-down-1-rem);
@@ -127,17 +129,12 @@
 
   &__status {
     grid-area: status;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    color: var(--token-color-text-subtle);
-    font-size: var(--font-down-1-rem);
-  }
-
-  &__state {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
+    margin-inline-start: auto;
+    color: var(--token-color-text-subtle);
+    font-size: var(--font-down-1-rem);
 
     &.--success {
       color: var(--success);

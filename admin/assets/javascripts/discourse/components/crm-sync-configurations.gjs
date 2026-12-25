@@ -11,7 +11,7 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { longDate, relativeAge } from "discourse/lib/formatter";
 import Category from "discourse/models/category";
-import { eq, not, or } from "discourse/truth-helpers";
+import { eq, not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DDropdownMenu from "discourse/ui-kit/d-dropdown-menu";
 import DPageSubheader from "discourse/ui-kit/d-page-subheader";
@@ -492,10 +492,11 @@ export default class CrmSyncConfigurations extends Component {
                   <span class="sr-only">{{row.typeLabel}}</span>
                 </span>
 
-                <div class="salesforce-sync-configurations__body">
-                  <div class="salesforce-sync-configurations__name">
-                    {{row.name}}
-                  </div>
+                <div class="salesforce-sync-configurations__name">
+                  {{row.name}}
+                </div>
+
+                <div class="salesforce-sync-configurations__summary">
                   <div class="salesforce-sync-configurations__details">
                     <div class="salesforce-sync-configurations__detail-list">
                       {{#each row.details as |detail|}}
@@ -523,36 +524,32 @@ export default class CrmSyncConfigurations extends Component {
                       {{/each}}
                     </div>
                   </div>
-                </div>
 
-                {{#if (or row.error row.status)}}
-                  <div class="salesforce-sync-configurations__status">
-                    {{#if row.error}}
-                      <span
-                        class="salesforce-sync-configurations__state --danger"
-                        data-test-row-error
-                        data-test-segment-status={{row.statusId}}
-                        title={{row.error.title}}
-                      >
-                        {{dIcon row.error.icon}}
-                        <span>{{row.error.label}}</span>
-                      </span>
-                    {{else if row.status}}
-                      <span
-                        class={{dConcatClass
-                          "salesforce-sync-configurations__state"
-                          row.status.modifier
-                        }}
-                        data-test-segment-status={{row.statusId}}
-                        data-test-sync-status
-                        title={{row.status.title}}
-                      >
-                        {{dIcon row.status.icon}}
-                        <span>{{row.status.label}}</span>
-                      </span>
-                    {{/if}}
-                  </div>
-                {{/if}}
+                  {{#if row.error}}
+                    <span
+                      class="salesforce-sync-configurations__status --danger"
+                      data-test-row-error
+                      data-test-segment-status={{row.statusId}}
+                      title={{row.error.title}}
+                    >
+                      {{dIcon row.error.icon}}
+                      <span>{{row.error.label}}</span>
+                    </span>
+                  {{else if row.status}}
+                    <span
+                      class={{dConcatClass
+                        "salesforce-sync-configurations__status"
+                        row.status.modifier
+                      }}
+                      data-test-segment-status={{row.statusId}}
+                      data-test-sync-status
+                      title={{row.status.title}}
+                    >
+                      {{dIcon row.status.icon}}
+                      <span>{{row.status.label}}</span>
+                    </span>
+                  {{/if}}
+                </div>
 
                 <div class="salesforce-sync-configurations__actions">
                   <DButton

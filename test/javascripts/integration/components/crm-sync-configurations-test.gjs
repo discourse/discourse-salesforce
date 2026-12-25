@@ -92,7 +92,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       </template>
     );
     assert
-      .dom('[data-test-configuration="custom"] [data-test-pill="object"]')
+      .dom('[data-test-configuration="custom"] [data-test-detail="object"]')
       .hasText("Salesforce Custom__c", "names an object it has no label for");
     assert
       .dom(
@@ -100,7 +100,7 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       )
       .exists("leads with a generic icon for an object it has none for");
     assert
-      .dom('[data-test-configuration="unknown"] [data-test-pill="object"]')
+      .dom('[data-test-configuration="unknown"] [data-test-detail="object"]')
       .hasText("other-crm Person", "names a provider it does not know");
     assert
       .dom('[data-test-configuration="quota"] [data-test-row-error]')
@@ -537,17 +537,17 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       </template>
     );
     assert
-      .dom('[data-test-configuration="lead"] [data-test-pill="scope"]')
+      .dom('[data-test-configuration="lead"] [data-test-detail="scope"]')
       .exists({ count: 3 }, "shows the first groups");
     assert
-      .dom('[data-test-configuration="lead"] [data-test-pill="more"]')
+      .dom('[data-test-configuration="lead"] [data-test-detail="more"]')
       .hasText("+2 more", "counts the groups it leaves out")
       .hasAttribute("title", "team, vips", "names them on hover");
     assert
-      .dom('[data-test-configuration="lead"] [data-test-pill="object"]')
+      .dom('[data-test-configuration="lead"] [data-test-detail="object"]')
       .hasText("Salesforce leads", "names the CRM object");
     assert
-      .dom('[data-test-configuration="lead"] [data-test-pill="schedule"]')
+      .dom('[data-test-configuration="lead"] [data-test-detail="schedule"]')
       .doesNotExist("leaves out the refresh schedule");
   });
 
@@ -794,15 +794,15 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       )
       .exists("leads with the CRM object's icon");
     assert
-      .dom('[data-test-configuration="hubspot"] [data-test-pill="object"]')
+      .dom('[data-test-configuration="hubspot"] [data-test-detail="object"]')
       .hasText("HubSpot contacts", "names the CRM object");
     assert
       .dom(
-        '[data-test-configuration="hubspot"] [data-test-pill="object"] .d-icon-fab-hubspot'
+        '[data-test-configuration="hubspot"] [data-test-detail="object"] .d-icon-fab-hubspot'
       )
       .exists("shows the CRM logo in the tag");
     assert
-      .dom('[data-test-configuration="hubspot"] [data-test-pill="schedule"]')
+      .dom('[data-test-configuration="hubspot"] [data-test-detail="schedule"]')
       .hasText("Daily", "shows how often it pulls");
     this.records = this.pullTargets.map((target) => ({
       ...createPullConfiguration(target),

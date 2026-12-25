@@ -126,7 +126,7 @@ module PageObjects
       def has_configuration?(name, type:, object:)
         has_css?("[data-test-configuration]", text: name) &&
           has_css?("[data-test-configuration]", text: type) &&
-          has_css?("[data-test-configuration] [data-test-pill='object']", exact_text: object)
+          has_css?("[data-test-configuration] [data-test-detail='object']", exact_text: object)
       end
 
       def has_connection_changed_flag?(configuration)

@@ -139,7 +139,7 @@ module PageObjects
           (
             configuration.nil? ||
               has_css?(
-                "#{row} [data-test-pill='object']",
+                "#{row} [data-test-detail='object']",
                 exact_text:
                   I18n.t(
                     "js.salesforce.guided_sync.object_names.#{configuration.provider}.#{configuration.object}",
@@ -155,7 +155,7 @@ module PageObjects
 
       def has_member_count?(name, count, group:)
         find("[data-test-segment]", text: name).has_css?(
-          "[data-test-pill='group']",
+          "[data-test-detail='group']",
           exact_text:
             I18n.t(
               "js.salesforce.guided_sync.segments.group_members",

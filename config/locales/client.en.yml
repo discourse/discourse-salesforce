@@ -339,7 +339,7 @@ en:
           group_members:
             one: "%{group} · %{count} member"
             other: "%{group} · %{count} members"
-          flair_pill: "Flair"
+          flair_detail: "Flair"
           create: "Create segment"
           saved: "Segment saved."
           deleted: "Segment deleted."

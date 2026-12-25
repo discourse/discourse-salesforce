@@ -15,7 +15,6 @@ import { eq, not, or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DDropdownMenu from "discourse/ui-kit/d-dropdown-menu";
 import DPageSubheader from "discourse/ui-kit/d-page-subheader";
-import DPill from "discourse/ui-kit/d-pill";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
@@ -37,7 +36,7 @@ import {
   providerIcon,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
 
-const MAX_SCOPE_PILLS = 3;
+const MAX_SCOPE_DETAILS = 3;
 
 export default class CrmSyncConfigurations extends Component {
   @service a11y;
@@ -156,7 +155,7 @@ export default class CrmSyncConfigurations extends Component {
 
   #configurationRow(record) {
     const provider = record.provider || "salesforce";
-    const scope = this.#scopePills(record);
+    const scope = this.#scopeDetails(record);
     return {
       id: record.id,
       key: `configuration-${record.id}`,
@@ -169,13 +168,13 @@ export default class CrmSyncConfigurations extends Component {
         title: i18n("salesforce.guided_sync.connection_changed"),
       },
       status: this.#configurationStatus(record),
-      pills: [
+      details: [
         ...scope,
-        scope.length && { arrow: true },
         {
           id: "object",
           icon: providerIcon(provider),
           label: objectLabel(provider, record.object),
+          linked: scope.length > 0,
         },
         record.direction === "inbound" && {
           id: "schedule",
@@ -201,7 +200,7 @@ export default class CrmSyncConfigurations extends Component {
     };
   }
 
-  #scopePills(record) {
+  #scopeDetails(record) {
     let scope = [];
     if (record.kind === "topics") {
       scope = [
@@ -217,20 +216,20 @@ export default class CrmSyncConfigurations extends Component {
         label,
       }));
     }
-    const pills = scope
-      .slice(0, MAX_SCOPE_PILLS)
-      .map((pill) => ({ ...pill, id: "scope" }));
-    const hidden = scope.slice(MAX_SCOPE_PILLS);
+    const details = scope
+      .slice(0, MAX_SCOPE_DETAILS)
+      .map((detail) => ({ ...detail, id: "scope" }));
+    const hidden = scope.slice(MAX_SCOPE_DETAILS);
     if (hidden.length) {
-      pills.push({
+      details.push({
         id: "more",
         label: i18n("salesforce.guided_sync.more_count", {
           count: hidden.length,
         }),
-        title: hidden.map((pill) => pill.label).join(", "),
+        title: hidden.map((detail) => detail.label).join(", "),
       });
     }
-    return pills;
+    return details;
   }
 
   #segmentError(segment, statusId) {
@@ -288,7 +287,7 @@ export default class CrmSyncConfigurations extends Component {
       error: this.#segmentError(segment, statusId),
       status: this.#segmentStatus(segment, statusId),
       statusId,
-      pills: [
+      details: [
         {
           id: "object",
           icon: providerIcon(configuration?.provider),
@@ -296,10 +295,10 @@ export default class CrmSyncConfigurations extends Component {
             ? objectLabel(configuration.provider, configuration.object)
             : segment.configuration_name,
         },
-        segment.group_name && { arrow: true },
         segment.group_name && {
           id: "group",
           icon: "user-group",
+          linked: true,
           label: evaluated
             ? i18n("salesforce.guided_sync.segments.group_members", {
                 count: segment.member_count,
@@ -310,7 +309,7 @@ export default class CrmSyncConfigurations extends Component {
         segment.flair_enabled && {
           id: "flair",
           icon: "address-card",
-          label: i18n("salesforce.guided_sync.segments.flair_pill"),
+          label: i18n("salesforce.guided_sync.segments.flair_detail"),
         },
         evaluated &&
           !segment.group_name && {
@@ -497,37 +496,47 @@ export default class CrmSyncConfigurations extends Component {
                   <div class="salesforce-sync-configurations__name">
                     {{row.name}}
                   </div>
-                  <div class="salesforce-sync-configurations__pills">
-                    {{#each row.pills as |pill|}}
-                      {{#if pill.arrow}}
-                        {{dIcon
-                          "arrow-right"
-                          class="salesforce-sync-configurations__arrow"
-                        }}
-                      {{else}}
-                        <DPill
-                          class="salesforce-sync-configurations__pill"
-                          data-test-pill={{pill.id}}
-                          title={{pill.title}}
-                          @icon={{pill.icon}}
-                          @label={{pill.label}}
-                        />
-                      {{/if}}
-                    {{/each}}
+                  <div class="salesforce-sync-configurations__details">
+                    <div class="salesforce-sync-configurations__detail-list">
+                      {{#each row.details as |detail|}}
+                        <span
+                          class={{dConcatClass
+                            "salesforce-sync-configurations__detail"
+                            (if detail.linked "--linked")
+                          }}
+                        >
+                          {{#if detail.linked}}
+                            {{dIcon
+                              "arrow-right"
+                              class="salesforce-sync-configurations__arrow"
+                            }}
+                          {{/if}}
+                          <span
+                            class="salesforce-sync-configurations__detail-content"
+                            data-test-detail={{detail.id}}
+                            title={{detail.title}}
+                          >
+                            {{dIcon detail.icon}}
+                            <span>{{detail.label}}</span>
+                          </span>
+                        </span>
+                      {{/each}}
+                    </div>
                   </div>
                 </div>
 
                 {{#if (or row.error row.status)}}
                   <div class="salesforce-sync-configurations__status">
                     {{#if row.error}}
-                      <DPill
+                      <span
+                        class="salesforce-sync-configurations__state --danger"
                         data-test-row-error
                         data-test-segment-status={{row.statusId}}
                         title={{row.error.title}}
-                        @icon={{row.error.icon}}
-                        @label={{row.error.label}}
-                        @type="danger"
-                      />
+                      >
+                        {{dIcon row.error.icon}}
+                        <span>{{row.error.label}}</span>
+                      </span>
                     {{else if row.status}}
                       <span
                         class={{dConcatClass

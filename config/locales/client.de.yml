@@ -230,7 +230,6 @@ de:
           matching_help: "%{provider}-Datensätze werden Benutzern über jede ihrer E-Mail-Adressen zugeordnet."
           field_in_use: "Wird bereits in einer anderen Zeile abgerufen. Bei Auswahl wird es hierher verschoben."
           field_moved: "Dieses Feld wurde in eine andere Zeile verschoben. Wähle ein anderes aus oder entferne diese Zeile."
-          no_destination: "Nicht kopieren"
           filter_destinations: "Discourse-Felder filtern"
           destination_moved: "Dieses Discourse-Feld wurde in eine andere Zeile verschoben. Wähle ein anderes aus oder entferne diese Zeile."
           destination_groups:
@@ -325,7 +324,6 @@ de:
           flair_properties_help: "Werden beim Bewegen des Mauszeigers über das Flair angezeigt, zusammen mit einem Link zum CRM-Datensatz."
           choose_flair_properties: "Wähle Eigenschaften"
           flair_groups: "Sichtbar für"
-          flair_groups_help: "Nur Mitglieder dieser Gruppen sehen das Flair. Lass das Feld leer, um es allen anzuzeigen, auch nicht angemeldeten Besuchern."
           flair_deleted_group: "Gelöschte Gruppe #%{id}"
           choose_flair_groups: "Wähle Gruppen"
           flair_preview_value: "Beispielwert"

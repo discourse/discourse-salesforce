@@ -230,7 +230,6 @@ fr:
           matching_help: "Les enregistrements %{provider} sont associés aux utilisateurs par l'une de leurs adresses e-mail."
           field_in_use: "Déjà importé dans une autre ligne. Le sélectionner le déplace ici."
           field_moved: "Ce champ a été déplacé vers une autre ligne. Choisissez-en un autre ou supprimez cette ligne."
-          no_destination: "Ne pas copier"
           filter_destinations: "Filtrer les champs Discourse"
           destination_moved: "Ce champ Discourse a été déplacé vers une autre ligne. Choisissez-en un autre ou supprimez cette ligne."
           destination_groups:
@@ -325,7 +324,6 @@ fr:
           flair_properties_help: "Affichées au survol du flair, avec un lien vers l'enregistrement CRM."
           choose_flair_properties: "Choisir des propriétés"
           flair_groups: "Visible par"
-          flair_groups_help: "Seuls les membres de ces groupes voient le flair. Laissez vide pour l'afficher à tout le monde, y compris aux visiteurs non connectés."
           flair_deleted_group: "Groupe supprimé n° %{id}"
           choose_flair_groups: "Choisir des groupes"
           flair_preview_value: "Valeur d'exemple"

@@ -4,7 +4,6 @@ module PageObjects
   module Pages
     class SalesforceConfigurations < PageObjects::Pages::Base
       NEW_MENU = ".salesforce-sync-configurations__new"
-      ACTIONS_MENU = ".salesforce-sync-configurations__more"
 
       def visit
         page.visit("/admin/plugins/discourse-salesforce/configurations")
@@ -123,15 +122,13 @@ module PageObjects
         has_css?(".salesforce-sync-configurations")
       end
 
-      def has_configuration?(name, type:, object:)
-        has_css?("[data-test-configuration]", text: name) &&
-          has_css?("[data-test-configuration]", text: type) &&
-          has_css?("[data-test-configuration] [data-test-detail='object']", exact_text: object)
+      def has_configuration?(name)
+        has_css?("[data-test-configuration]", text: name)
       end
 
       def has_connection_changed_flag?(configuration)
         has_css?(
-          "[data-test-configuration='#{configuration.id}'] [data-test-row-error]",
+          "[data-test-configuration='#{configuration.id}'] [data-test-sync-status]",
           text: I18n.t("js.salesforce.guided_sync.connection_changed_short"),
         )
       end

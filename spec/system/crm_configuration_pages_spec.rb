@@ -32,11 +32,7 @@ RSpec.describe "CRM configuration pages" do
     configurations_page.save
 
     expect(page).to have_current_path(base_path)
-    expect(configurations_page).to have_configuration(
-      "Pull HubSpot contacts",
-      type: "Pull users from CRM",
-      object: "HubSpot contacts",
-    )
+    expect(configurations_page).to have_configuration("Pull HubSpot contacts")
   end
 
   it "lets an admin leave a new pull, confirming only once they have entered something" do

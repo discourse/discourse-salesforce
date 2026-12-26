@@ -20,11 +20,6 @@ export default {
   enabledSetting: "salesforce_enabled",
   name: "Salesforce",
   icon: "fab-salesforce",
-  objectIcons: {
-    Lead: "user-plus",
-    Contact: "address-book",
-    Case: "briefcase",
-  },
   emailField: "Email",
   metadataUrl: "/salesforce/admin/guided-sync/fields.json",
   targets: {

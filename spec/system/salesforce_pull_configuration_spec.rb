@@ -37,11 +37,7 @@ RSpec.describe "Salesforce pull configuration" do
 
     configurations_page.add_property("Title").save
 
-    expect(configurations_page).to have_configuration(
-      "Pull Salesforce leads",
-      type: "Pull users from CRM",
-      object: "Salesforce leads",
-    )
+    expect(configurations_page).to have_configuration("Pull Salesforce leads")
     lead_pull = DiscourseCrm::SyncConfiguration.find_by(object: "Lead")
     expect(lead_pull).to have_attributes(provider: "salesforce", direction: "inbound")
     expect(lead_pull.mappings.pluck("source")).to eq(%w[Name Website Title])
@@ -51,11 +47,7 @@ RSpec.describe "Salesforce pull configuration" do
     expect(configurations_page).to have_pull_object("Salesforce - Contacts")
     configurations_page.save
 
-    expect(configurations_page).to have_configuration(
-      "Pull Salesforce contacts",
-      type: "Pull users from CRM",
-      object: "Salesforce contacts",
-    )
+    expect(configurations_page).to have_configuration("Pull Salesforce contacts")
     configurations_page.open_new_menu
     expect(configurations_page).to have_pull_disabled
   end

@@ -49,8 +49,6 @@ register_svg_icon "fab-hubspot"
 register_svg_icon "address-card"
 register_svg_icon "link-slash"
 register_svg_icon "arrow-right-arrow-left"
-register_svg_icon "building"
-register_svg_icon "ticket"
 
 after_initialize do
   if respond_to?(:register_discourse_workflows_node)

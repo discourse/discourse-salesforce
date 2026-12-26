@@ -13,6 +13,11 @@ module PageObjects
         has_no_css?('[data-name="configuration_id"]')
       end
 
+      def fill_name(name)
+        form.field("name").fill_in(name)
+        self
+      end
+
       def choose_property(index, property_id)
         form.collection_field("conditions", index, "property").select(property_id)
         self
@@ -133,36 +138,14 @@ module PageObjects
         form.collection_field("conditions", index, "value").has_value?(value)
       end
 
-      def has_segment?(name, configuration: nil, group: nil, status: nil)
+      def has_segment?(name, status: nil)
         row = "[data-test-segment]"
         has_css?(row, text: name) &&
-          (
-            configuration.nil? ||
-              has_css?(
-                "#{row} [data-test-detail='object']",
-                exact_text:
-                  I18n.t(
-                    "js.salesforce.guided_sync.object_names.#{configuration.provider}.#{configuration.object}",
-                  ),
-              )
-          ) && (group.nil? || has_css?(row, text: group.name)) &&
           (status.nil? || has_css?("#{row} [data-test-segment-status='#{status}']"))
       end
 
       def has_no_segment?(name)
         has_no_css?("[data-test-segment]", text: name)
-      end
-
-      def has_member_count?(name, count, group:)
-        find("[data-test-segment]", text: name).has_css?(
-          "[data-test-detail='group']",
-          exact_text:
-            I18n.t(
-              "js.salesforce.guided_sync.segments.group_members",
-              group: group.name,
-              count: count,
-            ),
-        )
       end
 
       def has_connection_changed_notice?
@@ -178,8 +161,7 @@ module PageObjects
       end
 
       def delete_segment(name)
-        find("[data-test-segment]", text: name).find(ACTIONS_MENU).click
-        find("[data-test-delete-segment]").click
+        find("[data-test-segment]", text: name).find("[data-test-delete-segment]").click
         PageObjects::Components::Dialog.new.click_danger
         self
       end

@@ -81,10 +81,7 @@ export default class CrmSyncConfigurationPage extends Component {
     />
     {{#each (array @model) as |model|}}
       {{#if model.record.connection_changed}}
-        <div
-          class="alert alert-error crm-connection-notice"
-          data-test-connection-changed
-        >
+        <div class="alert alert-error" data-test-connection-changed>
           {{i18n "salesforce.guided_sync.connection_changed"}}
         </div>
       {{/if}}

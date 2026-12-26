@@ -167,7 +167,6 @@ en:
       guided_sync:
         configurations_title: "Salesforce configurations"
         configurations_description: "Create and manage Salesforce configurations."
-        crm_object: "CRM object"
         credentials_title: "Configure Salesforce access"
         credentials_required: "Add your Salesforce API credentials in the plugin settings before creating configurations."
         open_settings: "Open Salesforce settings"
@@ -214,14 +213,7 @@ en:
         case_convert_lead: "Convert a matching Lead to a Contact if needed"
         case_create_contact: "Create a Salesforce Contact if needed"
 
-        configuration_type: "Type"
-        types:
-          outbound_users: "Send users to CRM"
-          outbound_topics: "Send topics to CRM"
-          outbound_posts: "Send posts to CRM"
-          inbound_users: "Pull users from CRM"
-          inbound_companies: "Pull companies from CRM"
-          segment: "Segment"
+        status: "Status"
         pull:
           already_configured: "Already configured"
           description: "Match CRM records to Discourse users by email and keep the selected fields in Discourse."
@@ -264,7 +256,6 @@ en:
           create_contact: "Find or create a HubSpot contact if needed"
           create_contact_help: "If unchecked, topics sync only when the author has a linked HubSpot contact."
           companies_description: "Companies are stored for the contacts that the HubSpot contacts pull links to users. They appear on those users once both pulls have run."
-        scope: "Scope"
         back: "Back to configurations"
         cancel_title: "Discard configuration changes?"
         cancel_message: "Your unsaved configuration changes will be lost."
@@ -287,6 +278,7 @@ en:
         save_success: "Configuration saved."
         connection_changed: "CRM connection changed. Configure and save again to resume syncing."
         connection_changed_short: "Connection changed"
+        connection_changed_hint: "Save it again to resume syncing."
         synced_at: "Synced %{time}"
         not_synced: "Not synced yet"
         segments:
@@ -294,6 +286,8 @@ en:
           card_description: "Define a segment of users from pulled CRM properties and keep a Discourse group in sync with it."
           add: "Define a segment"
           default_name: "New segment"
+          name: "Name"
+          list_name: "Segment: %{name}"
           conditions_title: "Who should be in this segment?"
           conditions_description: "Choose users by a field you import from your CRM, such as job title. Discourse updates membership after each import."
           configuration: "Pull configuration"
@@ -332,14 +326,6 @@ en:
           group_help: "Users who enter the segment are added to the group after every CRM pull."
           remove_unmatched: "Remove all group members who don’t match, even if they joined another way"
           requires_pull: "Set up a pull from the CRM first."
-          no_group: "None"
-          member_count:
-            one: "%{count} member"
-            other: "%{count} members"
-          group_members:
-            one: "%{group} · %{count} member"
-            other: "%{group} · %{count} members"
-          flair_detail: "Flair"
           create: "Create segment"
           saved: "Segment saved."
           deleted: "Segment deleted."
@@ -358,11 +344,12 @@ en:
           flair_deleted_group: "Deleted group #%{id}"
           choose_flair_groups: "Choose groups"
           flair_preview_value: "Example value"
-          status_pending: "Not evaluated yet"
           errors:
             property_not_pulled: "Property %{property} is no longer pulled. Add it to a pull configuration or change the condition."
             property_not_pulled_short: "Missing property"
+            property_not_pulled_hint: "%{property} is no longer pulled."
             flair_property_not_pulled: "Property %{property} is no longer pulled. Add it to a pull configuration or remove it from the flair."
+            connection_changed_hint: "Save its pull configuration again to resume syncing."
             connection_changed: "CRM connection changed. Save this segment's pull configuration again to resume syncing."
             incomplete_conditions: "Add at least one complete condition."
             group_required: "Choose a group or turn off group sync."
@@ -379,20 +366,6 @@ en:
         private_group_notice: "This group was defaulted to private because you’re coming from the CRM: only group owners can see it and its members, and people can only join by invitation. You can change this below."
         group_option: "%{name} · %{count} members"
         target: "Create or update"
-        object_names:
-          salesforce:
-            Lead: "Salesforce leads"
-            Contact: "Salesforce contacts"
-            Case: "Salesforce cases"
-          hubspot:
-            contact: "HubSpot contacts"
-            company: "HubSpot companies"
-            ticket: "HubSpot tickets"
-        more_actions: "More actions"
-        more_count:
-          one: "+%{count} more"
-          other: "+%{count} more"
-        object_name_fallback: "%{provider} %{object}"
         targets:
           salesforce:
             Lead: "Salesforce - Leads"

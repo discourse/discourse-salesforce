@@ -57,11 +57,7 @@ RSpec.describe "HubSpot sync configuration" do
       .choose_schedule("weekly")
       .save
 
-    expect(configurations_page).to have_configuration(
-      "Pull HubSpot contacts",
-      type: "Pull users from CRM",
-      object: "HubSpot contacts",
-    )
+    expect(configurations_page).to have_configuration("Pull HubSpot contacts")
 
     configurations_page.start_pull
 
@@ -71,11 +67,7 @@ RSpec.describe "HubSpot sync configuration" do
 
     configurations_page.add_property("plan_tier").save
 
-    expect(configurations_page).to have_configuration(
-      "Pull HubSpot companies",
-      type: "Pull companies from CRM",
-      object: "HubSpot companies",
-    )
+    expect(configurations_page).to have_configuration("Pull HubSpot companies")
     configurations_page.open_new_menu
     expect(configurations_page).to have_pull_disabled
     expect(DiscourseCrm::SyncConfiguration.find_by(object: "company")).to have_attributes(

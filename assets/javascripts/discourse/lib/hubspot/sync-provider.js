@@ -5,11 +5,6 @@ export default {
   enabledSetting: "hubspot_enabled",
   name: "HubSpot",
   icon: "fab-hubspot",
-  objectIcons: {
-    contact: "address-book",
-    company: "building",
-    ticket: "ticket",
-  },
   emailField: "email",
   metadataUrl: "/salesforce/admin/hubspot/properties.json",
   targets: {

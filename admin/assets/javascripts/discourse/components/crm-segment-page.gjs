@@ -42,6 +42,11 @@ export default class CrmSegmentPage extends Component {
       @route={{CONFIGURATIONS_ROUTE}}
     />
     {{#each (array @model) as |model|}}
+      {{#if model.record.connection_changed}}
+        <div class="alert alert-error" data-test-connection-changed>
+          {{i18n "salesforce.guided_sync.segments.errors.connection_changed"}}
+        </div>
+      {{/if}}
       <CrmSegmentEditor
         @configurations={{model.segmentConfigurations}}
         @groups={{model.segmentGroups}}

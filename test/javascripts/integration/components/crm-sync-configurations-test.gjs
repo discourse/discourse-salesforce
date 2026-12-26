@@ -92,15 +92,13 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     );
     assert
       .dom('[data-test-configuration="custom"]')
-      .includesText("Salesforce - Custom__c");
+      .exists("lists an object it does not know");
     assert
       .dom('[data-test-configuration="unknown"]')
-      .includesText("other-crm - Person");
+      .exists("lists a provider it does not know");
     assert
-      .dom(
-        '[data-test-configuration="quota"] .salesforce-sync-configurations__status'
-      )
-      .doesNotExist();
+      .dom('[data-test-configuration="quota"] [data-test-row-error]')
+      .doesNotExist("sync errors are not shown inline");
   });
 
   test("previews and saves a category without requiring tags", async function (assert) {
@@ -502,15 +500,89 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
         />
       </template>
     );
-    assert
-      .dom('[data-test-configuration="lead"]')
-      .includesText("Send users to CRM");
     await click(NEW_MENU);
     assert.dom(newOption("posts")).includesText("Send topics to CRM");
     await click(NEW_MENU);
     this.set("topicTargets", []);
     await click(NEW_MENU);
     assert.dom(newOption("posts")).doesNotExist();
+  });
+
+  test("shows when each configuration last synced", async function (assert) {
+    this.records = [
+      { ...createSyncConfiguration(), id: "new", name: "New sync" },
+      {
+        ...createSyncConfiguration(),
+        id: "running",
+        name: "Running sync",
+        object: "Contact",
+        sync_status: {
+          last_synced_at: new Date(
+            Date.now() - 2 * 60 * 60 * 1000
+          ).toISOString(),
+        },
+      },
+    ];
+    await render(
+      <template>
+        <CrmSyncConfigurations
+          @targets={{this.targets}}
+          @providers={{this.providers}}
+          @records={{this.records}}
+        />
+      </template>
+    );
+    assert
+      .dom('[data-test-configuration="new"] [data-test-sync-status]')
+      .hasText("Not synced yet", "says when a configuration has never run");
+    assert
+      .dom('[data-test-configuration="running"] [data-test-sync-status]')
+      .hasText("Synced 2h", "says when a configuration last ran");
+  });
+
+  test("names a segment's missing property", async function (assert) {
+    const segment = {
+      configuration_id: 1,
+      configuration_name: "Pull contacts",
+      conditions: {
+        all: [
+          { id: 1, object: "contact", property: "jobtitle", operator: "set" },
+        ],
+      },
+      flair_enabled: true,
+      group_id: 5,
+      group_name: "customers",
+    };
+    this.segments = [
+      {
+        ...segment,
+        id: "condition",
+        name: "Decision makers",
+        missing_properties: ["contact.jobtitle"],
+      },
+      {
+        ...segment,
+        id: "flair",
+        name: "Enterprise customers",
+        missing_properties: ["contact.plan"],
+      },
+    ];
+    this.segmentProperties = [];
+    await render(
+      <template>
+        <CrmSyncConfigurations
+          @providers={{this.providers}}
+          @segmentProperties={{this.segmentProperties}}
+          @segments={{this.segments}}
+        />
+      </template>
+    );
+    assert
+      .dom('[data-test-segment="condition"] [data-test-row-error]')
+      .hasText("jobtitle is no longer pulled.");
+    assert
+      .dom('[data-test-segment="flair"] [data-test-row-error]')
+      .hasText("plan is no longer pulled.");
   });
 
   test("requires configured plugin credentials before opening setup", async function (assert) {
@@ -577,22 +649,19 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       </template>
     );
     assert
-      .dom(
-        '[data-test-configuration="lead"] .salesforce-sync-configurations__status'
-      )
-      .doesNotExist("successful configurations do not need a status label");
+      .dom('[data-test-configuration="lead"] [data-test-row-error]')
+      .doesNotExist("successful configurations show no error");
     assert
-      .dom(
-        '[data-test-configuration="contact"] .salesforce-sync-configurations__status'
-      )
+      .dom('[data-test-configuration="contact"] [data-test-row-error]')
       .doesNotExist();
     assert
       .dom(
-        '[data-test-configuration="stale-connection"] .salesforce-sync-configurations__status'
+        '[data-test-configuration="stale-connection"] [data-test-sync-status]'
       )
-      .hasText(
-        "CRM connection changed. Configure and save again to resume syncing."
-      );
+      .hasText("Connection changed", "flags a changed CRM connection");
+    assert
+      .dom('[data-test-configuration="stale-connection"] [data-test-row-error]')
+      .hasText("Save it again to resume syncing.", "says how to fix it");
     await click('[data-test-delete-configuration="lead"]');
     assert
       .dom(".dialog-body")
@@ -662,16 +731,8 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       .dom(newOption("pull"))
       .isNotDisabled("offers the objects not pulled yet");
     assert
-      .dom('[data-test-configuration="hubspot"]')
-      .includesText("Pull users from CRM", "labels the type");
-    assert
-      .dom('[data-test-configuration="hubspot"]')
-      .includesText("HubSpot - Contacts", "labels the CRM object");
-    assert
-      .dom(
-        '[data-test-configuration="hubspot"] [data-test-configuration-scope]'
-      )
-      .includesText("All users", "pulls apply to every user");
+      .dom('[data-test-configuration="hubspot"] .d-icon-fab-hubspot')
+      .exists("shows the CRM logo");
     this.records = this.pullTargets.map((target) => ({
       ...createPullConfiguration(target),
       id: `${target.provider}-${target.object}`,
@@ -726,9 +787,6 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
     assert
       .dom('[data-test-configuration="push"]')
       .doesNotIncludeText("Restore it or create a replacement");
-    assert
-      .dom('[data-test-configuration="push"]')
-      .includesText("Send users to CRM");
     assert
       .dom('[data-test-configuration="push"]')
       .doesNotIncludeText("Salesforce");

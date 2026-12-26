@@ -13,6 +13,11 @@ module PageObjects
         has_no_css?('[data-name="configuration_id"]')
       end
 
+      def fill_name(name)
+        form.field("name").fill_in(name)
+        self
+      end
+
       def choose_property(index, property_id)
         form.collection_field("conditions", index, "property").select(property_id)
         self
@@ -133,13 +138,9 @@ module PageObjects
         form.collection_field("conditions", index, "value").has_value?(value)
       end
 
-      def has_segment?(name, configuration: nil, group: nil, status: nil)
+      def has_segment?(name, status: nil)
         row = "[data-test-segment]"
         has_css?(row, text: name) &&
-          (
-            configuration.nil? ||
-              has_css?("#{row} [data-test-segment-configuration]", text: configuration.name)
-          ) && (group.nil? || has_css?(row, text: group.name)) &&
           (status.nil? || has_css?("#{row} [data-test-segment-status='#{status}']"))
       end
 
@@ -147,10 +148,10 @@ module PageObjects
         has_no_css?("[data-test-segment]", text: name)
       end
 
-      def has_member_count?(name, count)
-        find("[data-test-segment]", text: name).has_css?(
-          "[data-test-segment-members]",
-          exact_text: I18n.t("js.salesforce.guided_sync.segments.member_count", count: count),
+      def has_connection_changed_notice?
+        has_css?(
+          "[data-test-connection-changed]",
+          text: I18n.t("js.salesforce.guided_sync.segments.errors.connection_changed"),
         )
       end
 

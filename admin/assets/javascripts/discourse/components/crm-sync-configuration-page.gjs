@@ -80,6 +80,11 @@ export default class CrmSyncConfigurationPage extends Component {
       @route={{CONFIGURATIONS_ROUTE}}
     />
     {{#each (array @model) as |model|}}
+      {{#if model.record.connection_changed}}
+        <div class="alert alert-error" data-test-connection-changed>
+          {{i18n "salesforce.guided_sync.connection_changed"}}
+        </div>
+      {{/if}}
       <this.editor
         @groups={{model.groups}}
         @record={{model.record}}

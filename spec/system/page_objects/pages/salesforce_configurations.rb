@@ -122,10 +122,22 @@ module PageObjects
         has_css?(".salesforce-sync-configurations")
       end
 
-      def has_configuration?(name, type:, scope:)
-        has_css?("[data-test-configuration]", text: name) &&
-          has_css?("[data-test-configuration]", text: type) &&
-          has_css?("[data-test-configuration] [data-test-configuration-scope]", text: scope)
+      def has_configuration?(name)
+        has_css?("[data-test-configuration]", text: name)
+      end
+
+      def has_connection_changed_flag?(configuration)
+        has_css?(
+          "[data-test-configuration='#{configuration.id}'] [data-test-sync-status]",
+          text: I18n.t("js.salesforce.guided_sync.connection_changed_short"),
+        )
+      end
+
+      def has_connection_changed_notice?
+        has_css?(
+          "[data-test-connection-changed]",
+          text: I18n.t("js.salesforce.guided_sync.connection_changed"),
+        )
       end
 
       def choose_menu_item(field, value)

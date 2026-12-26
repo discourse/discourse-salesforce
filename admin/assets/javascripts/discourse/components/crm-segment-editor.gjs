@@ -143,6 +143,18 @@ export default class CrmSegmentEditor extends Component {
     return missing[0] && propertyLabel(missing[0], properties);
   }
 
+  get missingFlairProperty() {
+    const properties = this.configurationProperties;
+    const missing = [
+      this.segment.flair_text_property,
+      ...this.segment.flair_properties,
+    ].find(
+      (propertyId) =>
+        propertyId && !properties.some((item) => item.id === propertyId)
+    );
+    return missing && propertyLabel(missing, properties);
+  }
+
   get operators() {
     return OPERATORS.map((operator) => ({
       ...operator,
@@ -311,7 +323,7 @@ export default class CrmSegmentEditor extends Component {
     if (!this.args.onSave) {
       return;
     }
-    if (await this.args.onSave({ ...this.segment, name: this.title })) {
+    if (await this.args.onSave(this.segment)) {
       this.#form.commit();
       this.a11y.announce(i18n(`${PREFIX}.saved`));
       await this.close();
@@ -417,7 +429,7 @@ export default class CrmSegmentEditor extends Component {
     <div class="crm-segment-editor admin-config-page__main-area" ...attributes>
       <SyncConfigurationHeading
         class="crm-segment-editor__heading"
-        @editable={{@onSave}}
+        @editable={{if @record.id @onSave}}
         @onApply={{this.applyName}}
         @title={{this.title}}
       />
@@ -433,6 +445,19 @@ export default class CrmSegmentEditor extends Component {
         @validateOn="submit"
         as |form|
       >
+        {{#if this.isNew}}
+          <form.Field
+            @format="large"
+            @name="name"
+            @onSet={{this.setField}}
+            @title={{i18n "salesforce.guided_sync.segments.name"}}
+            @type="input"
+            @validation="required:trim"
+            as |field|
+          >
+            <field.Control @maxlength={{60}} />
+          </form.Field>
+        {{/if}}
         <form.Section
           @subtitle={{i18n
             "salesforce.guided_sync.segments.conditions_description"
@@ -649,6 +674,12 @@ export default class CrmSegmentEditor extends Component {
             <field.Control />
           </form.Field>
           {{#if this.segment.flair_enabled}}
+            {{#if this.missingFlairProperty}}
+              <form.Alert @type="warning">{{i18n
+                  "salesforce.guided_sync.segments.errors.flair_property_not_pulled"
+                  property=this.missingFlairProperty
+                }}</form.Alert>
+            {{/if}}
             <form.Field
               @format="large"
               @description={{i18n

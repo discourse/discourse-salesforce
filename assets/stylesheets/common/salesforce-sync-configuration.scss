@@ -1,28 +1,32 @@
 @use "lib/viewport";
 
-.salesforce-sync-configurations {
+.salesforce-configuration-table {
   &__status {
-    color: var(--primary-high);
-    font-size: var(--font-down-1-rem);
-
-    &.--error {
-      color: var(--danger);
-    }
-  }
-
-  &__muted {
-    color: var(--primary-medium);
-  }
-
-  &__age {
-    margin-inline-start: var(--space-1);
-    color: var(--primary-medium);
-  }
-
-  &__scope {
     @include viewport.until(md) {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
       text-align: end;
     }
+  }
+
+  &__error {
+    color: var(--token-color-text-subtle);
+    font-size: var(--font-down-2-rem);
+  }
+
+  .d-icon-fab-hubspot {
+    color: var(--crm-hubspot-color, light-dark(#ff7a59, #ff9a7f));
+  }
+
+  .d-icon-fab-salesforce {
+    color: var(--crm-salesforce-color, light-dark(#00a1e0, #4bc0ef));
+  }
+
+  .d-table__overview-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 }
 

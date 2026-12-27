@@ -374,11 +374,6 @@
     scroll-margin-block-end: var(--d-floating-control-bar-clearance);
   }
 
-  &__card-preview {
-    position: static;
-    max-width: 28em;
-  }
-
   &__preview {
     position: relative;
     display: flex;

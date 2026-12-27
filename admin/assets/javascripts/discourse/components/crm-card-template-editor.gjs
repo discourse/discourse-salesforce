@@ -400,6 +400,7 @@ export default class CrmCardTemplateEditor extends Component {
         {{#let (this.sourceFor data.source_id) as |source|}}
           {{#if this.capabilities.viewport.lg}}
             <CrmCardTemplatePreview
+              class="--editor"
               @contactId={{this.contactId}}
               @onChangeContact={{this.changeContact}}
               @source={{source}}

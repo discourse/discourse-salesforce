@@ -696,7 +696,7 @@ export default class CrmSegmentEditor extends Component {
             </form.Field>
             {{#if this.cardPreviewSource}}
               <CrmCardTemplatePreview
-                class="crm-segment-editor__card-preview"
+                class="--segment"
                 @contactId={{this.cardContactId}}
                 @onChangeContact={{this.changeCardContact}}
                 @source={{this.cardPreviewSource}}

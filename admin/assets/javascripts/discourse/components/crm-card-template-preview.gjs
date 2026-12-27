@@ -17,7 +17,7 @@ export default class CrmCardTemplatePreview extends Component {
   }
 
   <template>
-    <div class="crm-card-template-editor__preview" ...attributes>
+    <div class="crm-card-template-preview" ...attributes>
       {{yield}}
       <div>{{i18n
           (if
@@ -39,10 +39,10 @@ export default class CrmCardTemplatePreview extends Component {
               @value={{contact.id}}
             />
           {{/unless}}
-          <div class="crm-card-template-editor__poster">
+          <div class="crm-card-template-preview__poster">
             {{dBoundAvatarTemplate contact.avatar_template "small"}}
             <span
-              class="crm-card-template-editor__username"
+              class="crm-card-template-preview__username"
             >{{contact.username}}</span>
             {{#if card.badge}}
               <DPill
@@ -50,8 +50,10 @@ export default class CrmCardTemplatePreview extends Component {
                 @label={{card.badge}}
                 @type="info"
               />
-            {{else if card.placeholders.badge}}
-              <div class="crm-contact-card__placeholder"></div>
+            {{else}}
+              <div
+                class="crm-contact-card__placeholder"
+              >{{card.noData.badge}}</div>
             {{/if}}
           </div>
           <CrmContactCard @card={{card}} @preview={{true}} />

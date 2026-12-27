@@ -5,7 +5,7 @@ require_relative "crm_contact_card"
 module PageObjects
   module Components
     class CrmCardTemplatePreview < PageObjects::Components::Base
-      SELECTOR = ".crm-card-template-editor__preview"
+      SELECTOR = ".crm-card-template-preview"
 
       def has_badge?(text)
         has_css?("#{SELECTOR} [data-test-preview-badge]", exact_text: text)
@@ -16,12 +16,12 @@ module PageObjects
       end
 
       def has_sample?(user)
-        has_css?("#{SELECTOR} .crm-card-template-editor__username", exact_text: user.username)
+        has_css?("#{SELECTOR} .crm-card-template-preview__username", exact_text: user.username)
       end
 
       def has_example_contact?
         has_css?(
-          "#{SELECTOR} .crm-card-template-editor__username",
+          "#{SELECTOR} .crm-card-template-preview__username",
           exact_text: I18n.t("discourse_crm.card.example_contact"),
         ) && has_css?(SELECTOR, text: I18n.t("js.salesforce.card_templates.preview_example")) &&
           has_no_css?("#{SELECTOR} .d-select")

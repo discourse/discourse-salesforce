@@ -30,14 +30,20 @@
       gap: var(--space-3);
     }
   }
+}
 
-  &__preview {
-    container-type: inline-size;
+.crm-card-template-preview {
+  container-type: inline-size;
 
+  &.--editor {
     @include viewport.from(lg) {
       position: sticky;
       inset-block-start: calc(var(--header-offset) + var(--space-4));
     }
+  }
+
+  &.--segment {
+    max-width: 28em;
   }
 
   &__poster {

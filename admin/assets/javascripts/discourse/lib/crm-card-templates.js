@@ -181,17 +181,16 @@ export function missingProperty(template, { properties }) {
 export function contactCard(template, source, contact) {
   const find = (id) => source.properties.find((item) => item.id === id);
   const show = (id) => (find(id) && contact?.values[id]) ?? null;
-  const detail = (id) => find(id) && contact?.detail_values[id];
+  const noData = (id) => (find(id) && !contact?.detail_values[id] ? "-" : null);
 
   return {
     provider: source.provider,
-    placeholders: {
-      badge: !template.badge,
-      heading: !template.heading,
-      subheading: !template.subheading,
-      highlight: !template.highlight,
-      tags: !template.tags.length,
-      details: !template.details.some(({ property }) => property),
+    noData: {
+      badge: noData(template.badge),
+      heading: noData(template.heading),
+      subheading: noData(template.subheading),
+      highlight: noData(template.highlight),
+      tags: template.tags.map(noData).filter(Boolean),
     },
     badge: show(template.badge),
     heading: show(template.heading),
@@ -199,10 +198,10 @@ export function contactCard(template, source, contact) {
     highlight: show(template.highlight),
     tags: template.tags.map(show).filter((value) => value !== null),
     details: template.details
-      .filter(({ property }) => detail(property))
+      .filter(({ property }) => find(property))
       .map(({ property }) => ({
         label: find(property).cardLabel,
-        value: detail(property),
+        value: contact?.detail_values[property] ?? "-",
       })),
   };
 }

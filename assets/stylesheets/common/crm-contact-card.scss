@@ -56,7 +56,10 @@
 
   &__placeholder {
     height: 1.25em;
-    border: 1px dashed var(--token-color-border-default);
+    color: var(--token-color-text-subtle);
+    line-height: 1.2;
+    text-align: center;
+    border: 1px dashed var(--primary-low-mid);
     border-radius: var(--d-border-radius);
 
     &.--heading {

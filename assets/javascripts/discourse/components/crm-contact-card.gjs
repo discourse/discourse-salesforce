@@ -1,3 +1,4 @@
+import { or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DPill from "discourse/ui-kit/d-pill";
 import { i18n } from "discourse-i18n";
@@ -10,13 +11,17 @@ const CrmContactCard = <template>
         <div>
           {{#if @card.heading}}
             <div class="crm-contact-card__heading">{{@card.heading}}</div>
-          {{else if @card.placeholders.heading}}
-            <div class="crm-contact-card__placeholder --heading"></div>
+          {{else if @preview}}
+            <div
+              class="crm-contact-card__placeholder --heading"
+            >{{@card.noData.heading}}</div>
           {{/if}}
           {{#if @card.subheading}}
             <div class="crm-contact-card__subheading">{{@card.subheading}}</div>
-          {{else if @card.placeholders.subheading}}
-            <div class="crm-contact-card__placeholder --subheading"></div>
+          {{else if @preview}}
+            <div
+              class="crm-contact-card__placeholder --subheading"
+            >{{@card.noData.subheading}}</div>
           {{/if}}
         </div>
         {{#if @card.highlight}}
@@ -25,17 +30,22 @@ const CrmContactCard = <template>
             @label={{@card.highlight}}
             @type="info"
           />
-        {{else if @card.placeholders.highlight}}
-          <div class="crm-contact-card__placeholder"></div>
+        {{else if @preview}}
+          <div
+            class="crm-contact-card__placeholder"
+          >{{@card.noData.highlight}}</div>
         {{/if}}
       </div>
-      {{#if @card.tags.length}}
+      {{#if (or @card.tags.length @card.noData.tags.length)}}
         <div class="crm-contact-card__tags">
           {{#each @card.tags as |tag|}}
             <DPill @label={{tag}} />
           {{/each}}
+          {{#each @card.noData.tags as |label|}}
+            <div class="crm-contact-card__placeholder">{{label}}</div>
+          {{/each}}
         </div>
-      {{else if @card.placeholders.tags}}
+      {{else if @preview}}
         <div class="crm-contact-card__tags">
           <div class="crm-contact-card__placeholder"></div>
           <div class="crm-contact-card__placeholder"></div>
@@ -51,7 +61,7 @@ const CrmContactCard = <template>
             </div>
           {{/each}}
         </dl>
-      {{else if @card.placeholders.details}}
+      {{else if @preview}}
         <div class="crm-contact-card__details">
           <div class="crm-contact-card__placeholder"></div>
           <div class="crm-contact-card__placeholder"></div>

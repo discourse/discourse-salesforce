@@ -57,7 +57,7 @@
     minmax(0, 1fr) 1.75em minmax(0, 1fr) minmax(0, 0.7fr)
     2em;
   gap: var(--space-3);
-  align-items: end;
+  align-items: center;
 }
 
 .salesforce-sync-configuration {
@@ -115,7 +115,7 @@
     justify-content: center;
     align-items: center;
     color: var(--primary-medium);
-    height: 100%;
+    height: var(--space-9); //approx input height
 
     @include viewport.until(lg) {
       .salesforce-sync-configuration__mapping-row & {

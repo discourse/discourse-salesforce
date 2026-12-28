@@ -130,7 +130,7 @@ RSpec.describe "Manage CRM card templates" do
     templates_page.open_tab
 
     expect(page).to have_current_path("/admin/plugins/discourse-salesforce/card-templates")
-    expect(templates_page).to have_notice("You don’t have any card templates yet.")
+    expect(templates_page).to have_notice("You don’t have any contact templates yet.")
 
     templates_page.add_template
 
@@ -307,7 +307,7 @@ RSpec.describe "Manage CRM card templates" do
     templates_page.confirm_delete
 
     expect(templates_page).to have_no_template("Key accounts")
-    expect(templates_page).to have_notice("You don’t have any card templates yet.")
+    expect(templates_page).to have_notice("You don’t have any contact templates yet.")
   end
 
   it "offers each pull as a data source and previews an example contact for a pull without linked users" do

@@ -222,7 +222,7 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
 
       expect(response.status).to eq(422)
       expect(response.parsed_body["errors"]).to eq(
-        ["Set up a pull from the CRM before creating card templates."],
+        ["Set up a pull from the CRM before creating contact templates."],
       )
     end
   end
@@ -398,7 +398,7 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
           }
       expect(response.status).to eq(422)
       expect(response.parsed_body["errors"]).to eq(
-        ["Set up a pull from the CRM before creating card templates."],
+        ["Set up a pull from the CRM before creating contact templates."],
       )
     end
 

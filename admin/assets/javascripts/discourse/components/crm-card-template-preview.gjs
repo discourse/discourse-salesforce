@@ -1,11 +1,35 @@
 import Component from "@glimmer/component";
-import { hash } from "@ember/helper";
+import { fn, hash } from "@ember/helper";
 import DPill from "discourse/ui-kit/d-pill";
+import DTabs from "discourse/ui-kit/d-tabs";
 import dBoundAvatarTemplate from "discourse/ui-kit/helpers/d-bound-avatar-template";
 import DSelect from "discourse/ui-kit/select/d-select";
 import { i18n } from "discourse-i18n";
 import CrmContactCard from "discourse/plugins/discourse-salesforce/discourse/components/crm-contact-card";
-import { contactCard } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
+import CrmContactDetails from "discourse/plugins/discourse-salesforce/discourse/components/crm-contact-details";
+import {
+  contactCard,
+  contactDetails,
+} from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
+
+const CardPreview = <template>
+  <div class="crm-card-template-preview__poster">
+    {{dBoundAvatarTemplate @contact.avatar_template "small"}}
+    <span
+      class="crm-card-template-preview__username"
+    >{{@contact.username}}</span>
+    {{#if @card.badge}}
+      <DPill data-test-preview-badge @label={{@card.badge}} @type="info" />
+    {{else}}
+      <div class="crm-contact-card__placeholder">{{@card.noData.badge}}</div>
+    {{/if}}
+  </div>
+  <CrmContactCard
+    @card={{@card}}
+    @onViewDetails={{@onViewDetails}}
+    @preview={{true}}
+  />
+</template>;
 
 export default class CrmCardTemplatePreview extends Component {
   get contact() {
@@ -39,24 +63,37 @@ export default class CrmCardTemplatePreview extends Component {
               @value={{contact.id}}
             />
           {{/unless}}
-          <div class="crm-card-template-preview__poster">
-            {{dBoundAvatarTemplate contact.avatar_template "small"}}
-            <span
-              class="crm-card-template-preview__username"
-            >{{contact.username}}</span>
-            {{#if card.badge}}
-              <DPill
-                data-test-preview-badge
-                @label={{card.badge}}
-                @type="info"
-              />
-            {{else}}
-              <div
-                class="crm-contact-card__placeholder"
-              >{{card.noData.badge}}</div>
-            {{/if}}
-          </div>
-          <CrmContactCard @card={{card}} @preview={{true}} />
+          {{#if @onChangeView}}
+            <DTabs
+              @active={{@view}}
+              @label={{i18n "salesforce.card_templates.preview"}}
+              @onActivate={{@onChangeView}}
+              as |tabs|
+            >
+              <tabs.Tab
+                @key="card"
+                @label={{i18n "salesforce.card_templates.preview_card"}}
+              >
+                <CardPreview
+                  @card={{card}}
+                  @contact={{contact}}
+                  @onViewDetails={{fn @onChangeView "details"}}
+                />
+              </tabs.Tab>
+              <tabs.Tab
+                @key="details"
+                @label={{i18n "salesforce.card_templates.full_details"}}
+              >
+                <CrmContactDetails
+                  class="crm-card-template-preview__details"
+                  @contact={{contactDetails @template @source contact}}
+                  @preview={{true}}
+                />
+              </tabs.Tab>
+            </DTabs>
+          {{else}}
+            <CardPreview @card={{card}} @contact={{contact}} />
+          {{/if}}
         {{/let}}
       {{/let}}
     </div>

@@ -167,7 +167,7 @@ RSpec.describe "Define CRM segments" do
     expect(segments_page).to have_manage_templates_link
 
     segments_page.save
-    expect(segments_page).to have_error("Choose a card template or turn off the badge and card.")
+    expect(segments_page).to have_error("Choose a contact template or turn off the badge and card.")
 
     segments_page.choose_card_template(template)
     expect(segments_page.card_preview).to have_sample(enterprise_user)

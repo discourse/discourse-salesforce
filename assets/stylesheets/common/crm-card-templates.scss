@@ -22,6 +22,11 @@
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 
+  &__sections {
+    @include unstyled-list;
+    gap: var(--space-7);
+  }
+
   &__details {
     width: 100%;
 
@@ -29,6 +34,26 @@
       display: grid;
       gap: var(--space-3);
     }
+  }
+}
+
+.crm-card-template-section {
+  position: relative;
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border-radius: var(--d-border-radius-large);
+  background: var(--primary-very-low);
+
+  &__actions {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: var(--space-4);
+    display: flex;
+    gap: var(--space-2);
+    transform: translateY(-50%);
+  }
+
+  &__fields {
+    width: 100%;
   }
 }
 
@@ -40,10 +65,44 @@
       position: sticky;
       inset-block-start: calc(var(--header-offset) + var(--space-4));
     }
+
+    &.--details {
+      @include viewport.from(lg) {
+        display: flex;
+        flex-direction: column;
+        height: calc(
+          100dvh - var(--header-offset) - 8px - var(--space-4)
+        ); // because 8px is what the admin container uses still. space-4 is for breathing room at the top
+      }
+
+      .d-tabs {
+        flex: 1;
+      }
+
+      .d-tabs__panel {
+        flex: 1;
+        display: flex;
+      }
+
+      .crm-card-template-preview__details {
+        width: 100%;
+      }
+    }
   }
 
   &.--segment {
     max-width: 28em;
+  }
+
+  .d-tabs {
+    margin-block-start: var(--space-4);
+  }
+
+  &__details {
+    margin-block-start: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--token-color-border-default);
+    border-radius: var(--d-border-radius);
   }
 
   &__poster {

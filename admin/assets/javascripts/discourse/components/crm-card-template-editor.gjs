@@ -7,14 +7,16 @@ import { service } from "@ember/service";
 import BackButton from "discourse/components/back-button";
 import Form from "discourse/components/form";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { gte, not } from "discourse/truth-helpers";
+import { eq, gt, gte, lt, not } from "discourse/truth-helpers";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import DModal from "discourse/ui-kit/d-modal";
 import DPageSubheader from "discourse/ui-kit/d-page-subheader";
 import DReorderableList from "discourse/ui-kit/d-reorderable-list";
+import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import DSelect from "discourse/ui-kit/select/d-select";
 import { i18n } from "discourse-i18n";
 import CrmCardTemplatePreview from "discourse/plugins/discourse-salesforce/discourse/components/crm-card-template-preview";
+import CrmCardTemplateSection from "discourse/plugins/discourse-salesforce/discourse/components/crm-card-template-section";
 import {
   badgeProperties,
   emptyContent,
@@ -27,6 +29,7 @@ import {
   TEMPLATES_ROUTE,
   withStored,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
+import { propertyLabel } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-segments";
 
 const INDEX_KEY = "@index";
 
@@ -38,6 +41,7 @@ export default class CrmCardTemplateEditor extends Component {
   @tracked contactId;
   @tracked form;
   @tracked previewOpen = false;
+  @tracked previewView = "card";
 
   loadedSources = trackedMap();
 
@@ -61,8 +65,21 @@ export default class CrmCardTemplateEditor extends Component {
   }
 
   @action
+  addSection() {
+    this.form.set("sections", [
+      ...this.form.get("sections"),
+      { title: "", fields: [{ property: null }] },
+    ]);
+  }
+
+  @action
   changeContact(contactId) {
     this.contactId = contactId;
+  }
+
+  @action
+  changePreviewView(view) {
+    this.previewView = view;
   }
 
   @action
@@ -79,10 +96,27 @@ export default class CrmCardTemplateEditor extends Component {
 
   @action
   detailLabel(source, detail) {
-    return (
-      source.properties.find(({ id }) => id === detail.property)?.label ??
-      i18n("salesforce.card_templates.new_detail")
-    );
+    return detail.property
+      ? propertyLabel(detail.property, source.properties)
+      : i18n("salesforce.card_templates.new_detail");
+  }
+
+  @action
+  changeSectionFields(index, fields) {
+    if (fields.length <= this.form.get(`sections.${index}.fields`).length) {
+      this.#clearSectionFieldErrors(index);
+    }
+    this.form.set(`sections.${index}.fields`, fields);
+  }
+
+  @action
+  moveSection(index, offset) {
+    const sections = [...this.form.get("sections")];
+    const [section] = sections.splice(index, 1);
+    sections.splice(index + offset, 0, section);
+
+    this.#clearSectionErrors();
+    this.form.set("sections", sections);
   }
 
   @action
@@ -106,6 +140,15 @@ export default class CrmCardTemplateEditor extends Component {
     this.form.set(
       "details",
       this.form.get("details").filter((_, position) => position !== index)
+    );
+  }
+
+  @action
+  removeSection(index) {
+    this.#clearSectionErrors();
+    this.form.set(
+      "sections",
+      this.form.get("sections").filter((_, position) => position !== index)
     );
   }
 
@@ -136,6 +179,20 @@ export default class CrmCardTemplateEditor extends Component {
       .get("details")
       .forEach((_, index) =>
         this.form.removeError(`details.${index}.property`)
+      );
+  }
+
+  #clearSectionErrors() {
+    this.form
+      .get("sections")
+      .forEach((_, index) => this.#clearSectionFieldErrors(index));
+  }
+
+  #clearSectionFieldErrors(index) {
+    this.form
+      .get(`sections.${index}.fields`)
+      .forEach((_, position) =>
+        this.form.removeError(`sections.${index}.fields.${position}.property`)
       );
   }
 
@@ -339,7 +396,6 @@ export default class CrmCardTemplateEditor extends Component {
                       as |detail|
                     >
                       <detail.Field
-                        @format="full"
                         @name="property"
                         @showTitle={{false}}
                         @title={{i18n
@@ -375,6 +431,44 @@ export default class CrmCardTemplateEditor extends Component {
             {{/if}}
           </form.Section>
 
+          {{#if source.loaded}}
+            {{! TODO: replace the section component and its move, remove and error handling with FormKit's reorderable collection once it's available }}
+            <form.Section
+              @subtitle={{i18n
+                "salesforce.card_templates.full_details_description"
+              }}
+              @title={{i18n "salesforce.card_templates.full_details"}}
+            >
+              <form.Collection
+                class="crm-card-template-editor__sections --full"
+                @name="sections"
+                @tagName="ol"
+                as |collection index item|
+              >
+                <CrmCardTemplateSection
+                  @collection={{collection}}
+                  @form={{form}}
+                  @onChangeFields={{fn this.changeSectionFields index}}
+                  @onMoveDown={{if
+                    (lt (this.position index) data.sections.length)
+                    (fn this.moveSection index 1)
+                  }}
+                  @onMoveUp={{if (gt index 0) (fn this.moveSection index -1)}}
+                  @onRemove={{fn this.removeSection index}}
+                  @section={{item}}
+                  @source={{source}}
+                />
+              </form.Collection>
+              <form.Actions>
+                <form.Button
+                  class="btn-default btn-small"
+                  @action={{this.addSection}}
+                  @label="salesforce.card_templates.add_section"
+                />
+              </form.Actions>
+            </form.Section>
+          {{/if}}
+
           <form.Actions>
             <form.Submit
               @disabled={{not source.loaded}}
@@ -400,11 +494,16 @@ export default class CrmCardTemplateEditor extends Component {
         {{#let (this.sourceFor data.source_id) as |source|}}
           {{#if this.capabilities.viewport.lg}}
             <CrmCardTemplatePreview
-              class="--editor"
+              class={{dConcatClass
+                "--editor"
+                (if (eq this.previewView "details") "--details")
+              }}
               @contactId={{this.contactId}}
               @onChangeContact={{this.changeContact}}
+              @onChangeView={{this.changePreviewView}}
               @source={{source}}
               @template={{data}}
+              @view={{this.previewView}}
             >
               <h3>{{i18n "salesforce.card_templates.preview"}}</h3>
             </CrmCardTemplatePreview>
@@ -417,8 +516,10 @@ export default class CrmCardTemplateEditor extends Component {
                 <CrmCardTemplatePreview
                   @contactId={{this.contactId}}
                   @onChangeContact={{this.changeContact}}
+                  @onChangeView={{this.changePreviewView}}
                   @source={{source}}
                   @template={{data}}
+                  @view={{this.previewView}}
                 />
               </:body>
             </DModal>

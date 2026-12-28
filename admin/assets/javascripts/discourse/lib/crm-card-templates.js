@@ -16,6 +16,7 @@ const EMPTY_CONTENT = {
   highlight: null,
   tags: [],
   details: [],
+  sections: [],
 };
 
 export async function loadCardTemplates() {
@@ -76,6 +77,8 @@ export function cardTemplate(template) {
     highlight: template.highlight_property,
     tags: template.tag_properties,
     details: template.details.map(({ property }) => ({ property })),
+    // TODO: load and save once the server stores sections
+    sections: [],
     updated_at: template.updated_at,
     segment_count: template.segment_count,
     missing_properties: template.missing_properties,
@@ -203,5 +206,23 @@ export function contactCard(template, source, contact) {
         label: find(property).cardLabel,
         value: contact?.detail_values[property] ?? "-",
       })),
+  };
+}
+
+export function contactDetails(template, source, contact) {
+  const find = (id) => source.properties.find((item) => item.id === id);
+
+  return {
+    ...contactCard(template, source, contact),
+    avatar_template: contact?.avatar_template,
+    sections: template.sections.map(({ title, fields }) => ({
+      title,
+      fields: fields
+        .filter(({ property }) => find(property))
+        .map(({ property }) => ({
+          label: find(property).cardLabel,
+          value: contact?.detail_values[property] ?? "-",
+        })),
+    })),
   };
 }

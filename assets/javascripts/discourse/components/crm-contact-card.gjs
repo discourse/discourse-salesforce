@@ -70,8 +70,9 @@ const CrmContactCard = <template>
         </div>
       {{/if}}
     </div>
-    <div class="crm-contact-card__footer" inert={{@preview}}>
+    <div class="crm-contact-card__footer">
       <DButton
+        inert={{@preview}}
         rel="noopener noreferrer"
         target="_blank"
         @display="link"
@@ -85,6 +86,7 @@ const CrmContactCard = <template>
       {{#if @preview}}
         <DButton
           class="btn-primary btn-small"
+          @action={{@onViewDetails}}
           @label="salesforce.card_templates.view_all_details"
         />
       {{/if}}

@@ -113,7 +113,7 @@ RSpec.describe DiscourseCrm::Segment do
       segment.card_template = Fabricate(:crm_card_template, configuration: other_pull)
       expect(segment).to be_invalid
       expect(segment.errors.full_messages).to eq(
-        ["Card template must be a card template that uses the segment’s pull configuration"],
+        ["Card template must be a contact template that uses the segment’s pull configuration"],
       )
 
       segment.card_template = nil

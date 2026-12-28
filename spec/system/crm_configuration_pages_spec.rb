@@ -111,7 +111,7 @@ RSpec.describe "CRM configuration pages" do
     configurations_page.visit.delete_configuration("Import contacts")
 
     expect(dialog).to have_content("Its 1 segment is deleted too.")
-    expect(dialog).to have_content("Its 1 card template is deleted too.")
+    expect(dialog).to have_content("Its 1 contact template is deleted too.")
 
     dialog.click_danger
 

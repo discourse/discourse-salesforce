@@ -141,7 +141,7 @@ en:
         unknown_object: "\"%{value}\" is not an object the pull keeps"
     card_templates:
       errors:
-        no_pull_configured: "Set up a pull from the CRM before creating card templates."
+        no_pull_configured: "Set up a pull from the CRM before creating contact templates."
     segments:
       errors:
         no_pull_configured: "Set up a pull from the CRM before defining segments."
@@ -207,7 +207,7 @@ en:
             remove_unmatched:
               requires_group: "needs a group to sync to"
             card_template_id:
-              invalid: "must be a card template that uses the segment’s pull configuration"
+              invalid: "must be a contact template that uses the segment’s pull configuration"
         discourse_crm/card_template:
           attributes:
             base:

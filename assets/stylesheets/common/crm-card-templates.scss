@@ -26,15 +26,6 @@
     @include unstyled-list;
     gap: var(--space-7);
   }
-
-  &__details {
-    width: 100%;
-
-    @include viewport.until(sm) {
-      display: grid;
-      gap: var(--space-3);
-    }
-  }
 }
 
 .crm-card-template-section {

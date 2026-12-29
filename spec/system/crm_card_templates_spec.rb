@@ -156,8 +156,8 @@ RSpec.describe "Manage CRM card templates" do
       .choose_slot("subheading", "contact.jobtitle")
       .choose_slot("highlight", "contact.is_champion")
       .add_tag("Company: Industry")
-      .add_detail("company.seats")
-      .add_detail("contact.lifecyclestage")
+      .add_detail("Company: Seats")
+      .add_detail("Contact: Lifecycle stage")
 
     expect(preview).to have_badge("Enterprise")
     expect(preview.card).to have_heading("Acme")
@@ -172,10 +172,6 @@ RSpec.describe "Manage CRM card templates" do
     expect(preview).to have_badge("Business")
     expect(preview.card).to have_heading("Initech")
     expect(preview.card).to have_no_highlight
-
-    templates_page.move_detail(1, :up)
-
-    expect(preview.card).to have_details("Lifecycle stage", "Seats")
 
     templates_page.save
 
@@ -195,25 +191,22 @@ RSpec.describe "Manage CRM card templates" do
     expect(templates_page).to have_slot("subheading", "contact.jobtitle")
     expect(templates_page).to have_slot("highlight", "contact.is_champion")
     expect(templates_page).to have_tags("company.industry")
-    expect(templates_page).to have_detail(0, "contact.lifecyclestage")
-    expect(templates_page).to have_detail(1, "company.seats")
+    expect(templates_page).to have_details("company.seats", "contact.lifecyclestage")
   end
 
   it "asks for the required fields and stops at the tag and detail limits" do
-    templates_page.visit.add_template.add_detail.save
+    templates_page.visit.add_template.save
 
     expect(templates_page).to have_field_error("name", "Required")
     expect(templates_page).to have_field_error("group_ids", "Required")
     expect(templates_page).to have_field_error("badge", "Required")
     expect(templates_page).to have_field_error("heading", "Required")
-    expect(templates_page).to have_field_error("details.0.property", "Required")
 
     templates_page
       .fill_name("Enterprise card")
       .choose_group(viewers)
       .choose_slot("badge", "company.plan_tier")
       .choose_slot("heading", "company.name")
-      .choose_slot("details.0.property", "company.seats")
       .add_tag("Contact: Job title")
       .add_tag("Contact: Lifecycle stage")
       .add_tag("Contact: Champion")
@@ -222,11 +215,11 @@ RSpec.describe "Manage CRM card templates" do
     expect(templates_page).to have_tag_limit
 
     templates_page
-      .add_detail("company.name")
-      .add_detail("company.industry")
-      .add_detail("contact.jobtitle")
-    expect(templates_page).to have_detail_count(4)
-    expect(templates_page).to have_add_detail_disabled
+      .add_detail("Company: Seats")
+      .add_detail("Company: Company name")
+      .add_detail("Company: Industry")
+      .add_detail("Contact: Job title")
+    expect(templates_page).to have_detail_limit
 
     templates_page.save
     expect(templates_page).to have_template("Enterprise card")
@@ -269,7 +262,7 @@ RSpec.describe "Manage CRM card templates" do
     expect(templates_page).to have_missing_slot("highlight", "is_champion")
     expect(templates_page).to have_missing_tag("is_champion")
     expect(templates_page).to have_tags("contact.is_champion", "company.industry")
-    expect(templates_page).to have_missing_slot("details.0.property", "is_champion")
+    expect(templates_page).to have_missing_detail("is_champion")
     expect(preview).to have_badge("Enterprise")
     expect(preview.card).to have_no_highlight
     expect(preview.card).to have_details("Job title")
@@ -280,7 +273,10 @@ RSpec.describe "Manage CRM card templates" do
     templates_page.open_template("Key accounts")
     expect(templates_page).to have_missing_property_warning("is_champion")
 
-    templates_page.clear_slot("highlight").remove_tag("contact.is_champion").remove_detail(0)
+    templates_page
+      .clear_slot("highlight")
+      .remove_tag("contact.is_champion")
+      .remove_detail("contact.is_champion")
     expect(templates_page).to have_no_missing_property_warning
 
     templates_page.save
@@ -290,8 +286,7 @@ RSpec.describe "Manage CRM card templates" do
     templates_page.open_template("Key accounts")
 
     expect(templates_page).to have_no_missing_property_warning
-    expect(templates_page).to have_detail_count(1)
-    expect(templates_page).to have_detail(0, "contact.jobtitle")
+    expect(templates_page).to have_details("contact.jobtitle")
 
     templates_page.fill_name("Top accounts").cancel
     expect(templates_page).to have_unsaved_changes_prompt

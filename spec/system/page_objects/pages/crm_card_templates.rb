@@ -125,43 +125,29 @@ module PageObjects
       end
 
       def has_tag_limit?
-        tags.open
-        limited = tags.message(:limit).present?
-        tags.close
-        limited
+        limited?(tags)
       end
 
-      def add_detail(property_id = nil)
-        index = all(detail_rows, minimum: 0).size
-        find("[data-test-add-detail]").click
-        form.field("details.#{index}.property").select(property_id) if property_id
+      def add_detail(label)
+        form.field("details").select(label)
         self
       end
 
-      def has_add_detail_disabled?
-        has_css?("[data-test-add-detail][disabled]")
-      end
-
-      def move_detail(index, target)
-        PageObjects::Components::ReorderableList.new(detail_row(index)).move(target)
+      def remove_detail(property_id)
+        details.remove(property_id)
         self
       end
 
-      def remove_detail(index)
-        find("#{detail_row(index)} .d-reorderable-list__remove").click
-        self
+      def has_details?(*property_ids)
+        details.has_chips?(*property_ids)
       end
 
-      def has_detail?(index, property_id)
-        form.field("details.#{index}.property").has_value?(property_id)
+      def has_missing_detail?(name)
+        details.has_chip_name?(missing_label(name))
       end
 
-      def has_no_detail_property?(index)
-        form.field("details.#{index}.property").has_no_value?
-      end
-
-      def has_detail_count?(count)
-        has_css?(detail_rows, count: count)
+      def has_detail_limit?
+        limited?(details)
       end
 
       def choose_group(group)
@@ -240,14 +226,6 @@ module PageObjects
 
       private
 
-      def detail_rows
-        "#{EDITOR}__details .d-reorderable-list__row"
-      end
-
-      def detail_row(index)
-        "#{detail_rows}:nth-child(#{index + 1})"
-      end
-
       def missing_label(name)
         I18n.t("js.salesforce.card_templates.missing_property", property: name)
       end
@@ -258,6 +236,17 @@ module PageObjects
 
       def tags
         PageObjects::Components::UiKit::DSelect.at("#{EDITOR} [data-name='tags'] .d-select")
+      end
+
+      def details
+        PageObjects::Components::UiKit::DSelect.at("#{EDITOR} [data-name='details'] .d-select")
+      end
+
+      def limited?(select)
+        select.open
+        limited = select.message(:limit).present?
+        select.close
+        limited
       end
 
       def form

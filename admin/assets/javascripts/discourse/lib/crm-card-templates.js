@@ -76,7 +76,7 @@ export function cardTemplate(template) {
     subheading: template.subheading_property,
     highlight: template.highlight_property,
     tags: template.tag_properties,
-    details: template.details.map(({ property }) => ({ property })),
+    details: template.details.map(({ property }) => property),
     // TODO: load and save once the server stores sections
     sections: [],
     updated_at: template.updated_at,
@@ -120,7 +120,7 @@ export function saveCardTemplate(id, form) {
       subheading_property: form.subheading,
       highlight_property: form.highlight,
       tag_properties: form.tags,
-      details: form.details.map(({ property }) => ({ property })),
+      details: form.details.map((property) => ({ property })),
     }),
   });
 }
@@ -176,7 +176,7 @@ export function missingProperty(template, { properties }) {
     template.subheading,
     template.highlight,
     ...template.tags,
-    ...template.details.map(({ property }) => property),
+    ...template.details,
   ].find((id) => id && !properties.some((property) => property.id === id));
   return missing && propertyName(missing);
 }
@@ -210,12 +210,11 @@ export function contactCard(
   };
 }
 
-function detailRows(fields, source, contact, showPlaceholders) {
-  return fields
-    .map(({ property }) => ({
-      property: source.properties.find(({ id }) => id === property),
-      value:
-        contact?.detail_values[property] ?? (showPlaceholders ? "-" : null),
+function detailRows(ids, source, contact, showPlaceholders) {
+  return ids
+    .map((id) => ({
+      property: source.properties.find((property) => property.id === id),
+      value: contact?.detail_values[id] ?? (showPlaceholders ? "-" : null),
     }))
     .filter(({ property, value }) => property && value !== null)
     .map(({ property, value }) => ({ label: property.cardLabel, value }));
@@ -232,7 +231,12 @@ export function contactDetails(
     avatar_template: contact?.avatar_template,
     sections: template.sections.map(({ title, fields }) => ({
       title,
-      fields: detailRows(fields, source, contact, showPlaceholders),
+      fields: detailRows(
+        fields.map(({ property }) => property),
+        source,
+        contact,
+        showPlaceholders
+      ),
     })),
   };
 }

@@ -1,17 +1,16 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { concat, fn } from "@ember/helper";
+import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { trackedMap } from "@ember/reactive/collections";
 import { service } from "@ember/service";
 import BackButton from "discourse/components/back-button";
 import Form from "discourse/components/form";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { eq, gt, gte, lt, not } from "discourse/truth-helpers";
+import { eq, gt, lt, not } from "discourse/truth-helpers";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import DModal from "discourse/ui-kit/d-modal";
 import DPageSubheader from "discourse/ui-kit/d-page-subheader";
-import DReorderableList from "discourse/ui-kit/d-reorderable-list";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import DSelect from "discourse/ui-kit/select/d-select";
 import { i18n } from "discourse-i18n";
@@ -29,9 +28,6 @@ import {
   TEMPLATES_ROUTE,
   withStored,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
-import { propertyLabel } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-segments";
-
-const INDEX_KEY = "@index";
 
 export default class CrmCardTemplateEditor extends Component {
   @service capabilities;
@@ -57,11 +53,6 @@ export default class CrmCardTemplateEditor extends Component {
         ? "salesforce.card_templates.edit"
         : "salesforce.card_templates.new"
     );
-  }
-
-  @action
-  addDetail() {
-    this.form.set("details", [...this.form.get("details"), { property: null }]);
   }
 
   @action
@@ -95,13 +86,6 @@ export default class CrmCardTemplateEditor extends Component {
   }
 
   @action
-  detailLabel(source, detail) {
-    return detail.property
-      ? propertyLabel(detail.property, source.properties)
-      : i18n("salesforce.card_templates.new_detail");
-  }
-
-  @action
   changeSectionFields(index, fields) {
     if (fields.length <= this.form.get(`sections.${index}.fields`).length) {
       this.#clearSectionFieldErrors(index);
@@ -119,12 +103,6 @@ export default class CrmCardTemplateEditor extends Component {
     this.form.set("sections", sections);
   }
 
-  @action
-  moveDetail({ proposedToItems }) {
-    this.#clearDetailErrors();
-    this.form.set("details", [...proposedToItems]);
-  }
-
   position(index) {
     return index + 1;
   }
@@ -132,15 +110,6 @@ export default class CrmCardTemplateEditor extends Component {
   @action
   registerForm(api) {
     this.form = api;
-  }
-
-  @action
-  removeDetail(_detail, index) {
-    this.#clearDetailErrors();
-    this.form.set(
-      "details",
-      this.form.get("details").filter((_, position) => position !== index)
-    );
   }
 
   @action
@@ -172,14 +141,6 @@ export default class CrmCardTemplateEditor extends Component {
       this.loadedSources.get(sourceId) ??
       this.args.sources.find((source) => source.id === sourceId)
     );
-  }
-
-  #clearDetailErrors() {
-    this.form
-      .get("details")
-      .forEach((_, index) =>
-        this.form.removeError(`details.${index}.property`)
-      );
   }
 
   #clearSectionErrors() {
@@ -345,10 +306,11 @@ export default class CrmCardTemplateEditor extends Component {
                 />
               </form.Field>
 
-              {{! TODO: use FormKit's select once it supports @maximum }}
+              {{! TODO: use FormKit's select for tags and details once it supports @maximum }}
               <form.Field
                 @description={{i18n
                   "salesforce.card_templates.tags_description"
+                  maximum=MAX_TAGS
                 }}
                 @format="full"
                 @name="tags"
@@ -373,59 +335,37 @@ export default class CrmCardTemplateEditor extends Component {
                 </field.Control>
               </form.Field>
 
-              <form.Container
-                @direction="column"
-                @format="full"
-                @subtitle={{i18n
+              <form.Field
+                @description={{i18n
                   "salesforce.card_templates.details_description"
                   maximum=MAX_DETAILS
                 }}
+                @format="full"
+                @name="details"
+                @showOptional={{false}}
                 @title={{i18n "salesforce.card_templates.details"}}
+                @type="custom"
+                as |field|
               >
-                <DReorderableList
-                  class="crm-card-template-editor__details"
-                  @items={{data.details}}
-                  @key={{INDEX_KEY}}
-                  @label={{fn this.detailLabel source}}
-                  @onMove={{this.moveDetail}}
-                  @onRemove={{this.removeDetail}}
-                >
-                  <:row as |item row|>
-                    <form.Object
-                      @name={{concat "details." row.index}}
-                      as |detail|
-                    >
-                      <detail.Field
-                        @name="property"
-                        @showTitle={{false}}
-                        @title={{i18n
-                          "salesforce.card_templates.detail_property"
-                          number=(this.position row.index)
-                        }}
-                        @type="select"
-                        @validation="required"
-                        as |field|
-                      >
-                        <field.Control
-                          @labelField="label"
-                          @options={{withStored
-                            source.properties
-                            source
-                            item.property
-                          }}
-                        />
-                      </detail.Field>
-                    </form.Object>
-                  </:row>
-                </DReorderableList>
-                <form.Button
-                  class="btn-default btn-small"
-                  data-test-add-detail
-                  @action={{this.addDetail}}
-                  @disabled={{gte data.details.length MAX_DETAILS}}
-                  @label="salesforce.card_templates.add_detail"
-                />
-              </form.Container>
+                <field.Control>
+                  <DSelect
+                    @ariaLabelledBy={{field.labelId}}
+                    @caretIcon="plus"
+                    @describedBy={{field.describedBy}}
+                    @id={{field.id}}
+                    @labelField="label"
+                    @maximum={{MAX_DETAILS}}
+                    @multiple={{true}}
+                    @onChange={{field.set}}
+                    @options={{withStored
+                      source.properties
+                      source
+                      data.details
+                    }}
+                    @value={{field.value}}
+                  />
+                </field.Control>
+              </form.Field>
             {{else}}
               <DConditionalLoadingSpinner @condition={{true}} />
             {{/if}}

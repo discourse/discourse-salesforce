@@ -108,7 +108,7 @@ en:
         new_detail: "New detail"
         add_detail: "Add detail"
         full_details: "Full details"
-        full_details_description: "Opens from “View all details” on the card. The heading, subheading and highlight come from the card."
+        full_details_description: "Opens from “View all details” on the card. The heading, subheading, highlight and tags come from the card."
         section_title: "Section title"
         section_fields: "Fields"
         section_field: "Field %{number}"

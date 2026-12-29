@@ -184,7 +184,7 @@ export function missingProperty(template, { properties }) {
 export function contactCard(template, source, contact) {
   const find = (id) => source.properties.find((item) => item.id === id);
   const show = (id) => (find(id) && contact?.values[id]) ?? null;
-  const noData = (id) => (find(id) && !contact?.detail_values[id] ? "-" : null);
+  const noData = (id) => (find(id) && !contact?.values[id] ? "-" : null);
 
   return {
     provider: source.provider,

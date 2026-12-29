@@ -1,4 +1,5 @@
 import { concat } from "@ember/helper";
+import { or } from "discourse/truth-helpers";
 import DPill from "discourse/ui-kit/d-pill";
 import dBoundAvatarTemplate from "discourse/ui-kit/helpers/d-bound-avatar-template";
 
@@ -40,6 +41,23 @@ const CrmContactDetails = <template>
         >{{@contact.noData.highlight}}</div>
       {{/if}}
     </div>
+
+    {{#if (or @contact.tags.length @contact.noData.tags.length)}}
+      <div class="crm-contact-info__tags">
+        {{#each @contact.tags as |tag|}}
+          <DPill @label={{tag}} />
+        {{/each}}
+        {{#each @contact.noData.tags as |label|}}
+          <div class="crm-contact-info__placeholder">{{label}}</div>
+        {{/each}}
+      </div>
+    {{else if @preview}}
+      <div class="crm-contact-info__tags">
+        <div class="crm-contact-info__placeholder"></div>
+        <div class="crm-contact-info__placeholder"></div>
+        <div class="crm-contact-info__placeholder"></div>
+      </div>
+    {{/if}}
 
     {{#each @contact.sections key="@index" as |section|}}
       <div class="crm-contact-info__section">

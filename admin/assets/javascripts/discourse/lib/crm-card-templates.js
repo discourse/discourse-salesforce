@@ -3,7 +3,6 @@ import { extractError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
 
 const URL = "/salesforce/admin/guided-sync/card-templates";
-const HIGHLIGHT_TYPES = ["picklist", "boolean"];
 
 export const TEMPLATES_ROUTE = "adminPlugins.show.crm-card-templates";
 export const MAX_TAGS = 5;
@@ -139,10 +138,6 @@ export function emptyContent() {
 
 export function badgeProperties({ properties }) {
   return properties.filter(({ type }) => type !== "boolean");
-}
-
-export function highlightProperties({ properties }) {
-  return properties.filter(({ type }) => HIGHLIGHT_TYPES.includes(type));
 }
 
 export function withStored(options, source, value) {

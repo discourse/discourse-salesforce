@@ -78,7 +78,7 @@ RSpec.describe DiscourseCrm::CardTemplate::Update do
     end
 
     context "when the changes make the card template invalid" do
-      let(:params) { super().merge(highlight_property: "contact.jobtitle") }
+      let(:params) { super().merge(highlight_property: "contact.city") }
 
       it { is_expected.to fail_with_an_invalid_model(:card_template) }
 

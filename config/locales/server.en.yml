@@ -222,7 +222,6 @@ en:
               invalid: "is not a pulled property"
             highlight_property:
               invalid: "is not a pulled property"
-              not_a_choice: "must be a picklist or checkbox property"
             tag_properties:
               invalid: "must be a list of pulled properties"
               too_many: "can have at most %{count} properties"

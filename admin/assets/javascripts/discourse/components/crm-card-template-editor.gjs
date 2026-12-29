@@ -19,7 +19,6 @@ import CrmCardTemplateSection from "discourse/plugins/discourse-salesforce/disco
 import {
   badgeProperties,
   emptyContent,
-  highlightProperties,
   loadSource,
   MAX_DETAILS,
   MAX_TAGS,
@@ -299,7 +298,7 @@ export default class CrmCardTemplateEditor extends Component {
                 <field.Control
                   @labelField="label"
                   @options={{withStored
-                    (highlightProperties source)
+                    source.properties
                     source
                     data.highlight
                   }}

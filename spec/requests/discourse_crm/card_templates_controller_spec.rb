@@ -172,7 +172,7 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
       )
     end
 
-    it "rejects an unpulled property, a text highlight and an unknown group with a 422" do
+    it "rejects an unpulled property and an unknown group with a 422" do
       post "/salesforce/admin/guided-sync/card-templates.json",
            params: {
              configuration_id: configuration.id,
@@ -185,18 +185,6 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
         [
           "contact.city is not pulled from the CRM. Add it to the pull or remove it from the template.",
         ],
-      )
-
-      post "/salesforce/admin/guided-sync/card-templates.json",
-           params: {
-             configuration_id: configuration.id,
-             name: "Titles",
-             highlight_property: "contact.jobtitle",
-           },
-           as: :json
-      expect(response.status).to eq(422)
-      expect(response.parsed_body["errors"]).to eq(
-        ["Highlight property must be a picklist or checkbox property"],
       )
 
       post "/salesforce/admin/guided-sync/card-templates.json",

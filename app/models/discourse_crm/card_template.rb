@@ -10,7 +10,6 @@ module DiscourseCrm
       subheading_property
       highlight_property
     ].freeze
-    HIGHLIGHT_TYPES = %w[picklist boolean].freeze
     DETAIL_KEYS = %w[property label].freeze
     MAX_TAGS = 5
     MAX_DETAILS = 4
@@ -35,7 +34,6 @@ module DiscourseCrm
     validate :details_shape
     validate :groups_shape
     validate :properties_are_pulled
-    validate :highlight_is_a_choice
 
     def self.available_groups
       Group
@@ -132,15 +130,6 @@ module DiscourseCrm
         *Array(tag_properties_in_database),
         *Array(details_in_database).map { |detail| detail["property"] },
       ].compact
-    end
-
-    def highlight_is_a_choice
-      return if !configuration || errors.any? || highlight_property.nil?
-      return unless will_save_change_to_highlight_property?
-      if HIGHLIGHT_TYPES.include?(configuration.property_type(*highlight_property.split(".", 2)))
-        return
-      end
-      errors.add(:highlight_property, :not_a_choice)
     end
 
     def property_id?(value)

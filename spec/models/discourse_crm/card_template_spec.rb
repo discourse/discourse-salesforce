@@ -192,30 +192,6 @@ RSpec.describe DiscourseCrm::CardTemplate do
       template.heading_property = "contact.city"
       expect(template).to be_invalid
     end
-
-    it "keeps a stored highlight that stopped being a picklist or checkbox" do
-      template.update!(highlight_property: "contact.lifecyclestage")
-      configuration.property_metadata["contact"]["lifecyclestage"]["type"] = "text"
-      configuration.save!
-
-      template.reload.name = "Renamed"
-      expect(template).to be_valid
-      template.highlight_property = "contact.jobtitle"
-      expect(template).to be_invalid
-    end
-
-    it "accepts only a picklist or checkbox property as the highlight" do
-      template.highlight_property = "contact.jobtitle"
-      expect(template).to be_invalid
-      expect(template.errors.full_messages).to eq(
-        ["Highlight property must be a picklist or checkbox property"],
-      )
-
-      template.highlight_property = "contact.lifecyclestage"
-      expect(template).to be_valid
-      template.highlight_property = "contact.is_champion"
-      expect(template).to be_valid
-    end
   end
 
   describe ".available_groups" do

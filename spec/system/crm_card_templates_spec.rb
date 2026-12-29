@@ -138,11 +138,11 @@ RSpec.describe "Manage CRM card templates" do
     expect(templates_page).to have_data_sources(configuration)
     expect(templates_page).to have_slot_choices(
       "highlight",
+      "Contact: Job title",
       "Contact: Lifecycle stage",
       "Contact: Champion",
       "Company: Plan tier",
     )
-    expect(templates_page).to have_no_slot_choice("highlight", "Contact: Job title")
     expect(templates_page).to have_no_slot_choice("badge", "Contact: Champion")
     expect(preview).to have_sample(enterprise_user)
     expect(preview).to have_no_badge

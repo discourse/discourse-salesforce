@@ -45,6 +45,11 @@ export default class CrmCardTemplatePreview extends Component {
     );
   }
 
+  get hasSections() {
+    const { template, source } = this.args;
+    return contactDetails(template, source, this.contact).sections.length > 0;
+  }
+
   @action
   toggleDetails() {
     this.detailsOpen = !this.detailsOpen;
@@ -116,7 +121,7 @@ export default class CrmCardTemplatePreview extends Component {
             <CardPreview
               @card={{card}}
               @contact={{contact}}
-              @onViewDetails={{this.toggleDetails}}
+              @onViewDetails={{if this.hasSections this.toggleDetails}}
               @showPlaceholders={{@showPlaceholders}}
             />
           {{/if}}

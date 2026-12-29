@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "crm_contact_card"
+require_relative "crm_contact_panel"
 
 module PageObjects
   module Components
@@ -44,6 +45,10 @@ module PageObjects
 
       def card
         PageObjects::Components::CrmContactCard.new(CARD)
+      end
+
+      def panel
+        PageObjects::Components::CrmContactPanel.new
       end
 
       private

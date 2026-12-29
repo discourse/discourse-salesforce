@@ -16,6 +16,7 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
       highlight_property: "company.plan_tier",
       tag_properties: ["contact.is_champion"],
       details: [{ property: "contact.jobtitle", label: "Role" }],
+      sections: [{ title: "Account", fields: [{ property: "company.name" }] }],
     }
   end
 
@@ -42,6 +43,9 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
             "highlight_property" => "company.plan_tier",
             "tag_properties" => ["contact.is_champion"],
             "details" => [{ "property" => "contact.jobtitle", "label" => "Role" }],
+            "sections" => [
+              { "title" => "Account", "fields" => [{ "property" => "company.name" }] },
+            ],
             "group_ids" => [group.id],
             "segment_count" => 1,
             "updated_at" => card_template.reload.updated_at.as_json,
@@ -101,7 +105,12 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
       expect(response.status).to eq(200)
       expect(response.parsed_body["card_templates"].first).to include(
         "id" => card_template.id,
-        "missing_properties" => %w[company.plan_tier contact.is_champion contact.jobtitle],
+        "missing_properties" => %w[
+          company.plan_tier
+          contact.is_champion
+          contact.jobtitle
+          company.name
+        ],
       )
     end
 
@@ -146,6 +155,7 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
         "highlight_property" => "company.plan_tier",
         "tag_properties" => ["contact.is_champion"],
         "details" => [{ "property" => "contact.jobtitle", "label" => "Role" }],
+        "sections" => [{ "title" => "Account", "fields" => [{ "property" => "company.name" }] }],
         "group_ids" => [group.id, Group::AUTO_GROUPS[:admins]],
         "segment_count" => 0,
         "connection_changed" => false,
@@ -170,6 +180,36 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
         "Name can't be blank",
         "Details[0] property can't be blank",
       )
+    end
+
+    it "rejects malformed sections with a 422 instead of saving what it can" do
+      field = { property: "company.name" }
+
+      [
+        ["Account"],
+        [{ title: "Account", fields: [] }],
+        [{ title: "Account", fields: [field, "company.plan_tier"] }],
+        [{ title: "Account", fields: [field.merge(label: "Company")] }],
+        [{ title: "Account", fields: [field], icon: "building" }],
+        [{ title: { text: "Account" }, fields: [field] }],
+        [{ fields: [field] }],
+      ].each do |sections|
+        post "/salesforce/admin/guided-sync/card-templates.json",
+             params: {
+               configuration_id: configuration.id,
+               name: "Enterprise card",
+               sections:,
+             },
+             as: :json
+
+        expect(response.status).to eq(422)
+        expect(response.parsed_body["errors"]).to eq(
+          [
+            "Sections must each have a title of at most 60 characters and 1 to 20 different pulled properties",
+          ],
+        )
+      end
+      expect(DiscourseCrm::CardTemplate.count).to eq(0)
     end
 
     it "rejects an unpulled property and an unknown group with a 422" do
@@ -236,6 +276,7 @@ RSpec.describe DiscourseCrm::CardTemplatesController do
         "highlight_property" => "company.plan_tier",
         "tag_properties" => ["contact.is_champion"],
         "details" => [{ "property" => "contact.jobtitle", "label" => "Role" }],
+        "sections" => [{ "title" => "Account", "fields" => [{ "property" => "company.name" }] }],
         "group_ids" => [],
       )
     end

@@ -21,6 +21,7 @@ import {
   emptyContent,
   loadSource,
   MAX_DETAILS,
+  MAX_SECTIONS,
   MAX_TAGS,
   missingProperty,
   saveCardTemplate,
@@ -398,13 +399,15 @@ export default class CrmCardTemplateEditor extends Component {
                   @source={{source}}
                 />
               </form.Collection>
-              <form.Actions>
-                <form.Button
-                  class="btn-default btn-small"
-                  @action={{this.addSection}}
-                  @label="salesforce.card_templates.add_section"
-                />
-              </form.Actions>
+              {{#if (lt data.sections.length MAX_SECTIONS)}}
+                <form.Actions>
+                  <form.Button
+                    class="btn-default btn-small"
+                    @action={{this.addSection}}
+                    @label="salesforce.card_templates.add_section"
+                  />
+                </form.Actions>
+              {{/if}}
             </form.Section>
           {{/if}}
 

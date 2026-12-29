@@ -35,6 +35,15 @@ module PageObjects
       def card
         PageObjects::Components::CrmContactCard.new("#{SELECTOR} .crm-contact-info.--card")
       end
+
+      def open_full_details
+        find("#{SELECTOR} [data-d-tab='details']").click
+        self
+      end
+
+      def details
+        PageObjects::Components::CrmContactCard.new("#{SELECTOR} .crm-contact-info.--details")
+      end
     end
   end
 end

@@ -11,10 +11,15 @@ module DiscourseCrm
       highlight_property
     ].freeze
     DETAIL_KEYS = %w[property label].freeze
+    SECTION_KEYS = %w[title fields].freeze
+    FIELD_KEYS = %w[property].freeze
     MAX_TAGS = 5
     MAX_DETAILS = 4
+    MAX_SECTIONS = 10
+    MAX_SECTION_FIELDS = 20
     MAX_NAME_LENGTH = 60
     MAX_LABEL_LENGTH = 40
+    MAX_SECTION_TITLE_LENGTH = 60
     UNSUPPORTED_GROUP_IDS = [
       Group::AUTO_GROUPS[:everyone],
       Group::AUTO_GROUPS[:anonymous_users],
@@ -32,6 +37,7 @@ module DiscourseCrm
     validate :slots_shape
     validate :tags_shape
     validate :details_shape
+    validate :sections_shape
     validate :groups_shape
     validate :properties_are_pulled
 
@@ -56,11 +62,18 @@ module DiscourseCrm
       details.is_a?(Array) ? details.select { |detail| detail.is_a?(Hash) } : []
     end
 
+    def section_list
+      sections.map do |section|
+        { title: section["title"], properties: section["fields"].map { |field| field["property"] } }
+      end
+    end
+
     def property_ids
       [
         *PROPERTY_SLOTS.map { |slot| public_send(slot) },
         *Array(tag_properties),
         *detail_list.map { |detail| detail["property"] },
+        *section_list.flat_map { |section| section[:properties] },
       ].compact.uniq
     end
 
@@ -109,6 +122,30 @@ module DiscourseCrm
         detail["label"].length <= MAX_LABEL_LENGTH
     end
 
+    def sections_shape
+      unless sections.is_a?(Array) && sections.all? { |section| section_valid?(section) }
+        return(
+          errors.add(
+            :sections,
+            :invalid,
+            count: MAX_SECTION_TITLE_LENGTH,
+            fields: MAX_SECTION_FIELDS,
+          )
+        )
+      end
+      errors.add(:sections, :too_many, count: MAX_SECTIONS) if sections.size > MAX_SECTIONS
+    end
+
+    def section_valid?(section)
+      return false unless section.is_a?(Hash) && (section.keys - SECTION_KEYS).empty?
+      title, fields = section.values_at("title", "fields")
+      return false unless title.is_a?(String) && title.length <= MAX_SECTION_TITLE_LENGTH
+      return false unless fields.is_a?(Array) && fields.size.between?(1, MAX_SECTION_FIELDS)
+      fields.all? do |field|
+        field.is_a?(Hash) && (field.keys - FIELD_KEYS).empty? && property_id?(field["property"])
+      end && fields.uniq.size == fields.size
+    end
+
     def groups_shape
       ids = Array(group_ids)
       added = ids - Array(group_ids_in_database)
@@ -129,6 +166,9 @@ module DiscourseCrm
         *PROPERTY_SLOTS.map { |slot| attribute_in_database(slot) },
         *Array(tag_properties_in_database),
         *Array(details_in_database).map { |detail| detail["property"] },
+        *Array(sections_in_database).flat_map do |section|
+          section["fields"].map { |field| field["property"] }
+        end,
       ].compact
     end
 
@@ -149,6 +189,7 @@ end
 #  heading_property    :string
 #  highlight_property  :string
 #  name                :string           not null
+#  sections            :jsonb            not null
 #  subheading_property :string
 #  tag_properties      :jsonb            not null
 #  created_at          :datetime         not null

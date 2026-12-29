@@ -2,53 +2,20 @@ import Component from "@glimmer/component";
 import { array, hash } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
+import { trackedObject } from "@ember/reactive/collections";
 import { service } from "@ember/service";
 import DTooltip from "discourse/float-kit/components/d-tooltip";
+import { extractError } from "discourse/lib/ajax-error";
+import { relativeAge } from "discourse/lib/formatter";
 import DPill from "discourse/ui-kit/d-pill";
+import { i18n } from "discourse-i18n";
 import CrmContactCard from "./crm-contact-card";
 import CrmContactPanel from "./crm-contact-panel";
 
-// TODO: REMOVE BEFORE MERGING. Fake data, the same for every contact. Replace it
-// with the template's sections and the synced record from the server.
-function stubContactDetails(card, post) {
-  return {
-    ...card,
-    avatar_template: post.avatar_template,
-    synced: "Synced 2 hours ago",
-    sections: [
-      {
-        title: "Account",
-        fields: [
-          { label: "Plan", value: "Enterprise Plus (Annual)" },
-          { label: "User type", value: "Paid user" },
-          { label: "Billing owner", value: "Yes" },
-          { label: "Deactivated", value: "No" },
-          { label: "CRM user ID", value: "11111111111" },
-          { label: "Email", value: "vneves@example.com" },
-        ],
-      },
-      {
-        title: "Role",
-        fields: [
-          { label: "Title", value: "Project Coordinator" },
-          { label: "Department", value: "Marketing" },
-          { label: "Seniority", value: "Manager" },
-          { label: "Admin", value: "Yes" },
-        ],
-      },
-      {
-        title: "Region and lifecycle",
-        fields: [
-          { label: "Sales region", value: "AMER" },
-          { label: "Claimed", value: "Jan 1, 2025" },
-        ],
-      },
-    ],
-  };
-}
-
 export default class CrmBadge extends Component {
+  @service crmCardDetails;
   @service floatingSidePanel;
+  @service toasts;
 
   #openedFromKeyboard = false;
   #tooltip;
@@ -70,6 +37,13 @@ export default class CrmBadge extends Component {
   }
 
   @action
+  prefetchDetails() {
+    if (this.args.card.has_sections) {
+      this.crmCardDetails.load(this.args.post);
+    }
+  }
+
+  @action
   registerTooltip(tooltip) {
     this.#tooltip = tooltip;
   }
@@ -86,9 +60,37 @@ export default class CrmBadge extends Component {
   async viewDetails() {
     await this.#tooltip.close();
     this.#tooltip.trigger.focus({ preventScroll: true });
-    this.floatingSidePanel.show(CrmContactPanel, {
-      model: stubContactDetails(this.args.card, this.args.post),
+
+    const model = trackedObject({
+      ...this.args.card,
+      avatar_template: this.args.post.avatar_template,
+      loading: true,
+      sections: [],
+      synced: null,
     });
+    this.floatingSidePanel.show(CrmContactPanel, { model });
+
+    let details;
+    try {
+      details = await this.crmCardDetails.load(this.args.post);
+    } catch (error) {
+      if (this.floatingSidePanel.activePanel?.model === model) {
+        this.floatingSidePanel.close();
+      }
+      this.toasts.error({ data: { message: extractError(error) } });
+      return;
+    }
+
+    model.sections = details.sections;
+    model.synced =
+      details.synced_at &&
+      i18n("salesforce.crm_card.synced", {
+        when: relativeAge(new Date(details.synced_at), {
+          format: "medium-with-ago",
+          wrapInSpan: false,
+        }),
+      });
+    model.loading = false;
   }
 
   <template>
@@ -102,6 +104,7 @@ export default class CrmBadge extends Component {
       @interactive={{true}}
       @onClose={{this.restoreFocus}}
       @onRegisterApi={{this.registerTooltip}}
+      @onShow={{this.prefetchDetails}}
       @untriggers={{hash mobile=(array "click") desktop=(array "hover")}}
       ...attributes
       {{on "keydown" this.openFromKeyboard}}
@@ -112,7 +115,10 @@ export default class CrmBadge extends Component {
         <DPill @label={{@card.badge}} @type="info" />
       </:trigger>
       <:content>
-        <CrmContactCard @card={{@card}} @onViewDetails={{this.viewDetails}} />
+        <CrmContactCard
+          @card={{@card}}
+          @onViewDetails={{if @card.has_sections this.viewDetails}}
+        />
       </:content>
     </DTooltip>
   </template>

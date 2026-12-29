@@ -7,6 +7,9 @@ const URL = "/salesforce/admin/guided-sync/card-templates";
 export const TEMPLATES_ROUTE = "adminPlugins.show.crm-card-templates";
 export const MAX_TAGS = 5;
 export const MAX_DETAILS = 4;
+export const MAX_SECTIONS = 10;
+export const MAX_SECTION_FIELDS = 20;
+export const MAX_SECTION_TITLE_LENGTH = 60;
 
 const EMPTY_CONTENT = {
   badge: null,
@@ -76,8 +79,10 @@ export function cardTemplate(template) {
     highlight: template.highlight_property,
     tags: template.tag_properties,
     details: template.details.map(({ property }) => property),
-    // TODO: load and save once the server stores sections
-    sections: [],
+    sections: template.sections.map(({ title, fields }) => ({
+      title,
+      fields: fields.map(({ property }) => ({ property })),
+    })),
     updated_at: template.updated_at,
     segment_count: template.segment_count,
     missing_properties: template.missing_properties,
@@ -120,6 +125,10 @@ export function saveCardTemplate(id, form) {
       highlight_property: form.highlight,
       tag_properties: form.tags,
       details: form.details.map((property) => ({ property })),
+      sections: form.sections.map(({ title, fields }) => ({
+        title: title.trim(),
+        fields: fields.map(({ property }) => ({ property })),
+      })),
     }),
   });
 }
@@ -172,6 +181,9 @@ export function missingProperty(template, { properties }) {
     template.highlight,
     ...template.tags,
     ...template.details,
+    ...template.sections.flatMap(({ fields }) =>
+      fields.map(({ property }) => property)
+    ),
   ].find((id) => id && !properties.some((property) => property.id === id));
   return missing && propertyName(missing);
 }
@@ -224,14 +236,16 @@ export function contactDetails(
   return {
     ...contactCard(template, source, contact, { showPlaceholders }),
     avatar_template: contact?.avatar_template,
-    sections: template.sections.map(({ title, fields }) => ({
-      title,
-      fields: detailRows(
-        fields.map(({ property }) => property),
-        source,
-        contact,
-        showPlaceholders
-      ),
-    })),
+    sections: template.sections
+      .map(({ title, fields }) => ({
+        title,
+        fields: detailRows(
+          fields.map(({ property }) => property),
+          source,
+          contact,
+          showPlaceholders
+        ),
+      }))
+      .filter(({ fields }) => showPlaceholders || fields.length),
   };
 }

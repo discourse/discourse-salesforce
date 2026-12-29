@@ -14,6 +14,25 @@ module DiscourseCrm
     end
 
     def self.for_users(user_ids, guardian:)
+      cards = Hash.new { |built, configuration| built[configuration] = new(configuration) }
+      matches(user_ids, guardian:).transform_values do |(segment, record)|
+        template = segment.card_template
+        card = cards[template.configuration].build(template, record)
+        card.merge(badge: card[:badge] || segment.name)
+      end
+    end
+
+    def self.details_for(user_id, guardian:)
+      segment, record = matches([user_id], guardian:)[user_id]
+      return if segment.nil?
+      template = segment.card_template
+      {
+        sections: new(template.configuration).sections(template, record),
+        synced_at: record.pulled_at,
+      }
+    end
+
+    def self.matches(user_ids, guardian:)
       return {} if user_ids.empty?
       segments = guardian.crm_card_segments
       return {} if segments.empty?
@@ -45,18 +64,15 @@ module DiscourseCrm
             .each { |user_id, links| records_by_user[user_id] = links.filter_map(&:record) }
         end
 
-      cards = Hash.new { |built, configuration| built[configuration] = new(configuration) }
       segment_by_user
         .filter_map do |user_id, segment|
           records = records_by_user.fetch(user_id, [])
           record = records.find { |candidate| segment.matches?([candidate]) } || records.first
-          next if record.nil?
-          template = segment.card_template
-          card = cards[template.configuration].build(template, record)
-          [user_id, card.merge(badge: card[:badge] || segment.name)]
+          [user_id, [segment, record]] if record
         end
         .to_h
     end
+    private_class_method :matches
 
     def initialize(configuration)
       @configuration = configuration
@@ -79,7 +95,15 @@ module DiscourseCrm
         highlight: text(template.highlight_property, record),
         tags: template.tag_properties.filter_map { |id| text(id, record) },
         details: template.detail_list.filter_map { |detail| detail_row(detail, record) },
+        has_sections: sections(template, record).any?,
       }
+    end
+
+    def sections(template, record)
+      template.section_list.filter_map do |section|
+        fields = section[:properties].filter_map { |id| detail_row({ "property" => id }, record) }
+        { title: section[:title], fields: } if fields.any?
+      end
     end
 
     def values(record)

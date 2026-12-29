@@ -5,12 +5,25 @@ import { not, or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DReorderableList from "discourse/ui-kit/d-reorderable-list";
 import { i18n } from "discourse-i18n";
-import { withStored } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
+import {
+  MAX_SECTION_FIELDS,
+  MAX_SECTION_TITLE_LENGTH,
+  withStored,
+} from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
 import { propertyLabel } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-segments";
 
 const INDEX_KEY = "@index";
+const TITLE_VALIDATION = `length:0,${MAX_SECTION_TITLE_LENGTH}`;
 
 export default class CrmCardTemplateSection extends Component {
+  get canAddField() {
+    const { section, source } = this.args;
+    return (
+      section.fields.length <
+      Math.min(MAX_SECTION_FIELDS, source.properties.length)
+    );
+  }
+
   @action
   addField() {
     this.args.onChangeFields([...this.args.section.fields, { property: null }]);
@@ -26,6 +39,19 @@ export default class CrmCardTemplateSection extends Component {
     return property
       ? propertyLabel(property, this.args.source.properties)
       : i18n("salesforce.card_templates.new_field");
+  }
+
+  @action
+  fieldOptions({ property }) {
+    const { section, source } = this.args;
+    const taken = section.fields
+      .map((field) => field.property)
+      .filter((id) => id && id !== property);
+    return withStored(
+      source.properties.filter(({ id }) => !taken.includes(id)),
+      source,
+      property
+    );
   }
 
   @action
@@ -77,6 +103,7 @@ export default class CrmCardTemplateSection extends Component {
           @showOptional={{false}}
           @title={{i18n "salesforce.card_templates.section_title"}}
           @type="input"
+          @validation={{TITLE_VALIDATION}}
           as |field|
         >
           <field.Control />
@@ -110,21 +137,19 @@ export default class CrmCardTemplateSection extends Component {
                 >
                   <field.Control
                     @labelField="label"
-                    @options={{withStored
-                      @source.properties
-                      @source
-                      item.property
-                    }}
+                    @options={{this.fieldOptions item}}
                   />
                 </object.Field>
               </section.Object>
             </:row>
           </DReorderableList>
-          <@form.Button
-            class="btn-default btn-small"
-            @action={{this.addField}}
-            @label="salesforce.card_templates.add_field"
-          />
+          {{#if this.canAddField}}
+            <@form.Button
+              class="btn-default btn-small"
+              @action={{this.addField}}
+              @label="salesforce.card_templates.add_field"
+            />
+          {{/if}}
         </@form.Container>
       </@collection.Object>
     </li>

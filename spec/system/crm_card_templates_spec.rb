@@ -158,6 +158,9 @@ RSpec.describe "Manage CRM card templates" do
       .add_tag("Company: Industry")
       .add_detail("Company: Seats")
       .add_detail("Contact: Lifecycle stage")
+      .add_section("Account", "company.industry", "company.seats")
+      .add_section("Role", "contact.jobtitle", "contact.is_champion")
+      .move_section_down(0)
 
     expect(preview).to have_badge("Enterprise")
     expect(preview.card).to have_heading("Acme")
@@ -172,6 +175,12 @@ RSpec.describe "Manage CRM card templates" do
     expect(preview).to have_badge("Business")
     expect(preview.card).to have_heading("Initech")
     expect(preview.card).to have_no_highlight
+
+    preview.open_full_details
+
+    expect(preview.details).to have_heading("Initech")
+    expect(preview.details).to have_section("Role", "Job title" => "Engineer", "Champion" => "No")
+    expect(preview.details).to have_section("Account", "Industry" => "Software", "Seats" => "40")
 
     templates_page.save
 
@@ -192,6 +201,14 @@ RSpec.describe "Manage CRM card templates" do
     expect(templates_page).to have_slot("highlight", "contact.is_champion")
     expect(templates_page).to have_tags("company.industry")
     expect(templates_page).to have_details("company.seats", "contact.lifecyclestage")
+    expect(templates_page).to have_section(0, "Role", "contact.jobtitle", "contact.is_champion")
+    expect(templates_page).to have_section(1, "Account", "company.industry", "company.seats")
+
+    templates_page.remove_section_field(0, 1).remove_section(1).save
+    templates_page.open_template("Enterprise card")
+
+    expect(templates_page).to have_sections(1)
+    expect(templates_page).to have_section(0, "Role", "contact.jobtitle")
   end
 
   it "asks for the required fields and stops at the tag and detail limits" do
@@ -221,8 +238,33 @@ RSpec.describe "Manage CRM card templates" do
       .add_detail("Contact: Job title")
     expect(templates_page).to have_detail_limit
 
-    templates_page.save
+    templates_page.add_section("a" * 61).save
+    expect(templates_page).to have_section_field_error(0, 0, "Required")
+    expect(templates_page).to have_section_title_error(0, "Must be at most 60 characters")
+
+    templates_page.remove_section(0).save
     expect(templates_page).to have_template("Enterprise card")
+  end
+
+  it "stops a section at one field per property and the template at 10 sections" do
+    templates_page.visit.add_template.add_section("Account", "company.name", "company.industry")
+
+    expect(templates_page).to have_no_section_field_choice(0, 0, "Company: Industry")
+    expect(templates_page).to have_no_section_field_choice(0, 1, "Company: Company name")
+
+    templates_page.add_section_fields(
+      0,
+      "company.plan_tier",
+      "company.seats",
+      "contact.jobtitle",
+      "contact.lifecyclestage",
+      "contact.is_champion",
+    )
+    expect(templates_page).to have_no_add_field_button(0)
+
+    templates_page.add_blank_sections(9)
+    expect(templates_page).to have_sections(10)
+    expect(templates_page).to have_no_add_section_button
   end
 
   it "lets an admin repair, rename and delete a template a segment uses" do
@@ -238,6 +280,15 @@ RSpec.describe "Manage CRM card templates" do
         details: [
           { "property" => "contact.is_champion", "label" => "" },
           { "property" => "contact.jobtitle", "label" => "" },
+        ],
+        sections: [
+          {
+            "title" => "Role",
+            "fields" => [
+              { "property" => "contact.is_champion" },
+              { "property" => "contact.jobtitle" },
+            ],
+          },
         ],
         group_ids: [viewers.id],
       )
@@ -263,6 +314,7 @@ RSpec.describe "Manage CRM card templates" do
     expect(templates_page).to have_missing_tag("is_champion")
     expect(templates_page).to have_tags("contact.is_champion", "company.industry")
     expect(templates_page).to have_missing_detail("is_champion")
+    expect(templates_page).to have_missing_section_field(0, 0, "is_champion")
     expect(preview).to have_badge("Enterprise")
     expect(preview.card).to have_no_highlight
     expect(preview.card).to have_details("Job title")
@@ -277,6 +329,7 @@ RSpec.describe "Manage CRM card templates" do
       .clear_slot("highlight")
       .remove_tag("contact.is_champion")
       .remove_detail("contact.is_champion")
+      .remove_section_field(0, 0)
     expect(templates_page).to have_no_missing_property_warning
 
     templates_page.save
@@ -287,6 +340,7 @@ RSpec.describe "Manage CRM card templates" do
 
     expect(templates_page).to have_no_missing_property_warning
     expect(templates_page).to have_details("contact.jobtitle")
+    expect(templates_page).to have_section(0, "Role", "contact.jobtitle")
 
     templates_page.fill_name("Top accounts").cancel
     expect(templates_page).to have_unsaved_changes_prompt

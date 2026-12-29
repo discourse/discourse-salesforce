@@ -228,6 +228,9 @@ en:
             details:
               invalid: "must each have one pulled property and a label of at most %{count} characters"
               too_many: "can have at most %{count} rows"
+            sections:
+              invalid: "must each have a title of at most %{count} characters and 1 to %{fields} different pulled properties"
+              too_many: "are limited to %{count}"
             group_ids:
               invalid: "must only name groups that exist"
   dashboard:

@@ -173,6 +173,7 @@ RSpec.describe "Define CRM segments" do
     expect(segments_page.card_preview).to have_sample(enterprise_user)
     expect(segments_page.card_preview).to have_badge("Enterprise")
     expect(segments_page.card_preview.card).to have_heading("CTO")
+    expect(segments_page.card_preview.card).to have_no_details_button
 
     segments_page.save
 
@@ -199,6 +200,15 @@ RSpec.describe "Define CRM segments" do
             configuration:,
             badge_property: "company.plan_tier",
             details: [{ "property" => "contact.jobtitle", "label" => "" }],
+            sections: [
+              {
+                "title" => "Account",
+                "fields" => [
+                  { "property" => "company.plan_tier" },
+                  { "property" => "contact.jobtitle" },
+                ],
+              },
+            ],
             group_ids: [admins.id],
           ),
       )
@@ -249,6 +259,39 @@ RSpec.describe "Define CRM segments" do
 
       expect(topic_page).to have_post_number(enterprise_post.post_number)
       expect(badge).to have_no_badge
+    end
+
+    it "opens the member's full details from the card with the sections of the template" do
+      DiscourseCrm::Record.where(external_id: "500").update_all(pulled_at: 2.hours.ago)
+      topic_page.visit_topic(enterprise_post.topic)
+
+      badge.hover.card.view_details
+
+      expect(badge).to have_no_card
+      expect(badge.panel.details).to have_section(
+        "Account",
+        "Plan tier" => "Enterprise",
+        "Job title" => "CTO",
+      )
+      expect(badge.panel).to have_synced("Synced 2 hours ago")
+      expect(badge.panel).to have_crm_link(
+        "Open in HubSpot",
+        "https://app.hubspot.com/contacts/12345/record/0-1/500",
+      )
+
+      badge.panel.close
+
+      expect(badge.panel).to be_closed
+    end
+
+    it "leaves the full details button out of the card for a template without sections" do
+      DiscourseCrm::CardTemplate.update_all(sections: [])
+      topic_page.visit_topic(enterprise_post.topic)
+
+      badge.hover
+
+      expect(badge.card).to have_detail("Job title", "CTO")
+      expect(badge.card).to have_no_details_button
     end
   end
 

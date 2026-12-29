@@ -125,6 +125,52 @@ RSpec.describe DiscourseCrm::CardTemplate do
       expect(template).to be_valid
     end
 
+    it "accepts up to 10 sections, each with a title of at most 60 characters and 1 to 20 distinct properties" do
+      field = { "property" => "contact.jobtitle" }
+
+      template.sections = ["Role"]
+      expect(template).to be_invalid
+      template.sections = [{ "title" => "Role" }]
+      expect(template).to be_invalid
+      template.sections = [{ "title" => "Role", "fields" => [] }]
+      expect(template).to be_invalid
+      template.sections = [{ "fields" => [field] }]
+      expect(template).to be_invalid
+      template.sections = [{ "title" => "a" * 61, "fields" => [field] }]
+      expect(template).to be_invalid
+      template.sections = [{ "title" => "Role", "fields" => [{ "property" => "jobtitle" }] }]
+      expect(template).to be_invalid
+      template.sections = [{ "title" => "Role", "fields" => [field.merge("label" => "Title")] }]
+      expect(template).to be_invalid
+      template.sections = [{ "title" => "Role", "fields" => [field], "icon" => "user" }]
+      expect(template).to be_invalid
+      template.sections = [{ "title" => "Role", "fields" => [field, field] }]
+      expect(template).to be_invalid
+      template.sections = [
+        {
+          "title" => "Role",
+          "fields" => (1..21).map { |index| { "property" => "contact.property_#{index}" } },
+        },
+      ]
+      expect(template).to be_invalid
+      expect(template.errors.full_messages).to eq(
+        [
+          "Sections must each have a title of at most 60 characters and 1 to 20 different pulled properties",
+        ],
+      )
+
+      template.sections =
+        (1..11).map { |index| { "title" => "Section #{index}", "fields" => [field] } }
+      expect(template).to be_invalid
+      expect(template.errors.full_messages).to eq(["Sections are limited to 10"])
+
+      template.sections = [
+        { "title" => "a" * 60, "fields" => [field, { "property" => "company.plan_tier" }] },
+        { title: "", fields: [{ property: "contact.jobtitle" }] },
+      ]
+      expect(template).to be_valid
+    end
+
     it "accepts only existing groups, listed once, other than everyone and anonymous users" do
       template.group_ids = [group.id, -1]
       expect(template).to be_invalid
@@ -171,7 +217,12 @@ RSpec.describe DiscourseCrm::CardTemplate do
       template.details = [{ "property" => "contact.city", "label" => "" }]
       expect(template).to be_invalid
 
+      template.details = []
+      template.sections = [{ "title" => "", "fields" => [{ "property" => "contact.city" }] }]
+      expect(template).to be_invalid
+
       template.details = [{ "property" => "company.plan_tier", "label" => "" }]
+      template.sections = [{ "title" => "", "fields" => [{ "property" => "company.plan_tier" }] }]
       expect(template).to be_valid
     end
 
@@ -180,6 +231,7 @@ RSpec.describe DiscourseCrm::CardTemplate do
         highlight_property: "contact.is_champion",
         tag_properties: ["contact.is_champion"],
         details: [{ "property" => "contact.is_champion", "label" => "" }],
+        sections: [{ "title" => "Role", "fields" => [{ "property" => "contact.is_champion" }] }],
       )
       configuration.update!(
         mappings: configuration.mappings.reject { |mapping| mapping["source"] == "is_champion" },
@@ -226,16 +278,28 @@ RSpec.describe DiscourseCrm::CardTemplate do
   end
 
   describe "#property_ids" do
-    it "lists each property the template shows once, slots first, then tags and details" do
+    it "lists each property the template shows once, slots first, then tags, details and sections" do
       template.assign_attributes(
         badge_property: "contact.lifecyclestage",
         highlight_property: "company.plan_tier",
         tag_properties: %w[contact.is_champion contact.lifecyclestage],
         details: [{ "property" => "contact.jobtitle", "label" => "Role" }],
+        sections: [
+          {
+            "title" => "Account",
+            "fields" => [{ "property" => "company.name" }, { "property" => "contact.jobtitle" }],
+          },
+        ],
       )
 
       expect(template.property_ids).to eq(
-        %w[contact.lifecyclestage company.plan_tier contact.is_champion contact.jobtitle],
+        %w[
+          contact.lifecyclestage
+          company.plan_tier
+          contact.is_champion
+          contact.jobtitle
+          company.name
+        ],
       )
     end
   end
@@ -246,10 +310,11 @@ RSpec.describe DiscourseCrm::CardTemplate do
         badge_property: "contact.lifecyclestage",
         tag_properties: %w[company.plan_tier company.domain],
         details: [{ "property" => "contact.jobtitle", "label" => "" }],
+        sections: [{ "title" => "", "fields" => [{ "property" => "contact.city" }] }],
       )
 
       expect(template.missing_properties([{ object: "company", name: "plan_tier" }])).to eq(
-        %w[contact.lifecyclestage company.domain contact.jobtitle],
+        %w[contact.lifecyclestage company.domain contact.jobtitle contact.city],
       )
     end
   end

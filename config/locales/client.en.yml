@@ -70,6 +70,7 @@ en:
       crm_card:
         open_in: "Open in %{provider}"
         record: "CRM record"
+        synced: "Synced %{when}"
       card_templates:
         nav_title: "Templates"
         title: "Contact templates"

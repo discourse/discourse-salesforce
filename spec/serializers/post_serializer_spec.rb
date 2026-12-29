@@ -57,6 +57,7 @@ RSpec.describe PostSerializer do
       highlight: nil,
       tags: [],
       details: [],
+      has_sections: false,
     )
     expect(posts.find { |post| post[:id] == other_post.id }).not_to have_key(:crm_card)
   end

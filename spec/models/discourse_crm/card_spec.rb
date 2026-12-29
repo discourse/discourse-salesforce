@@ -144,6 +144,7 @@ RSpec.describe DiscourseCrm::Card do
           highlight: "Enterprise plan",
           tags: %w[Champion Lead],
           details: [{ label: "Premium support", value: "Yes" }],
+          has_sections: false,
         },
         customer_user.id => {
           provider: "hubspot",
@@ -155,6 +156,7 @@ RSpec.describe DiscourseCrm::Card do
           highlight: "Enterprise plan",
           tags: ["customer"],
           details: [{ label: "Premium support", value: "Yes" }, { label: "Role", value: "CTO" }],
+          has_sections: false,
         },
       )
     end
@@ -303,9 +305,84 @@ RSpec.describe DiscourseCrm::Card do
     end
   end
 
+  describe ".details_for" do
+    before do
+      template.update!(
+        sections: [
+          {
+            "title" => "Account",
+            "fields" => [
+              { "property" => "company.name" },
+              { "property" => "company.plan_tier" },
+              { "property" => "company.has_support" },
+            ],
+          },
+          {
+            "title" => "",
+            "fields" => [
+              { "property" => "contact.jobtitle" },
+              { "property" => "contact.is_champion" },
+            ],
+          },
+        ],
+      )
+    end
+
+    def details(user, user_id)
+      described_class.details_for(user_id, guardian: user&.guardian || Guardian.new)
+    end
+
+    it "gives the template's sections with the member's values and when the record was last pulled" do
+      customer_record.update!(pulled_at: Time.utc(2026, 12, 29, 10))
+
+      expect(details(viewer, customer_user.id)).to eq(
+        sections: [
+          {
+            title: "Account",
+            fields: [
+              { label: "Company name", value: "Acme" },
+              { label: "Plan tier", value: "Enterprise plan" },
+              { label: "Premium support", value: "Yes" },
+            ],
+          },
+          {
+            title: "",
+            fields: [{ label: "Job title", value: "CTO" }, { label: "Champion", value: "No" }],
+          },
+        ],
+        synced_at: Time.utc(2026, 12, 29, 10),
+      )
+    end
+
+    it "leaves out fields without a value, properties that are no longer pulled and sections left empty" do
+      customer_record.update!(company_external_id: nil, data: { "jobtitle" => "CTO" })
+      configuration.update!(
+        mappings: configuration.mappings.reject { |mapping| mapping["source"] == "jobtitle" },
+      )
+
+      expect(details(viewer, customer_user.id)[:sections]).to eq([])
+    end
+
+    it "gives nothing to viewers who cannot see the card and for users without one" do
+      expect(details(outsider, customer_user.id)).to be_nil
+      expect(details(nil, customer_user.id)).to be_nil
+      expect(details(viewer, outsider.id)).to be_nil
+    end
+  end
+
   describe "#build" do
     def card
       described_class.new(configuration).build(template, customer_record.reload)
+    end
+
+    it "flags sections only when the record has a value for one of their fields" do
+      template.update!(
+        sections: [{ "title" => "Role", "fields" => [{ "property" => "contact.jobtitle" }] }],
+      )
+      expect(card[:has_sections]).to eq(true)
+
+      customer_record.update!(data: customer_record.data.merge("jobtitle" => ""))
+      expect(card[:has_sections]).to eq(false)
     end
 
     it "leaves the badge empty without a badge property" do

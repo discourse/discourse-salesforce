@@ -6,8 +6,10 @@ module PageObjects
   module Pages
     class CrmCardTemplates < PageObjects::Pages::Base
       EDITOR = ".crm-card-template-editor"
+      ADD_SECTION = "#{EDITOR} .form-kit__section .form-kit__actions .form-kit__button"
       LIST = ".crm-card-templates"
       ROW = "[data-test-template]"
+      SECTION = ".crm-card-template-section"
       TAB = ".admin-plugin-config-page__top-nav-item"
 
       def visit
@@ -150,6 +152,97 @@ module PageObjects
         limited?(details)
       end
 
+      def add_section(title, *property_ids)
+        index = all(SECTION, minimum: 0).size
+        find(ADD_SECTION).click
+        form.field("sections.#{index}.title").fill_in(title)
+        property_ids.each_with_index do |property_id, position|
+          add_section_field(index) if position > 0
+          form.field("sections.#{index}.fields.#{position}.property").select(property_id)
+        end
+        self
+      end
+
+      def add_blank_sections(count)
+        count.times { find(ADD_SECTION).click }
+        self
+      end
+
+      def has_no_add_section_button?
+        has_no_css?(ADD_SECTION)
+      end
+
+      def fill_section_title(index, title)
+        form.field("sections.#{index}.title").fill_in(title)
+        self
+      end
+
+      def has_section_title_error?(index, message)
+        form.field("sections.#{index}.title").has_errors?(message)
+      end
+
+      def add_section_fields(index, *property_ids)
+        offset = section(index).all(".d-reorderable-list__row").size
+        property_ids.each_with_index do |property_id, position|
+          add_section_field(index)
+          form.field("sections.#{index}.fields.#{offset + position}.property").select(property_id)
+        end
+        self
+      end
+
+      def has_no_section_field_choice?(index, position, label)
+        has_no_css?(
+          "#{EDITOR} [data-name='sections.#{index}.fields.#{position}.property'] option",
+          exact_text: label,
+          visible: :all,
+        )
+      end
+
+      def has_no_add_field_button?(index)
+        section(index).has_no_css?(".form-kit__button")
+      end
+
+      def remove_section(index)
+        section(index).find("#{SECTION}__actions .btn:last-child").click
+        self
+      end
+
+      def move_section_down(index)
+        section(index).find("#{SECTION}__actions .btn:nth-child(2)").click
+        self
+      end
+
+      def remove_section_field(index, position)
+        section(index).find(
+          ".d-reorderable-list__row:nth-child(#{position + 1}) .d-reorderable-list__remove",
+        ).click
+        self
+      end
+
+      def has_section?(index, title, *property_ids)
+        form.field("sections.#{index}.title").has_value?(title) &&
+          section(index).has_css?(".d-reorderable-list__row", count: property_ids.size) &&
+          property_ids.each_with_index.all? do |property_id, position|
+            form.field("sections.#{index}.fields.#{position}.property").has_value?(property_id)
+          end
+      end
+
+      def has_sections?(count)
+        has_css?(SECTION, count:)
+      end
+
+      def has_missing_section_field?(index, position, name)
+        has_css?(
+          "#{EDITOR} [data-name='sections.#{index}.fields.#{position}.property'] option:checked",
+          exact_text: missing_label(name),
+          visible: :all,
+        )
+      end
+
+      def has_section_field_error?(index, position, message)
+        form.field("sections.#{index}.fields.#{position}.property").has_errors?(message)
+      end
+
       def choose_group(group)
         form.field("group_ids").select(group.id)
         self
@@ -232,6 +325,14 @@ module PageObjects
 
       def not_pulled_message(name)
         I18n.t("js.salesforce.card_templates.property_not_pulled", property: name)
+      end
+
+      def section(index)
+        find("#{SECTION}:nth-child(#{index + 1})")
+      end
+
+      def add_section_field(index)
+        section(index).find(".form-kit__button").click
       end
 
       def tags

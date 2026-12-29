@@ -12,6 +12,7 @@ module DiscourseCrm
                :highlight_property,
                :tag_properties,
                :details,
+               :sections,
                :group_ids,
                :segment_count,
                :updated_at,

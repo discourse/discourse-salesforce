@@ -14,8 +14,11 @@ module DiscourseCrm
       validates :property, presence: true
     end
 
+    attribute :sections, :array, default: []
+
     validate :tag_properties_are_property_ids
     validate :details_are_rows
+    validate :sections_are_rows
 
     def tag_properties_are_property_ids
       return if tag_properties.is_a?(Array) && tag_properties.all?(String)
@@ -24,6 +27,10 @@ module DiscourseCrm
 
     def details_are_rows
       errors.add(:details, :invalid) unless details.is_a?(Array)
+    end
+
+    def sections_are_rows
+      errors.add(:sections, :invalid) unless sections.is_a?(Array)
     end
 
     def layout
@@ -35,6 +42,7 @@ module DiscourseCrm
         tag_properties:,
         details:
           details.map { |detail| { property: detail.property, label: detail.label.to_s.strip } },
+        sections:,
       }
     end
   end

@@ -36,6 +36,7 @@ Salesforce::Engine.routes.draw do
   post "/admin/guided-sync/card-templates" => "/discourse_crm/card_templates#create"
   put "/admin/guided-sync/card-templates/:id" => "/discourse_crm/card_templates#update"
   delete "/admin/guided-sync/card-templates/:id" => "/discourse_crm/card_templates#destroy"
+  get "/posts/:post_id/crm-card" => "/discourse_crm/cards#show"
   get "/admin/authorize" => "admin#authorize"
 end
 

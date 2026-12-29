@@ -14,6 +14,7 @@ RSpec.describe DiscourseCrm::CardTemplate::Create do
     it { is_expected.to allow_values([], ["contact.jobtitle"]).for(:tag_properties) }
     it { is_expected.not_to allow_values([1], %w[contact.jobtitle 2]).for(:tag_properties) }
     it { is_expected.not_to allow_value(nil).for(:details) }
+    it { is_expected.not_to allow_value(nil).for(:sections) }
 
     it "requires a property for every detail row" do
       contract =
@@ -47,6 +48,13 @@ RSpec.describe DiscourseCrm::CardTemplate::Create do
         details: [
           { property: "contact.jobtitle", label: " Role " },
           { property: "company.plan_tier" },
+        ],
+        sections: [
+          { title: "Account", fields: [{ property: "company.name" }] },
+          {
+            title: "",
+            fields: [{ property: "contact.jobtitle" }, { property: "contact.is_champion" }],
+          },
         ],
         group_ids: [group.id],
       }
@@ -103,6 +111,16 @@ RSpec.describe DiscourseCrm::CardTemplate::Create do
           details: [
             { "property" => "contact.jobtitle", "label" => "Role" },
             { "property" => "company.plan_tier", "label" => "" },
+          ],
+          sections: [
+            { "title" => "Account", "fields" => [{ "property" => "company.name" }] },
+            {
+              "title" => "",
+              "fields" => [
+                { "property" => "contact.jobtitle" },
+                { "property" => "contact.is_champion" },
+              ],
+            },
           ],
           group_ids: [group.id],
         )

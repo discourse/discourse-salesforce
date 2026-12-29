@@ -44,6 +44,22 @@ module PageObjects
           end
       end
 
+      def has_section?(title, fields)
+        rows = fields.map { |label, value| "#{Regexp.escape(label)}\\s*#{Regexp.escape(value)}" }
+        has_css?(
+          "#{@selector} .crm-contact-info__section",
+          text: /\A#{Regexp.escape(title)}\s*#{rows.join("\\s*")}\z/,
+        )
+      end
+
+      def has_sections?(count)
+        has_css?("#{@selector} .crm-contact-info__section", count:)
+      end
+
+      def has_no_sections?
+        has_no_css?("#{@selector} .crm-contact-info__section")
+      end
+
       def has_placeholders?
         has_css?("#{@selector} .crm-contact-info__placeholder.--heading") &&
           has_css?("#{@selector} .crm-contact-info__fields .crm-contact-info__placeholder")
@@ -55,6 +71,15 @@ module PageObjects
 
       def has_details_button?
         has_css?("#{@selector} .crm-contact-info__footer .btn-primary")
+      end
+
+      def has_no_details_button?
+        has_no_css?("#{@selector} .crm-contact-info__footer .btn-primary")
+      end
+
+      def view_details
+        find("#{@selector} .crm-contact-info__footer .btn-primary").click
+        self
       end
     end
   end

@@ -1,5 +1,6 @@
 import { not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
+import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import DFloatingSidePanel from "discourse/ui-kit/d-floating-side-panel";
 import { i18n } from "discourse-i18n";
 import { providerLabel } from "../lib/sync-configuration";
@@ -15,6 +16,9 @@ const CrmContactPanel = <template>
   >
     <panel.Body>
       <CrmContactDetails @contact={{@model}} />
+      {{#if @model.loading}}
+        <DConditionalLoadingSpinner @condition={{true}} />
+      {{/if}}
     </panel.Body>
     <panel.Footer>
       <DButton

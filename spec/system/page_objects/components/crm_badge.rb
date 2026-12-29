@@ -5,7 +5,7 @@ require_relative "crm_contact_card"
 module PageObjects
   module Components
     class CrmBadge < PageObjects::Components::Base
-      CARD = ".fk-d-tooltip__content[data-identifier='crm-card'] .crm-contact-card"
+      CARD = ".fk-d-tooltip__content[data-identifier='crm-card'] .crm-contact-info.--card"
 
       def initialize(post)
         @post = post

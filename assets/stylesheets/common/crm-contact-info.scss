@@ -1,8 +1,16 @@
-.crm-contact-card {
-  border: 1px solid var(--token-color-border-default);
-  border-radius: var(--d-border-radius);
-  background: var(--secondary);
-  box-shadow: var(--shadow-dropdown);
+.crm-contact-info {
+  &.--card {
+    border: 1px solid var(--token-color-border-default);
+    border-radius: var(--d-border-radius-large);
+    background: var(--secondary);
+    box-shadow: var(--shadow-dropdown);
+  }
+
+  &.--details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
 
   &__body {
     display: flex;
@@ -16,11 +24,23 @@
     justify-content: space-between;
     align-items: flex-start;
     gap: var(--space-2);
+
+    .--details & {
+      gap: var(--space-3);
+    }
+  }
+
+  &__names {
+    flex: 1;
   }
 
   &__heading {
     font-size: var(--font-up-1);
     font-weight: var(--token-font-weight-semibold);
+
+    .--details & {
+      font-size: var(--font-up-2);
+    }
   }
 
   &__subheading,
@@ -34,19 +54,41 @@
     gap: var(--space-1);
   }
 
-  &__details {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+  &__title {
+    margin: 0;
+    font-size: var(--font-0);
+  }
+
+  &__fields {
     margin: 0;
 
-    > :only-child {
-      grid-column: 1 / -1;
+    .--card & {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+
+      > :only-child {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  &__field {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-3);
+    align-items: center;
+    padding-block: var(--space-2);
+
+    &:not(:last-child) {
+      border-block-end: 1px solid var(--token-color-border-default);
     }
   }
 
   &__label {
-    font-size: var(--font-down-1-rem);
+    .--card & {
+      font-size: var(--font-down-1-rem);
+    }
   }
 
   &__value {
@@ -70,13 +112,20 @@
       width: clamp(4em, 35cqi, 9em);
     }
 
-    .crm-contact-card__header > &,
-    .crm-contact-card__tags & {
+    &.--title {
+      width: 8em;
+    }
+
+    &.--field {
+      margin-block-start: var(--space-2);
+    }
+
+    .crm-contact-info__header > &,
+    .crm-contact-info__tags & {
       width: clamp(3em, 20cqi, 5em);
     }
 
-    .crm-contact-card__details & {
-      width: auto;
+    .crm-contact-info__fields & {
       height: 2.5em;
     }
   }

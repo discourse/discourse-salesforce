@@ -229,7 +229,7 @@ RSpec.describe "Define CRM segments" do
         "Open in HubSpot",
         "https://app.hubspot.com/contacts/12345/record/0-1/500",
       )
-      expect(badge.card).to have_no_details_button
+      expect(badge.card).to have_details_button
 
       badge.close_card
 

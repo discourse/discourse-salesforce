@@ -33,7 +33,7 @@ module PageObjects
       end
 
       def card
-        PageObjects::Components::CrmContactCard.new("#{SELECTOR} .crm-contact-card")
+        PageObjects::Components::CrmContactCard.new("#{SELECTOR} .crm-contact-info.--card")
       end
     end
   end

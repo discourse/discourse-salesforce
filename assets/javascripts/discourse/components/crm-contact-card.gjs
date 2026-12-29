@@ -5,22 +5,22 @@ import { i18n } from "discourse-i18n";
 import { providerLabel } from "discourse/plugins/discourse-salesforce/discourse/lib/sync-configuration";
 
 const CrmContactCard = <template>
-  <div class="crm-contact-card" ...attributes>
-    <div class="crm-contact-card__body">
-      <div class="crm-contact-card__header">
+  <div class="crm-contact-info --card" ...attributes>
+    <div class="crm-contact-info__body">
+      <div class="crm-contact-info__header">
         <div>
           {{#if @card.heading}}
-            <div class="crm-contact-card__heading">{{@card.heading}}</div>
+            <div class="crm-contact-info__heading">{{@card.heading}}</div>
           {{else if @preview}}
             <div
-              class="crm-contact-card__placeholder --heading"
+              class="crm-contact-info__placeholder --heading"
             >{{@card.noData.heading}}</div>
           {{/if}}
           {{#if @card.subheading}}
-            <div class="crm-contact-card__subheading">{{@card.subheading}}</div>
+            <div class="crm-contact-info__subheading">{{@card.subheading}}</div>
           {{else if @preview}}
             <div
-              class="crm-contact-card__placeholder --subheading"
+              class="crm-contact-info__placeholder --subheading"
             >{{@card.noData.subheading}}</div>
           {{/if}}
         </div>
@@ -32,45 +32,45 @@ const CrmContactCard = <template>
           />
         {{else if @preview}}
           <div
-            class="crm-contact-card__placeholder"
+            class="crm-contact-info__placeholder"
           >{{@card.noData.highlight}}</div>
         {{/if}}
       </div>
       {{#if (or @card.tags.length @card.noData.tags.length)}}
-        <div class="crm-contact-card__tags">
+        <div class="crm-contact-info__tags">
           {{#each @card.tags as |tag|}}
             <DPill @label={{tag}} />
           {{/each}}
           {{#each @card.noData.tags as |label|}}
-            <div class="crm-contact-card__placeholder">{{label}}</div>
+            <div class="crm-contact-info__placeholder">{{label}}</div>
           {{/each}}
         </div>
       {{else if @preview}}
-        <div class="crm-contact-card__tags">
-          <div class="crm-contact-card__placeholder"></div>
-          <div class="crm-contact-card__placeholder"></div>
-          <div class="crm-contact-card__placeholder"></div>
+        <div class="crm-contact-info__tags">
+          <div class="crm-contact-info__placeholder"></div>
+          <div class="crm-contact-info__placeholder"></div>
+          <div class="crm-contact-info__placeholder"></div>
         </div>
       {{/if}}
       {{#if @card.details.length}}
-        <dl class="crm-contact-card__details">
+        <dl class="crm-contact-info__fields">
           {{#each @card.details as |detail|}}
             <div>
-              <dt class="crm-contact-card__label">{{detail.label}}</dt>
-              <dd class="crm-contact-card__value">{{detail.value}}</dd>
+              <dt class="crm-contact-info__label">{{detail.label}}</dt>
+              <dd class="crm-contact-info__value">{{detail.value}}</dd>
             </div>
           {{/each}}
         </dl>
       {{else if @preview}}
-        <div class="crm-contact-card__details">
-          <div class="crm-contact-card__placeholder"></div>
-          <div class="crm-contact-card__placeholder"></div>
-          <div class="crm-contact-card__placeholder"></div>
-          <div class="crm-contact-card__placeholder"></div>
+        <div class="crm-contact-info__fields">
+          <div class="crm-contact-info__placeholder"></div>
+          <div class="crm-contact-info__placeholder"></div>
+          <div class="crm-contact-info__placeholder"></div>
+          <div class="crm-contact-info__placeholder"></div>
         </div>
       {{/if}}
     </div>
-    <div class="crm-contact-card__footer">
+    <div class="crm-contact-info__footer">
       <DButton
         inert={{@preview}}
         rel="noopener noreferrer"
@@ -83,7 +83,7 @@ const CrmContactCard = <template>
           provider=(providerLabel @card.provider)
         }}
       />
-      {{#if @preview}}
+      {{#if (or @preview @onViewDetails)}}
         <DButton
           class="btn-primary btn-small"
           @action={{@onViewDetails}}

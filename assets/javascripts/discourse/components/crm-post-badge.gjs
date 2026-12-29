@@ -6,5 +6,5 @@ export default class CrmPostBadge extends Component {
     return !!args.post?.crm_card;
   }
 
-  <template><CrmBadge @card={{@post.crm_card}} /></template>
+  <template><CrmBadge @card={{@post.crm_card}} @post={{@post}} /></template>
 }

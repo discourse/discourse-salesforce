@@ -21,7 +21,7 @@ const CardPreview = <template>
     {{#if @card.badge}}
       <DPill data-test-preview-badge @label={{@card.badge}} @type="info" />
     {{else}}
-      <div class="crm-contact-card__placeholder">{{@card.noData.badge}}</div>
+      <div class="crm-contact-info__placeholder">{{@card.noData.badge}}</div>
     {{/if}}
   </div>
   <CrmContactCard

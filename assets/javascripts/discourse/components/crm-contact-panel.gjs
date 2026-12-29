@@ -1,3 +1,4 @@
+import { not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DFloatingSidePanel from "discourse/ui-kit/d-floating-side-panel";
 import { i18n } from "discourse-i18n";
@@ -17,6 +18,7 @@ const CrmContactPanel = <template>
     </panel.Body>
     <panel.Footer>
       <DButton
+        inert={{not @model.url}}
         rel="noopener noreferrer"
         target="_blank"
         @display="link"

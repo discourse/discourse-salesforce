@@ -501,6 +501,7 @@ export default class CrmCardTemplateEditor extends Component {
               @contactId={{this.contactId}}
               @onChangeContact={{this.changeContact}}
               @onChangeView={{this.changePreviewView}}
+              @showPlaceholders={{true}}
               @source={{source}}
               @template={{data}}
               @view={{this.previewView}}
@@ -517,6 +518,7 @@ export default class CrmCardTemplateEditor extends Component {
                   @contactId={{this.contactId}}
                   @onChangeContact={{this.changeContact}}
                   @onChangeView={{this.changePreviewView}}
+                  @showPlaceholders={{true}}
                   @source={{source}}
                   @template={{data}}
                   @view={{this.previewView}}

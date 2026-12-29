@@ -1,5 +1,7 @@
 import Component from "@glimmer/component";
+import { tracked } from "@glimmer/tracking";
 import { fn, hash } from "@ember/helper";
+import { action } from "@ember/object";
 import DPill from "discourse/ui-kit/d-pill";
 import DTabs from "discourse/ui-kit/d-tabs";
 import dBoundAvatarTemplate from "discourse/ui-kit/helpers/d-bound-avatar-template";
@@ -7,6 +9,7 @@ import DSelect from "discourse/ui-kit/select/d-select";
 import { i18n } from "discourse-i18n";
 import CrmContactCard from "discourse/plugins/discourse-salesforce/discourse/components/crm-contact-card";
 import CrmContactDetails from "discourse/plugins/discourse-salesforce/discourse/components/crm-contact-details";
+import CrmContactPanel from "discourse/plugins/discourse-salesforce/discourse/components/crm-contact-panel";
 import {
   contactCard,
   contactDetails,
@@ -20,24 +23,31 @@ const CardPreview = <template>
     >{{@contact.username}}</span>
     {{#if @card.badge}}
       <DPill data-test-preview-badge @label={{@card.badge}} @type="info" />
-    {{else}}
+    {{else if @showPlaceholders}}
       <div class="crm-contact-info__placeholder">{{@card.noData.badge}}</div>
     {{/if}}
   </div>
   <CrmContactCard
     @card={{@card}}
     @onViewDetails={{@onViewDetails}}
-    @preview={{true}}
+    @preview={{@showPlaceholders}}
   />
 </template>;
 
 export default class CrmCardTemplatePreview extends Component {
+  @tracked detailsOpen = false;
+
   get contact() {
     const { contactId, source } = this.args;
     return (
       source.contacts.find((contact) => contact.id === contactId) ??
       source.contacts[0]
     );
+  }
+
+  @action
+  toggleDetails() {
+    this.detailsOpen = !this.detailsOpen;
   }
 
   <template>
@@ -51,7 +61,12 @@ export default class CrmCardTemplatePreview extends Component {
           )
         }}</div>
       {{#let this.contact as |contact|}}
-        {{#let (contactCard @template @source contact) as |card|}}
+        {{#let
+          (contactCard
+            @template @source contact showPlaceholders=@showPlaceholders
+          )
+          as |card|
+        }}
           {{#unless contact.example}}
             <DSelect
               @clearMode="never"
@@ -78,6 +93,7 @@ export default class CrmCardTemplatePreview extends Component {
                   @card={{card}}
                   @contact={{contact}}
                   @onViewDetails={{fn @onChangeView "details"}}
+                  @showPlaceholders={{@showPlaceholders}}
                 />
               </tabs.Tab>
               <tabs.Tab
@@ -86,16 +102,37 @@ export default class CrmCardTemplatePreview extends Component {
               >
                 <CrmContactDetails
                   class="crm-card-template-preview__details"
-                  @contact={{contactDetails @template @source contact}}
-                  @preview={{true}}
+                  @contact={{contactDetails
+                    @template
+                    @source
+                    contact
+                    showPlaceholders=@showPlaceholders
+                  }}
+                  @preview={{@showPlaceholders}}
                 />
               </tabs.Tab>
             </DTabs>
           {{else}}
-            <CardPreview @card={{card}} @contact={{contact}} />
+            <CardPreview
+              @card={{card}}
+              @contact={{contact}}
+              @onViewDetails={{this.toggleDetails}}
+              @showPlaceholders={{@showPlaceholders}}
+            />
           {{/if}}
         {{/let}}
       {{/let}}
     </div>
+    {{#if this.detailsOpen}}
+      <CrmContactPanel
+        @closePanel={{this.toggleDetails}}
+        @model={{contactDetails
+          @template
+          @source
+          this.contact
+          showPlaceholders=@showPlaceholders
+        }}
+      />
+    {{/if}}
   </template>
 }

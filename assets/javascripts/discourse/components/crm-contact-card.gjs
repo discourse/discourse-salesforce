@@ -1,4 +1,4 @@
-import { or } from "discourse/truth-helpers";
+import { not, or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DPill from "discourse/ui-kit/d-pill";
 import { i18n } from "discourse-i18n";
@@ -72,7 +72,7 @@ const CrmContactCard = <template>
     </div>
     <div class="crm-contact-info__footer">
       <DButton
-        inert={{@preview}}
+        inert={{not @card.url}}
         rel="noopener noreferrer"
         target="_blank"
         @display="link"

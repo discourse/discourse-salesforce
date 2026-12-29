@@ -181,10 +181,16 @@ export function missingProperty(template, { properties }) {
   return missing && propertyName(missing);
 }
 
-export function contactCard(template, source, contact) {
+export function contactCard(
+  template,
+  source,
+  contact,
+  { showPlaceholders } = {}
+) {
   const find = (id) => source.properties.find((item) => item.id === id);
   const show = (id) => (find(id) && contact?.values[id]) ?? null;
-  const noData = (id) => (find(id) && !contact?.values[id] ? "-" : null);
+  const noData = (id) =>
+    showPlaceholders && find(id) && !contact?.values[id] ? "-" : null;
 
   return {
     provider: source.provider,
@@ -200,29 +206,33 @@ export function contactCard(template, source, contact) {
     subheading: show(template.subheading),
     highlight: show(template.highlight),
     tags: template.tags.map(show).filter((value) => value !== null),
-    details: template.details
-      .filter(({ property }) => find(property))
-      .map(({ property }) => ({
-        label: find(property).cardLabel,
-        value: contact?.detail_values[property] ?? "-",
-      })),
+    details: detailRows(template.details, source, contact, showPlaceholders),
   };
 }
 
-export function contactDetails(template, source, contact) {
-  const find = (id) => source.properties.find((item) => item.id === id);
+function detailRows(fields, source, contact, showPlaceholders) {
+  return fields
+    .map(({ property }) => ({
+      property: source.properties.find(({ id }) => id === property),
+      value:
+        contact?.detail_values[property] ?? (showPlaceholders ? "-" : null),
+    }))
+    .filter(({ property, value }) => property && value !== null)
+    .map(({ property, value }) => ({ label: property.cardLabel, value }));
+}
 
+export function contactDetails(
+  template,
+  source,
+  contact,
+  { showPlaceholders } = {}
+) {
   return {
-    ...contactCard(template, source, contact),
+    ...contactCard(template, source, contact, { showPlaceholders }),
     avatar_template: contact?.avatar_template,
     sections: template.sections.map(({ title, fields }) => ({
       title,
-      fields: fields
-        .filter(({ property }) => find(property))
-        .map(({ property }) => ({
-          label: find(property).cardLabel,
-          value: contact?.detail_values[property] ?? "-",
-        })),
+      fields: detailRows(fields, source, contact, showPlaceholders),
     })),
   };
 }

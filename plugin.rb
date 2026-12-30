@@ -199,10 +199,12 @@ after_initialize do
     @crm_card_payload =
       if (preloaded = topic_view&.preloaded_post_data(:crm_card))
         preloaded[object.user_id]
-      else
+      elsif !serialized_as_list_item?
         DiscourseCrm::Card.for_users([object.user_id], guardian: scope)[object.user_id]
       end
   end
+
+  add_to_class(:post_serializer, :serialized_as_list_item?) { @options.key?(:each_serializer) }
 
   add_to_serializer(
     :post,

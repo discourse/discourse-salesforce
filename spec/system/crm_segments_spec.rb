@@ -296,13 +296,16 @@ RSpec.describe "Define CRM segments" do
   end
 
   it "lets an admin delete a segment from the list" do
-    Fabricate(:crm_segment, configuration:, name: "Churn risk", group_id: group.id)
+    Fabricate(:crm_segment, configuration:, name: "Churn <b>risk</b>", group_id: group.id)
 
     segments_page.visit
-    expect(segments_page).to have_segment("Churn risk", group: group)
+    expect(segments_page).to have_segment("Churn <b>risk</b>", group: group)
 
-    segments_page.delete_segment("Churn risk")
+    segments_page.delete_segment("Churn <b>risk</b>")
+    expect(segments_page).to have_delete_prompt("Churn <b>risk</b> will be removed.")
 
-    expect(segments_page).to have_no_segment("Churn risk")
+    segments_page.confirm_delete
+
+    expect(segments_page).to have_no_segment("Churn <b>risk</b>")
   end
 end

@@ -219,6 +219,9 @@ RSpec.describe "Manage CRM card templates" do
     expect(templates_page).to have_field_error("badge", "Required")
     expect(templates_page).to have_field_error("heading", "Required")
 
+    templates_page.fill_name("a" * 61).save
+    expect(templates_page).to have_field_error("name", "Must be at most 60 characters")
+
     templates_page
       .fill_name("Enterprise card")
       .choose_group(viewers)
@@ -242,8 +245,11 @@ RSpec.describe "Manage CRM card templates" do
     expect(templates_page).to have_section_field_error(0, 0, "Required")
     expect(templates_page).to have_section_title_error(0, "Must be at most 60 characters")
 
-    templates_page.remove_section(0).save
+    templates_page.fill_section_title(0, "").choose_section_field(0, 0, "company.name").save
     expect(templates_page).to have_template("Enterprise card")
+
+    templates_page.open_template("Enterprise card")
+    expect(templates_page).to have_section(0, "", "company.name")
   end
 
   it "stops a section at one field per property and the template at 10 sections" do
@@ -319,10 +325,10 @@ RSpec.describe "Manage CRM card templates" do
     expect(preview.card).to have_no_highlight
     expect(preview.card).to have_details("Job title")
 
-    templates_page.fill_name("Key accounts").save
-    expect(templates_page).to have_template_warning("Key accounts", "is_champion")
+    templates_page.fill_name("Key <b>accounts</b>").save
+    expect(templates_page).to have_template_warning("Key <b>accounts</b>", "is_champion")
 
-    templates_page.open_template("Key accounts")
+    templates_page.open_template("Key <b>accounts</b>")
     expect(templates_page).to have_missing_property_warning("is_champion")
 
     templates_page
@@ -333,10 +339,10 @@ RSpec.describe "Manage CRM card templates" do
     expect(templates_page).to have_no_missing_property_warning
 
     templates_page.save
-    expect(templates_page).to have_template("Key accounts")
+    expect(templates_page).to have_template("Key <b>accounts</b>")
 
     page.refresh
-    templates_page.open_template("Key accounts")
+    templates_page.open_template("Key <b>accounts</b>")
 
     expect(templates_page).to have_no_missing_property_warning
     expect(templates_page).to have_details("contact.jobtitle")
@@ -346,16 +352,16 @@ RSpec.describe "Manage CRM card templates" do
     expect(templates_page).to have_unsaved_changes_prompt
 
     templates_page.confirm_leaving
-    expect(templates_page).to have_template("Key accounts")
+    expect(templates_page).to have_template("Key <b>accounts</b>")
 
-    templates_page.delete_template("Key accounts")
+    templates_page.delete_template("Key <b>accounts</b>")
     expect(templates_page).to have_delete_prompt(
-      "Delete “Key accounts”? 1 segment uses it and will stop showing a badge and card.",
+      "Delete “Key <b>accounts</b>”? 1 segment uses it and will stop showing a badge and card.",
     )
 
     templates_page.confirm_delete
 
-    expect(templates_page).to have_no_template("Key accounts")
+    expect(templates_page).to have_no_template("Key <b>accounts</b>")
     expect(templates_page).to have_notice("You don’t have any contact templates yet.")
   end
 

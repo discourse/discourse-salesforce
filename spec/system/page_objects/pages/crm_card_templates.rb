@@ -158,8 +158,13 @@ module PageObjects
         form.field("sections.#{index}.title").fill_in(title)
         property_ids.each_with_index do |property_id, position|
           add_section_field(index) if position > 0
-          form.field("sections.#{index}.fields.#{position}.property").select(property_id)
+          choose_section_field(index, position, property_id)
         end
+        self
+      end
+
+      def choose_section_field(index, position, property_id)
+        form.field("sections.#{index}.fields.#{position}.property").select(property_id)
         self
       end
 
@@ -185,7 +190,7 @@ module PageObjects
         offset = section(index).all(".d-reorderable-list__row").size
         property_ids.each_with_index do |property_id, position|
           add_section_field(index)
-          form.field("sections.#{index}.fields.#{offset + position}.property").select(property_id)
+          choose_section_field(index, offset + position, property_id)
         end
         self
       end

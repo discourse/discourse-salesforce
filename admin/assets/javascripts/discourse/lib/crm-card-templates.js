@@ -7,6 +7,7 @@ const URL = "/salesforce/admin/guided-sync/card-templates";
 export const TEMPLATES_ROUTE = "adminPlugins.show.crm-card-templates";
 export const MAX_TAGS = 5;
 export const MAX_DETAILS = 4;
+export const MAX_NAME_LENGTH = 60;
 export const MAX_SECTIONS = 10;
 export const MAX_SECTION_FIELDS = 20;
 export const MAX_SECTION_TITLE_LENGTH = 60;
@@ -126,7 +127,7 @@ export function saveCardTemplate(id, form) {
       tag_properties: form.tags,
       details: form.details.map((property) => ({ property })),
       sections: form.sections.map(({ title, fields }) => ({
-        title: title.trim(),
+        title: (title ?? "").trim(),
         fields: fields.map(({ property }) => ({ property })),
       })),
     }),

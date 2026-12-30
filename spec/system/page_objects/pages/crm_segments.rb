@@ -160,6 +160,14 @@ module PageObjects
 
       def delete_segment(name)
         find("[data-test-segment]", text: name).find("[data-test-delete-segment]").click
+        self
+      end
+
+      def has_delete_prompt?(text)
+        PageObjects::Components::Dialog.new.has_content?(text)
+      end
+
+      def confirm_delete
         PageObjects::Components::Dialog.new.click_danger
         self
       end

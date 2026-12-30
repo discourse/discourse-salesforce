@@ -9,6 +9,7 @@ import AdminSectionLandingWrapper from "discourse/admin/components/admin-section
 import DMenu from "discourse/float-kit/components/d-menu";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { escapeExpression } from "discourse/lib/utilities";
 import Category from "discourse/models/category";
 import { eq, not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
@@ -155,7 +156,7 @@ export default class CrmSyncConfigurations extends Component {
     this.dialog.deleteConfirm({
       title: i18n("salesforce.guided_sync.segments.delete_title"),
       message: i18n("salesforce.guided_sync.segments.delete_message", {
-        name: segment.name,
+        name: escapeExpression(segment.name),
       }),
       confirmButtonLabel: "salesforce.guided_sync.segments.delete",
       didConfirm: () => this.deleteSegment(segment),

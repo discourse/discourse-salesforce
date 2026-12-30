@@ -5,8 +5,7 @@ module DiscourseCrm
     def self.visible_segments(guardian)
       return [] unless SyncConfiguration.enabled?
       Segment
-        .with_card
-        .joins(:configuration)
+        .joins(:card_template, :configuration)
         .merge(SyncConfiguration.active.inbound)
         .includes(:configuration, card_template: :configuration)
         .order(:id)

@@ -197,6 +197,12 @@ RSpec.describe DiscourseCrm::Card do
       expect(cards(viewer)).to be_empty
     end
 
+    it "shows nothing for a segment whose card template no longer exists" do
+      DiscourseCrm::CardTemplate.where(id: template.id).delete_all
+
+      expect(cards(viewer)).to be_empty
+    end
+
     it "shows nothing while guided sync is disabled" do
       SiteSetting.enable_guided_sync_configuration = false
 

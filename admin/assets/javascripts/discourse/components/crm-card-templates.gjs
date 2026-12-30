@@ -4,6 +4,7 @@ import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { escapeExpression } from "discourse/lib/utilities";
 import DButton from "discourse/ui-kit/d-button";
 import DPageSubheader from "discourse/ui-kit/d-page-subheader";
 import DPill from "discourse/ui-kit/d-pill";
@@ -44,11 +45,11 @@ export default class CrmCardTemplates extends Component {
       title: i18n("salesforce.card_templates.delete"),
       message: template.segment_count
         ? i18n("salesforce.card_templates.delete_message_in_use", {
-            name: template.name,
+            name: escapeExpression(template.name),
             count: template.segment_count,
           })
         : i18n("salesforce.card_templates.delete_message", {
-            name: template.name,
+            name: escapeExpression(template.name),
           }),
       confirmButtonLabel: "salesforce.card_templates.delete",
       didConfirm: () => this.#delete(template),

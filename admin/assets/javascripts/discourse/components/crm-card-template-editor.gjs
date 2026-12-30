@@ -21,6 +21,7 @@ import {
   emptyContent,
   loadSource,
   MAX_DETAILS,
+  MAX_NAME_LENGTH,
   MAX_SECTIONS,
   MAX_TAGS,
   missingProperty,
@@ -28,6 +29,8 @@ import {
   TEMPLATES_ROUTE,
   withStored,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-card-templates";
+
+const NAME_VALIDATION = `required|length:1,${MAX_NAME_LENGTH}`;
 
 export default class CrmCardTemplateEditor extends Component {
   @service capabilities;
@@ -183,7 +186,7 @@ export default class CrmCardTemplateEditor extends Component {
               @name="name"
               @title={{i18n "salesforce.card_templates.template_name"}}
               @type="input"
-              @validation="required"
+              @validation={{NAME_VALIDATION}}
               as |field|
             >
               <field.Control />

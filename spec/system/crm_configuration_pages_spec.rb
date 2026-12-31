@@ -9,7 +9,7 @@ RSpec.describe "CRM configuration pages" do
 
   let(:configurations_page) { PageObjects::Pages::SalesforceConfigurations.new }
   let(:dialog) { PageObjects::Components::Dialog.new }
-  let(:base_path) { "/admin/plugins/discourse-salesforce/configurations" }
+  let(:base_path) { "/admin/plugins/discourse-salesforce/data-sync" }
 
   before do
     stub_hubspot_properties(%w[email firstname lastname website lifecyclestage jobtitle])
@@ -68,14 +68,11 @@ RSpec.describe "CRM configuration pages" do
 
     configurations_page.choose_schedule("weekly")
 
-    expect(configurations_page).to have_save_bar(
-      cancel: "Discard changes",
-      save: "Save configuration",
-    )
+    expect(configurations_page).to have_save_bar(cancel: "Discard changes", save: "Save sync")
 
     configurations_page.cancel
 
-    expect(dialog).to have_content("Your unsaved configuration changes will be lost.")
+    expect(dialog).to have_content("Your unsaved changes will be lost.")
     dialog.click_danger
 
     expect(page).to have_current_path(base_path)

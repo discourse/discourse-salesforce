@@ -38,7 +38,7 @@ RSpec.describe "HubSpot sync configuration" do
     configurations_page.cancel.open_configuration(configuration.name)
     expect(configurations_page).to have_configuration_name(configuration.name)
     configurations_page.choose_schedule("weekly").save
-    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/configurations")
+    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/data-sync")
     configurations_page.open_configuration(configuration.name)
     expect(configurations_page).to have_schedule("weekly")
   end

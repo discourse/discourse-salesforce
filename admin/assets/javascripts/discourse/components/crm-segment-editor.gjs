@@ -470,7 +470,7 @@ export default class CrmSegmentEditor extends Component {
               @format="large"
               @name="configuration_id"
               @onSet={{this.setConfiguration}}
-              @title={{i18n "salesforce.guided_sync.segments.configuration"}}
+              @title={{i18n "salesforce.guided_sync.segments.pull"}}
               @type="select"
               @validation="required"
               as |field|

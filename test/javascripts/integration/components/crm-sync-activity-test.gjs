@@ -90,7 +90,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
       .dom(".crm-sync-activity__configuration a")
       .hasAttribute(
         "href",
-        "/admin/plugins/discourse-salesforce/configurations/users-push/12/edit"
+        "/admin/plugins/discourse-salesforce/data-sync/users-push/12/edit"
       );
     assert.dom(".crm-sync-activity__details").doesNotIncludeText("jane");
     await click("tbody tr:last-child button");
@@ -103,7 +103,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
       .hasAttribute("aria-expanded", "true");
     assert
       .dom(".crm-sync-activity__configuration")
-      .hasText("This sync configuration has been deleted.");
+      .hasText("This sync has been deleted.");
     assert.dom(".crm-sync-activity__configuration a").doesNotExist();
     await click("tbody tr:nth-child(2) button");
     assert.dom(".crm-sync-activity__details").doesNotExist();
@@ -149,7 +149,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
       .dom(".crm-sync-activity__configuration a")
       .hasAttribute(
         "href",
-        "/admin/plugins/discourse-salesforce/configurations/topics-push/15/edit"
+        "/admin/plugins/discourse-salesforce/data-sync/topics-push/15/edit"
       );
     assert.dom(".crm-sync-activity__details button").hasText("Retry sync");
     await click(".crm-sync-activity__details button");
@@ -211,7 +211,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
           ? [
               200,
               { "Content-Type": "application/json" },
-              '{"message":"No sync was queued."}',
+              '{"message":"Nothing was queued."}',
             ]
           : [200, {}, ""];
       }
@@ -231,7 +231,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
     assert.deepEqual(submitted, []);
     await click(".dialog-footer .btn-primary");
     assert.deepEqual(submitted, [{ confirmed_absent: true }]);
-    assert.dom(".dialog-body").hasText("No sync was queued.");
+    assert.dom(".dialog-body").hasText("Nothing was queued.");
     await click(".dialog-footer .btn-primary");
     await click(".crm-sync-activity__info");
     await fillIn("#crm-reconcile-id", "500000000000001AAA");
@@ -395,7 +395,7 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
       .dom("tbody tr:last-child a")
       .hasAttribute(
         "href",
-        "/admin/plugins/discourse-salesforce/configurations/users-pull/9/edit",
+        "/admin/plugins/discourse-salesforce/data-sync/users-pull/9/edit",
         "links a pull to its own page"
       );
     assert
@@ -404,10 +404,16 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
     assert.dom("tbody button").doesNotExist();
   });
 
-  test("identifies deleted users and configuration-wide attempts", async function (assert) {
+  test("identifies deleted users and attempts that cover a whole sync", async function (assert) {
     this.model = {
       attempts: [
-        { id: 2, user_id: 42 },
+        { id: 3, user_id: 42 },
+        {
+          id: 2,
+          user_id: null,
+          direction: "inbound",
+          configuration: { id: 9, name: "Pull contacts", kind: "users" },
+        },
         { id: 1, user_id: null },
       ].map((attempt) => ({
         ...attempt,
@@ -421,8 +427,16 @@ module("Integration | Component | CrmSyncActivity", function (hooks) {
     );
     assert.dom("tbody tr:first-child td:first-child").hasText("Deleted user");
     assert
+      .dom("tbody tr:nth-child(2) td:first-child a")
+      .hasText("Pull contacts", "names the sync the attempt covers")
+      .hasAttribute(
+        "href",
+        "/admin/plugins/discourse-salesforce/data-sync/users-pull/9/edit",
+        "links to that sync"
+      );
+    assert
       .dom("tbody tr:last-child td:first-child")
-      .hasText("Configuration-wide");
+      .hasText("This sync has been deleted.");
   });
 
   test("preserves the clicked row's viewport position when details change", async function (assert) {

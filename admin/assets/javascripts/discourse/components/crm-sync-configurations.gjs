@@ -9,7 +9,6 @@ import AdminSectionLandingWrapper from "discourse/admin/components/admin-section
 import DMenu from "discourse/float-kit/components/d-menu";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import { longDate, relativeAge } from "discourse/lib/formatter";
 import { eq, not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DDropdownMenu from "discourse/ui-kit/d-dropdown-menu";
@@ -19,15 +18,11 @@ import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import CrmDeleteSyncConfirmation from "discourse/plugins/discourse-salesforce/discourse/components/crm-delete-sync-confirmation";
 import {
-  configurationProperties,
-  deleteSegment,
-  propertyLabel,
-} from "discourse/plugins/discourse-salesforce/discourse/lib/crm-segments";
-import {
   configurationPageType,
   CONFIGURATIONS_ROUTE,
   credentialsConfigured,
   pullTargetsWithStatus,
+  syncedStatus,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/guided-sync-configurations";
 import {
   providerIcon,
@@ -42,7 +37,6 @@ export default class CrmSyncConfigurations extends Component {
 
   @tracked deletingId;
   @tracked records = this.args.records || [];
-  @tracked segments = this.args.segments || [];
 
   #newMenu;
 
@@ -58,15 +52,8 @@ export default class CrmSyncConfigurations extends Component {
     return this.pullTargets.filter((target) => !target.configured);
   }
 
-  get canDefineSegments() {
-    return this.args.segmentConfigurations?.length > 0;
-  }
-
   get rows() {
-    return [
-      ...this.records.map((record) => this.#configurationRow(record)),
-      ...this.segments.map((segment) => this.#segmentRow(segment)),
-    ];
+    return this.records.map((record) => this.#row(record));
   }
 
   get newOptions() {
@@ -86,15 +73,6 @@ export default class CrmSyncConfigurations extends Component {
           this.pullTargets.length && !this.openPullTargets.length
             ? "salesforce.guided_sync.pull.already_configured"
             : null,
-      },
-      {
-        id: "segment",
-        label: "salesforce.guided_sync.segments.add",
-        action: () => this.#startNew(this.addSegment),
-        disabled: !this.canDefineSegments,
-        title: this.canDefineSegments
-          ? null
-          : "salesforce.guided_sync.segments.requires_pull",
       },
     ];
     if (this.args.topicTargets?.length) {
@@ -118,156 +96,16 @@ export default class CrmSyncConfigurations extends Component {
   }
 
   @action
-  addSegment() {
-    this.router.transitionTo(`${CONFIGURATIONS_ROUTE}.segments.new`);
-  }
-
-  @action
   edit(row) {
-    if (row.segment) {
-      this.router.transitionTo(`${CONFIGURATIONS_ROUTE}.segments.edit`, row.id);
-    } else {
-      this.router.transitionTo(
-        `${CONFIGURATIONS_ROUTE}.${configurationPageType(row.record)}.edit`,
-        row.id
-      );
-    }
+    this.router.transitionTo(
+      `${CONFIGURATIONS_ROUTE}.${configurationPageType(row.record)}.edit`,
+      row.id
+    );
   }
 
   @action
   confirmDelete(row) {
-    if (row.segment) {
-      this.#confirmDeleteSegment(row.record);
-    } else {
-      this.#confirmDeleteConfiguration(row.record);
-    }
-  }
-
-  async #startNew(start) {
-    await this.#newMenu?.close();
-    start();
-  }
-
-  #configurationRow(record) {
-    return {
-      ...this.#providerDetails(record.provider || "salesforce"),
-      id: record.id,
-      key: `configuration-${record.id}`,
-      name: record.name,
-      record,
-      status: this.#configurationStatus(record),
-    };
-  }
-
-  #configurationStatus(record) {
-    if (record.connection_changed) {
-      return {
-        icon: "link-slash",
-        type: "danger",
-        label: i18n("salesforce.guided_sync.connection_changed_short"),
-        error: i18n("salesforce.guided_sync.connection_changed_hint"),
-      };
-    }
-    const syncedAt = record.sync_status?.last_synced_at;
-    if (syncedAt) {
-      return this.#syncedStatus(syncedAt);
-    }
-    return {
-      icon: "clock",
-      label: i18n("salesforce.guided_sync.not_synced"),
-    };
-  }
-
-  #providerDetails(provider) {
-    return {
-      providerIcon: providerIcon(provider),
-      providerLabel: providerLabel(provider),
-    };
-  }
-
-  #segmentRow(segment) {
-    const statusId = this.#segmentStatusId(segment);
-    const configuration = this.records.find(
-      (record) => String(record.id) === String(segment.configuration_id)
-    );
-    return {
-      ...this.#providerDetails(configuration?.provider),
-      id: segment.id,
-      key: `segment-${segment.id}`,
-      name: i18n("salesforce.guided_sync.segments.list_name", {
-        name: segment.name,
-      }),
-      record: segment,
-      segment: true,
-      status: this.#segmentStatus(segment, statusId),
-      statusId,
-    };
-  }
-
-  #segmentStatus(segment, statusId) {
-    switch (statusId) {
-      case "connection_changed":
-        return {
-          icon: "link-slash",
-          type: "danger",
-          label: i18n("salesforce.guided_sync.connection_changed_short"),
-          error: i18n(
-            "salesforce.guided_sync.segments.errors.connection_changed_hint"
-          ),
-        };
-      case "error":
-        return {
-          icon: "triangle-exclamation",
-          type: "danger",
-          label: i18n(
-            "salesforce.guided_sync.segments.errors.property_not_pulled_short"
-          ),
-          error: i18n(
-            "salesforce.guided_sync.segments.errors.property_not_pulled_hint",
-            {
-              property: propertyLabel(
-                segment.missing_properties[0],
-                configurationProperties(
-                  this.args.segmentProperties,
-                  segment.configuration_id
-                )
-              ),
-            }
-          ),
-        };
-      case "synced":
-        return this.#syncedStatus(segment.last_evaluated_at);
-      case "pending":
-        return {
-          icon: "clock",
-          label: i18n("salesforce.guided_sync.not_synced"),
-        };
-    }
-  }
-
-  #segmentStatusId(segment) {
-    if (segment.connection_changed) {
-      return "connection_changed";
-    }
-    if (segment.missing_properties.length) {
-      return "error";
-    }
-    return segment.last_evaluated_at ? "synced" : "pending";
-  }
-
-  #syncedStatus(time) {
-    const date = new Date(time);
-    return {
-      label: i18n("salesforce.guided_sync.synced_at", {
-        time: relativeAge(date),
-      }),
-      icon: "circle-check",
-      type: "success",
-      title: longDate(date),
-    };
-  }
-
-  #confirmDeleteConfiguration(record) {
+    const record = row.record;
     this.dialog.deleteConfirm({
       title: i18n("salesforce.guided_sync.delete_title"),
       bodyComponent: CrmDeleteSyncConfirmation,
@@ -283,9 +121,6 @@ export default class CrmSyncConfigurations extends Component {
           this.records = this.records.filter(
             (configuration) => configuration.id !== record.id
           );
-          this.segments = this.segments.filter(
-            (segment) => String(segment.configuration_id) !== String(record.id)
-          );
           this.a11y.announce(i18n("salesforce.guided_sync.deleted_message"));
         } catch (error) {
           popupAjaxError(error);
@@ -296,25 +131,40 @@ export default class CrmSyncConfigurations extends Component {
     });
   }
 
-  #confirmDeleteSegment(segment) {
-    this.dialog.deleteConfirm({
-      title: i18n("salesforce.guided_sync.segments.delete_title"),
-      message: i18n("salesforce.guided_sync.segments.delete_message", {
-        name: segment.name,
-      }),
-      confirmButtonLabel: "salesforce.guided_sync.segments.delete",
-      didConfirm: async () => {
-        try {
-          await deleteSegment(segment.id);
-          this.segments = this.segments.filter(
-            (item) => item.id !== segment.id
-          );
-          this.a11y.announce(i18n("salesforce.guided_sync.segments.deleted"));
-        } catch (error) {
-          popupAjaxError(error);
-        }
-      },
-    });
+  async #startNew(start) {
+    await this.#newMenu?.close();
+    start();
+  }
+
+  #row(record) {
+    const provider = record.provider || "salesforce";
+    return {
+      id: record.id,
+      name: record.name,
+      providerIcon: providerIcon(provider),
+      providerLabel: providerLabel(provider),
+      record,
+      status: this.#status(record),
+    };
+  }
+
+  #status(record) {
+    if (record.connection_changed) {
+      return {
+        icon: "link-slash",
+        type: "danger",
+        label: i18n("salesforce.guided_sync.connection_changed_short"),
+        error: i18n("salesforce.guided_sync.connection_changed_hint"),
+      };
+    }
+    const syncedAt = record.sync_status?.last_synced_at;
+    if (syncedAt) {
+      return syncedStatus(syncedAt);
+    }
+    return {
+      icon: "clock",
+      label: i18n("salesforce.guided_sync.not_synced"),
+    };
   }
 
   <template>
@@ -386,7 +236,7 @@ export default class CrmSyncConfigurations extends Component {
             <thead class="d-table__header">
               <tr>
                 <th class="d-table__header-cell">{{i18n
-                    "salesforce.guided_sync.configuration_name"
+                    "salesforce.guided_sync.name"
                   }}</th>
                 <th class="d-table__header-cell">{{i18n
                     "salesforce.guided_sync.status"
@@ -395,12 +245,8 @@ export default class CrmSyncConfigurations extends Component {
               </tr>
             </thead>
             <tbody class="d-table__body">
-              {{#each this.rows key="key" as |row|}}
-                <tr
-                  class="d-table__row"
-                  data-test-configuration={{unless row.segment row.id}}
-                  data-test-segment={{if row.segment row.id}}
-                >
+              {{#each this.rows key="id" as |row|}}
+                <tr class="d-table__row" data-test-configuration={{row.id}}>
                   <td class="d-table__cell --overview">
                     <div class="d-table__overview-name">
                       {{#if row.providerIcon}}
@@ -416,10 +262,7 @@ export default class CrmSyncConfigurations extends Component {
                     <div class="d-table__mobile-label">{{i18n
                         "salesforce.guided_sync.status"
                       }}</div>
-                    <div
-                      class="salesforce-configuration-table__status"
-                      data-test-segment-status={{row.statusId}}
-                    >
+                    <div class="salesforce-configuration-table__status">
                       <DPill
                         data-test-sync-status
                         title={{row.status.title}}
@@ -439,19 +282,14 @@ export default class CrmSyncConfigurations extends Component {
                     <div class="d-table__cell-actions">
                       <DButton
                         class="btn-flat btn-small"
-                        data-test-configure={{unless row.segment row.id}}
-                        data-test-configure-segment={{if row.segment row.id}}
+                        data-test-configure={{row.id}}
                         @action={{fn this.edit row}}
                         @icon="pencil"
                         @title="salesforce.guided_sync.edit"
                       />
                       <DButton
                         class="btn-flat btn-small --danger"
-                        data-test-delete-configuration={{unless
-                          row.segment
-                          row.id
-                        }}
-                        data-test-delete-segment={{if row.segment row.id}}
+                        data-test-delete-configuration={{row.id}}
                         @action={{fn this.confirmDelete row}}
                         @disabled={{eq this.deletingId row.id}}
                         @icon="trash-can"
@@ -490,24 +328,6 @@ export default class CrmSyncConfigurations extends Component {
                   @action={{fn this.add "users-pull"}}
                   @disabled={{not this.openPullTargets.length}}
                   @label="salesforce.guided_sync.pull_from_crm"
-                />
-              </:buttons>
-            </AdminSectionLandingItem>
-            <AdminSectionLandingItem
-              @descriptionLabel="salesforce.guided_sync.segments.card_description"
-              @icon="arrow-right-arrow-left"
-              @titleLabel="salesforce.guided_sync.segments.card_title"
-            >
-              <:buttons as |buttons|>
-                <buttons.Primary
-                  data-test-define-segment
-                  @action={{this.addSegment}}
-                  @disabled={{not this.canDefineSegments}}
-                  @label="salesforce.guided_sync.segments.add"
-                  @title={{unless
-                    this.canDefineSegments
-                    "salesforce.guided_sync.segments.requires_pull"
-                  }}
                 />
               </:buttons>
             </AdminSectionLandingItem>

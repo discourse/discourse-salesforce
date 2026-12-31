@@ -5,8 +5,26 @@ require_relative "salesforce_configurations"
 module PageObjects
   module Pages
     class CrmSegments < PageObjects::Pages::SalesforceConfigurations
+      def visit
+        page.visit("/admin/plugins/discourse-salesforce/segments")
+        self
+      end
+
       def define_segment
-        start_new("segment", "[data-test-define-segment]")
+        find("[data-test-define-segment], [data-test-no-segments] button").click
+        self
+      end
+
+      def has_pull_required_notice?
+        has_css?(
+          "[data-test-segments-need-pull]",
+          text: I18n.t("js.salesforce.guided_sync.segments.empty_no_pull"),
+        )
+      end
+
+      def open_data_sync
+        find("[data-test-segments-need-pull] button").click
+        self
       end
 
       def has_no_configuration_selector?
@@ -167,6 +185,10 @@ module PageObjects
       end
 
       private
+
+      def back_label
+        I18n.t("js.salesforce.guided_sync.segments.back")
+      end
 
       def pick_from_multi_select(field, text)
         find("[data-name=\"#{field}\"] .d-multi-select-trigger__expand-btn").click

@@ -32,7 +32,7 @@ if defined?(DiscourseWorkflows)
                     },
                     "record" => {
                       "type" => "object",
-                      "description" => "Properties kept by the pull configuration",
+                      "description" => "Properties kept by the pull",
                     },
                     "company" => {
                       "type" => %w[object null],

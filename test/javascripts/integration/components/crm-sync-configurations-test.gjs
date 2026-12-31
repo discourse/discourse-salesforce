@@ -540,51 +540,6 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       .hasText("Synced 2h", "says when a configuration last ran");
   });
 
-  test("names a segment's missing property", async function (assert) {
-    const segment = {
-      configuration_id: 1,
-      configuration_name: "Pull contacts",
-      conditions: {
-        all: [
-          { id: 1, object: "contact", property: "jobtitle", operator: "set" },
-        ],
-      },
-      flair_enabled: true,
-      group_id: 5,
-      group_name: "customers",
-    };
-    this.segments = [
-      {
-        ...segment,
-        id: "condition",
-        name: "Decision makers",
-        missing_properties: ["contact.jobtitle"],
-      },
-      {
-        ...segment,
-        id: "flair",
-        name: "Enterprise customers",
-        missing_properties: ["contact.plan"],
-      },
-    ];
-    this.segmentProperties = [];
-    await render(
-      <template>
-        <CrmSyncConfigurations
-          @providers={{this.providers}}
-          @segmentProperties={{this.segmentProperties}}
-          @segments={{this.segments}}
-        />
-      </template>
-    );
-    assert
-      .dom('[data-test-segment="condition"] [data-test-row-error]')
-      .hasText("jobtitle is no longer pulled.");
-    assert
-      .dom('[data-test-segment="flair"] [data-test-row-error]')
-      .hasText("plan is no longer pulled.");
-  });
-
   test("requires configured plugin credentials before opening setup", async function (assert) {
     this.noCredentials = [
       { name: "salesforce", credentials_configured: false },

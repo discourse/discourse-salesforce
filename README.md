@@ -130,7 +130,7 @@ confirming the address queues a sync for their selected groups, including manual
 
 Enable `salesforce_enabled` and opt into `enable_guided_sync_configuration` under
 Admin → Upcoming changes. Configure the existing JWT API credentials, then open
-`/admin/plugins/discourse-salesforce/configurations`.
+`/admin/plugins/discourse-salesforce/data-sync`.
 
 Choose **Send users to CRM** to create or update Salesforce leads/contacts or HubSpot contacts using
 Discourse user data. New configuration names reflect the selected group and destination object, such as
@@ -140,7 +140,7 @@ changes when editing a saved configuration; custom names stay unchanged. These c
 from Discourse to the selected CRM; they do not import CRM fields into Discourse user profiles.
 Saving validates the fields against the selected CRM and activates updates for members of any selected
 group. New configurations with existing-member sending enabled use **Save and send**; otherwise,
-the action is **Save configuration**.
+the action is **Save sync**.
 
 - Backfill queues existing group members on first activation, when enabled again, or
   when changing the selected groups. It queues one batch job per 100 eligible users. Scheduled refreshes use the same path.
@@ -196,7 +196,7 @@ Sidekiq. This is a last-error summary, not a full per-user run history. A succes
 retry for that user clears the error. Mapping changes require saving the configuration;
 queued jobs always use the latest saved mappings.
 
-The Configurations tab clears selection and returns to the list. Successful saves
+The Data sync tab clears selection and returns to the list. Successful saves
 return there with a toast. Configuration forms keep stable FormKit data to preserve focus.
 
 Use **Add field**, then choose **Static text** as a mapping source to send a constant string, such as `Discourse`

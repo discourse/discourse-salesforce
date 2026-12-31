@@ -96,9 +96,7 @@ RSpec.describe "Define CRM segments" do
   it "lets an admin define a segment, see who it matches and pick a group for it" do
     segments_page.visit.define_segment
 
-    expect(page).to have_current_path(
-      "/admin/plugins/discourse-salesforce/configurations/segments/new",
-    )
+    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/segments/new")
     expect(segments_page).to have_standalone_page
     expect(segments_page).to have_save_bar(cancel: "Cancel", save: "Create segment")
     expect(segments_page).to have_no_configuration_selector
@@ -145,7 +143,7 @@ RSpec.describe "Define CRM segments" do
     segments_page.visit.open_segment("Enterprise customers")
 
     expect(page).to have_current_path(
-      "/admin/plugins/discourse-salesforce/configurations/segments/#{segment.id}/edit",
+      "/admin/plugins/discourse-salesforce/segments/#{segment.id}/edit",
     )
     expect(segments_page).to have_standalone_page
     expect(segments_page).to have_no_save_bar
@@ -230,6 +228,18 @@ RSpec.describe "Define CRM segments" do
     segments_page.open_segment("Churn risk")
 
     expect(segments_page).to have_connection_changed_notice
+  end
+
+  it "sends an admin to data sync when there is no pull to build segments from" do
+    DiscourseCrm::SyncConfiguration.destroy_all
+
+    segments_page.visit
+
+    expect(segments_page).to have_pull_required_notice
+
+    segments_page.open_data_sync
+
+    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/data-sync")
   end
 
   it "lets an admin delete a segment from the list" do

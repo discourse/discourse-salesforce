@@ -1,13 +1,20 @@
 import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
+import { longDate, relativeAge } from "discourse/lib/formatter";
 import DiscourseRoute from "discourse/routes/discourse";
+import { i18n } from "discourse-i18n";
 
 export const CONFIGURATIONS_ROUTE =
   "adminPlugins.show.salesforce-configurations";
+export const SEGMENTS_ROUTE = "adminPlugins.show.salesforce-segments";
 
-export async function loadConfigurations() {
+export function loadConfigurations() {
+  return ajax("/salesforce/admin/guided-sync/configurations.json");
+}
+
+export async function loadSegments() {
   const [result, segments] = await Promise.all([
-    ajax("/salesforce/admin/guided-sync/configurations.json"),
+    loadConfigurations(),
     ajax("/salesforce/admin/guided-sync/segments.json"),
   ]);
   return {
@@ -16,6 +23,18 @@ export async function loadConfigurations() {
     segmentConfigurations: segments.configurations,
     segmentProperties: segments.properties,
     segmentGroups: segments.groups,
+  };
+}
+
+export function syncedStatus(time) {
+  const date = new Date(time);
+  return {
+    label: i18n("salesforce.guided_sync.synced_at", {
+      time: relativeAge(date),
+    }),
+    icon: "circle-check",
+    type: "success",
+    title: longDate(date),
   };
 }
 
@@ -48,15 +67,29 @@ export function pullTargetsWithStatus(pullTargets = [], records = []) {
 export class ConfigurationEditorRoute extends DiscourseRoute {
   @service router;
 
+  listRoute = CONFIGURATIONS_ROUTE;
+
   async model(params) {
-    const data = await loadConfigurations();
+    const data = await this.load();
     const record = credentialsConfigured(data.providers)
       ? this.recordFor(data, params)
       : null;
     if (!record) {
-      this.router.replaceWith(CONFIGURATIONS_ROUTE);
+      this.router.replaceWith(this.listRoute);
       return;
     }
     return { ...data, record };
+  }
+
+  load() {
+    return loadConfigurations();
+  }
+}
+
+export class SegmentEditorRoute extends ConfigurationEditorRoute {
+  listRoute = SEGMENTS_ROUTE;
+
+  load() {
+    return loadSegments();
   }
 }

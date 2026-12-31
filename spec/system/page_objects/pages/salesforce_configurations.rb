@@ -6,13 +6,13 @@ module PageObjects
       NEW_MENU = ".salesforce-sync-configurations__new"
 
       def visit
-        page.visit("/admin/plugins/discourse-salesforce/configurations")
+        page.visit("/admin/plugins/discourse-salesforce/data-sync")
         self
       end
 
       def visit_users_push_page_for(configuration)
         page.visit(
-          "/admin/plugins/discourse-salesforce/configurations/users-push/#{configuration.id}/edit",
+          "/admin/plugins/discourse-salesforce/data-sync/users-push/#{configuration.id}/edit",
         )
         self
       end
@@ -100,12 +100,12 @@ module PageObjects
       end
 
       def go_back
-        find(".back-button", text: "Back to configurations").click
+        find(".back-button", text: back_label).click
         self
       end
 
       def has_standalone_page?
-        has_css?(".back-button", text: "Back to configurations") &&
+        has_css?(".back-button", text: back_label) &&
           has_no_css?(".admin-plugin-config-page__top-nav-item")
       end
 
@@ -159,6 +159,12 @@ module PageObjects
       def open_configuration(name)
         find("[data-test-configuration]", text: name).find("[data-test-configure]").click
         self
+      end
+
+      private
+
+      def back_label
+        I18n.t("js.salesforce.guided_sync.back")
       end
     end
   end

@@ -539,7 +539,7 @@ module(
         .hasText("Discard changes", "offers to discard the changes");
       assert
         .dom("#crm-editor-save")
-        .hasText("Save configuration", "offers to save the changes");
+        .hasText("Save sync", "offers to save the changes");
 
       await click("#crm-editor-save");
       assert
@@ -551,7 +551,7 @@ module(
       assert
         .dom(".dialog-body")
         .includesText(
-          "Your unsaved configuration changes will be lost.",
+          "Your unsaved changes will be lost.",
           "explains what will be discarded"
         );
       await click(".dialog-footer .btn-danger");
@@ -990,7 +990,7 @@ module(
       );
       assert.dom("#crm-editor-save").hasText("Create and send");
       await click('[data-name="backfill"] input');
-      assert.dom("#crm-editor-save").hasText("Create configuration");
+      assert.dom("#crm-editor-save").hasText("Create sync");
       await click('[data-name="backfill"] input');
       assert.dom("#crm-editor-save").hasText("Create and send");
       await selectSyncGroups("unknown");

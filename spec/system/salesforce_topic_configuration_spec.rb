@@ -24,7 +24,7 @@ RSpec.describe "Salesforce topic configuration" do
           stub_request(:get, "#{api_path}/#{object}/describe").to_return(status: 404, body: "[]")
         end
         sign_in(admin)
-        visit "/admin/plugins/discourse-salesforce/configurations/#{configuration}/new"
+        visit "/admin/plugins/discourse-salesforce/data-sync/#{configuration}/new"
         editor = page.current_window
         field = configuration == "topics-push" ? "create_contact" : "backfill"
         checkbox = find(%([data-name="#{field}"] input), visible: :all)
@@ -37,7 +37,7 @@ RSpec.describe "Salesforce topic configuration" do
         setup = window_opened_by { link.click }
         within_window(editor) do
           expect(page).to have_current_path(
-            "/admin/plugins/discourse-salesforce/configurations/#{configuration}/new",
+            "/admin/plugins/discourse-salesforce/data-sync/#{configuration}/new",
           )
           expect(checkbox.checked?).to eq(!original_value)
         end
@@ -71,12 +71,12 @@ RSpec.describe "Salesforce topic configuration" do
     end
     sign_in(admin)
     configurations = PageObjects::Pages::SalesforceConfigurations.new
-    base = "/admin/plugins/discourse-salesforce/configurations"
+    base = "/admin/plugins/discourse-salesforce/data-sync"
 
     configurations.visit.start_new("posts", "[data-test-sync-posts]")
     expect(page).to have_current_path("#{base}/topics-push/new")
     expect(configurations).to have_standalone_page
-    expect(configurations).to have_save_bar(cancel: "Cancel", save: "Create configuration")
+    expect(configurations).to have_save_bar(cancel: "Cancel", save: "Create sync")
 
     configurations.cancel.open_configuration(configuration.name)
     expect(page).to have_current_path("#{base}/topics-push/#{configuration.id}/edit")

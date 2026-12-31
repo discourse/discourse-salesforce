@@ -71,7 +71,7 @@ RSpec.describe DiscourseCrm::Segment do
       [Fabricate(:sync_configuration), Fabricate(:hubspot_company_pull)].each do |other|
         segment.configuration = other
         expect(segment).to be_invalid
-        expect(segment.errors.full_messages).to eq(["Configuration must be a pull configuration"])
+        expect(segment.errors.full_messages).to eq(["Configuration must be a pull"])
       end
 
       segment.configuration = configuration

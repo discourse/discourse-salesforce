@@ -53,7 +53,7 @@ RSpec.describe DiscourseCrm::CardTemplate do
       [Fabricate(:sync_configuration), Fabricate(:hubspot_company_pull)].each do |other|
         template.configuration = other
         expect(template).to be_invalid
-        expect(template.errors.full_messages).to eq(["Configuration must be a pull configuration"])
+        expect(template.errors.full_messages).to eq(["Configuration must be a pull"])
       end
 
       template.configuration = configuration

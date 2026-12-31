@@ -18,8 +18,13 @@ export default {
       api.addAdminPluginConfigurationNav("discourse-salesforce", [
         {
           label: "salesforce.guided_sync.title",
-          description: "salesforce.guided_sync.description",
+          description: "salesforce.guided_sync.configurations_description",
           route: "adminPlugins.show.salesforce-configurations",
+        },
+        {
+          label: "salesforce.guided_sync.segments.title",
+          description: "salesforce.guided_sync.segments.list_description",
+          route: "adminPlugins.show.salesforce-segments",
         },
         {
           label: "salesforce.card_templates.nav_title",

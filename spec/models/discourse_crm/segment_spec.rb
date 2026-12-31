@@ -71,7 +71,7 @@ RSpec.describe DiscourseCrm::Segment do
       [Fabricate(:sync_configuration), Fabricate(:hubspot_company_pull)].each do |other|
         segment.configuration = other
         expect(segment).to be_invalid
-        expect(segment.errors.full_messages).to eq(["Configuration must be a pull configuration"])
+        expect(segment.errors.full_messages).to eq(["Configuration must be a pull"])
       end
 
       segment.configuration = configuration
@@ -113,7 +113,7 @@ RSpec.describe DiscourseCrm::Segment do
       segment.card_template = Fabricate(:crm_card_template, configuration: other_pull)
       expect(segment).to be_invalid
       expect(segment.errors.full_messages).to eq(
-        ["Card template must be a contact template that uses the segment’s pull configuration"],
+        ["Card template must be a contact template that uses the segment’s pull"],
       )
 
       segment.card_template = nil

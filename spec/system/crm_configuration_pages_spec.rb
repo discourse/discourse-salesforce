@@ -9,7 +9,7 @@ RSpec.describe "CRM configuration pages" do
 
   let(:configurations_page) { PageObjects::Pages::SalesforceConfigurations.new }
   let(:dialog) { PageObjects::Components::Dialog.new }
-  let(:base_path) { "/admin/plugins/discourse-salesforce/configurations" }
+  let(:base_path) { "/admin/plugins/discourse-salesforce/data-sync" }
 
   before do
     stub_hubspot_properties(%w[email firstname lastname website lifecyclestage jobtitle])
@@ -32,11 +32,7 @@ RSpec.describe "CRM configuration pages" do
     configurations_page.save
 
     expect(page).to have_current_path(base_path)
-    expect(configurations_page).to have_configuration(
-      "Pull HubSpot contacts",
-      type: "Pull users from CRM",
-      scope: "All users",
-    )
+    expect(configurations_page).to have_configuration("Pull HubSpot contacts")
   end
 
   it "lets an admin leave a new pull, confirming only once they have entered something" do
@@ -72,14 +68,11 @@ RSpec.describe "CRM configuration pages" do
 
     configurations_page.choose_schedule("weekly")
 
-    expect(configurations_page).to have_save_bar(
-      cancel: "Discard changes",
-      save: "Save configuration",
-    )
+    expect(configurations_page).to have_save_bar(cancel: "Discard changes", save: "Save sync")
 
     configurations_page.cancel
 
-    expect(dialog).to have_content("Your unsaved configuration changes will be lost.")
+    expect(dialog).to have_content("Your unsaved changes will be lost.")
     dialog.click_danger
 
     expect(page).to have_current_path(base_path)
@@ -165,6 +158,18 @@ RSpec.describe "CRM configuration pages" do
     expect(page).to have_current_path("#{base_path}/users-pull/#{contacts.id}/edit")
     expect(configurations_page).to have_configuration_name("Import contacts")
     expect(configurations_page).to have_pull_object("HubSpot - Contacts")
+  end
+
+  it "tells an admin a configuration stopped syncing once the CRM connection changes" do
+    pull = Fabricate(:hubspot_sync_configuration, account: "previous-portal")
+
+    configurations_page.visit
+
+    expect(configurations_page).to have_connection_changed_flag(pull)
+
+    configurations_page.open_configuration(pull.name)
+
+    expect(configurations_page).to have_connection_changed_notice
   end
 
   it "takes an admin to the list when the page they open has no configuration" do

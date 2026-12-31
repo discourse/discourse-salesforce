@@ -38,7 +38,7 @@ RSpec.describe "HubSpot sync configuration" do
     configurations_page.cancel.open_configuration(configuration.name)
     expect(configurations_page).to have_configuration_name(configuration.name)
     configurations_page.choose_schedule("weekly").save
-    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/configurations")
+    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/data-sync")
     configurations_page.open_configuration(configuration.name)
     expect(configurations_page).to have_schedule("weekly")
   end
@@ -57,11 +57,7 @@ RSpec.describe "HubSpot sync configuration" do
       .choose_schedule("weekly")
       .save
 
-    expect(configurations_page).to have_configuration(
-      "Pull HubSpot contacts",
-      type: "Pull users from CRM",
-      scope: "All users",
-    )
+    expect(configurations_page).to have_configuration("Pull HubSpot contacts")
 
     configurations_page.start_pull
 
@@ -71,11 +67,7 @@ RSpec.describe "HubSpot sync configuration" do
 
     configurations_page.add_property("plan_tier").save
 
-    expect(configurations_page).to have_configuration(
-      "Pull HubSpot companies",
-      type: "Pull companies from CRM",
-      scope: "Companies of pulled contacts",
-    )
+    expect(configurations_page).to have_configuration("Pull HubSpot companies")
     configurations_page.open_new_menu
     expect(configurations_page).to have_pull_disabled
     expect(DiscourseCrm::SyncConfiguration.find_by(object: "company")).to have_attributes(

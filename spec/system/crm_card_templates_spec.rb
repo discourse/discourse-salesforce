@@ -392,6 +392,6 @@ RSpec.describe "Manage CRM card templates" do
 
     templates_page.open_configurations
 
-    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/configurations")
+    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/data-sync")
   end
 end

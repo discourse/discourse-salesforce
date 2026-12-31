@@ -67,9 +67,10 @@ export default class CrmSyncActivity extends Component {
 
   configurationUrl = (attempt) =>
     getURL(
-      `/admin/plugins/discourse-salesforce/configurations/${configurationPageType(
-        { kind: attempt.configuration.kind, direction: attempt.direction }
-      )}/${attempt.configuration.id}/edit`
+      `/admin/plugins/discourse-salesforce/data-sync/${configurationPageType({
+        kind: attempt.configuration.kind,
+        direction: attempt.direction,
+      })}/${attempt.configuration.id}/edit`
     );
 
   usernames = (username) => (username ? [username] : []);
@@ -382,19 +383,13 @@ export default class CrmSyncActivity extends Component {
                 }}<DUserLink
                     @username={{attempt.username}}
                   >{{attempt.username}}</DUserLink>{{else if
-                  attempt.summary_count
-                }}
-                  {{#if attempt.configuration}}
-                    <a
-                      href={{this.configurationUrl attempt}}
-                    >{{attempt.configuration.name}}</a>
-                  {{else}}
-                    {{i18n "salesforce.activity.deleted_configuration"}}
-                  {{/if}}
-                {{else if attempt.user_id}}{{i18n
-                    "salesforce.activity.deleted_user"
-                  }}{{else}}{{i18n
-                    "salesforce.activity.configuration_wide"
+                  attempt.user_id
+                }}{{i18n "salesforce.activity.deleted_user"}}{{else if
+                  attempt.configuration
+                }}<a
+                    href={{this.configurationUrl attempt}}
+                  >{{attempt.configuration.name}}</a>{{else}}{{i18n
+                    "salesforce.activity.deleted_configuration"
                   }}{{/if}}</td>
               {{#if this.showProviderColumn}}
                 <td class="d-table__cell --detail">

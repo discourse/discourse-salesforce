@@ -49,6 +49,7 @@ export function segmentForm(segment) {
     remove_unmatched: segment.remove_unmatched,
     show_card: !!segment.card_template_id,
     card_template_id: segment.card_template_id,
+    connection_changed: segment.connection_changed,
   };
 }
 

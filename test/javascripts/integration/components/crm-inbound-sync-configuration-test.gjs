@@ -366,10 +366,7 @@ module(
       await click('[data-name="backfill"] input');
       assert
         .dom("#crm-editor-save")
-        .hasText(
-          "Create configuration",
-          "drops the pull when it is turned off"
-        );
+        .hasText("Create sync", "drops the pull when it is turned off");
       await click(".d-floating-control-bar .btn-default");
       assert
         .dom(".dialog-body")
@@ -408,7 +405,7 @@ module(
         .hasText("Discard changes", "offers to discard the changes");
       assert
         .dom("#crm-editor-save")
-        .hasText("Save configuration", "offers to save the changes");
+        .hasText("Save sync", "offers to save the changes");
       await click("#crm-editor-save");
       assert.strictEqual(closed, 1, "closes after saving");
     });

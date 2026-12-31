@@ -40,14 +40,15 @@ Discourse::Application.routes.draw do
 
   mount ::Salesforce::Engine, at: "salesforce"
 
-  get "/admin/plugins/discourse-salesforce/configurations" =>
-        "discourse_crm/sync_configuration#index",
-      :constraints => AdminConstraint.new
-  %w[users-push users-pull topics-push segments].each do |type|
-    get "/admin/plugins/discourse-salesforce/configurations/#{type}/new" =>
+  %w[data-sync segments].each do |path|
+    get "/admin/plugins/discourse-salesforce/#{path}" => "discourse_crm/sync_configuration#index",
+        :constraints => AdminConstraint.new
+  end
+  %w[data-sync/users-push data-sync/users-pull data-sync/topics-push segments].each do |path|
+    get "/admin/plugins/discourse-salesforce/#{path}/new" =>
           "discourse_crm/sync_configuration#index",
         :constraints => AdminConstraint.new
-    get "/admin/plugins/discourse-salesforce/configurations/#{type}/:id/edit" =>
+    get "/admin/plugins/discourse-salesforce/#{path}/:id/edit" =>
           "discourse_crm/sync_configuration#index",
         :constraints => AdminConstraint.new
   end

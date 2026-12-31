@@ -10,7 +10,7 @@ import {
   saveSegment,
   segmentPayload,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/crm-segments";
-import { CONFIGURATIONS_ROUTE } from "discourse/plugins/discourse-salesforce/discourse/lib/guided-sync-configurations";
+import { SEGMENTS_ROUTE } from "discourse/plugins/discourse-salesforce/discourse/lib/guided-sync-configurations";
 
 export default class CrmSegmentPage extends Component {
   @service router;
@@ -18,7 +18,7 @@ export default class CrmSegmentPage extends Component {
 
   @action
   close() {
-    return this.router.transitionTo(CONFIGURATIONS_ROUTE);
+    return this.router.transitionTo(SEGMENTS_ROUTE);
   }
 
   @action
@@ -38,10 +38,15 @@ export default class CrmSegmentPage extends Component {
 
   <template>
     <BackButton
-      @label="salesforce.guided_sync.back"
-      @route={{CONFIGURATIONS_ROUTE}}
+      @label="salesforce.guided_sync.segments.back"
+      @route={{SEGMENTS_ROUTE}}
     />
     {{#each (array @model) as |model|}}
+      {{#if model.record.connection_changed}}
+        <div class="alert alert-error" data-test-connection-changed>
+          {{i18n "salesforce.guided_sync.segments.errors.connection_changed"}}
+        </div>
+      {{/if}}
       <CrmSegmentEditor
         @configurations={{model.segmentConfigurations}}
         @groups={{model.segmentGroups}}

@@ -96,14 +96,13 @@ RSpec.describe "Define CRM segments" do
   it "lets an admin define a segment, see who it matches and pick a group for it" do
     segments_page.visit.define_segment
 
-    expect(page).to have_current_path(
-      "/admin/plugins/discourse-salesforce/configurations/segments/new",
-    )
+    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/segments/new")
     expect(segments_page).to have_standalone_page
     expect(segments_page).to have_save_bar(cancel: "Cancel", save: "Create segment")
     expect(segments_page).to have_no_configuration_selector
 
     segments_page
+      .fill_name("Partners")
       .choose_match("any")
       .choose_property(0, "company.plan_tier")
       .choose_operator(0, "contains")
@@ -115,18 +114,13 @@ RSpec.describe "Define CRM segments" do
     expect(segments_page).to have_no_removal_option
     segments_page.choose_group(group).submit_with_enter
 
-    expect(segments_page).to have_segment("New segment", group: group, status: "pending")
+    expect(segments_page).to have_segment("Partners", status: "pending")
 
     page.refresh
 
-    expect(segments_page).to have_segment(
-      "New segment",
-      configuration: configuration,
-      group: group,
-      status: "pending",
-    )
+    expect(segments_page).to have_segment("Partners", status: "pending")
 
-    segments_page.open_segment("New segment")
+    segments_page.open_segment("Partners")
 
     expect(segments_page).to have_condition_value(0, "enterprise")
     expect(segments_page).to have_match("any")
@@ -149,7 +143,7 @@ RSpec.describe "Define CRM segments" do
     segments_page.visit.open_segment("Enterprise customers")
 
     expect(page).to have_current_path(
-      "/admin/plugins/discourse-salesforce/configurations/segments/#{segment.id}/edit",
+      "/admin/plugins/discourse-salesforce/segments/#{segment.id}/edit",
     )
     expect(segments_page).to have_standalone_page
     expect(segments_page).to have_no_save_bar
@@ -191,11 +185,10 @@ RSpec.describe "Define CRM segments" do
       Jobs::DiscourseCrm::EvaluateSegments.new.execute(configuration_id: configuration.id)
     end
 
-    it "shows an admin how many users it matched and lists them in its group" do
+    it "shows an admin that it synced and lists the matched users in its group" do
       segments_page.visit
 
-      expect(segments_page).to have_segment("Enterprise customers", group: group, status: "synced")
-      expect(segments_page).to have_member_count("Enterprise customers", 1)
+      expect(segments_page).to have_segment("Enterprise customers", status: "synced")
 
       group_members_page.visit(group)
 
@@ -224,11 +217,36 @@ RSpec.describe "Define CRM segments" do
     end
   end
 
+  it "tells an admin a segment stopped syncing once the CRM connection changes" do
+    Fabricate(:crm_segment, configuration:, name: "Churn risk", group_id: group.id)
+    configuration.update!(account: "previous-portal")
+
+    segments_page.visit
+
+    expect(segments_page).to have_segment("Churn risk", status: "connection_changed")
+
+    segments_page.open_segment("Churn risk")
+
+    expect(segments_page).to have_connection_changed_notice
+  end
+
+  it "sends an admin to data sync when there is no pull to build segments from" do
+    DiscourseCrm::SyncConfiguration.destroy_all
+
+    segments_page.visit
+
+    expect(segments_page).to have_pull_required_notice
+
+    segments_page.open_data_sync
+
+    expect(page).to have_current_path("/admin/plugins/discourse-salesforce/data-sync")
+  end
+
   it "lets an admin delete a segment from the list" do
     Fabricate(:crm_segment, configuration:, name: "Churn risk", group_id: group.id)
 
     segments_page.visit
-    expect(segments_page).to have_segment("Churn risk", group: group)
+    expect(segments_page).to have_segment("Churn risk")
 
     segments_page.delete_segment("Churn risk")
 

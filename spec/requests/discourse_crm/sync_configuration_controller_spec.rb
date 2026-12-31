@@ -50,7 +50,7 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
       record = Fabricate(:sync_configuration, name: "Saved configuration")
       SiteSetting.enable_guided_sync_configuration = false
 
-      get "/admin/plugins/discourse-salesforce/configurations"
+      get "/admin/plugins/discourse-salesforce/data-sync"
       expect(response).to have_http_status(:not_found)
       get "/salesforce/admin/guided-sync/configurations.json"
       expect(response).to have_http_status(:not_found)
@@ -77,14 +77,14 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
   end
 
   describe "#index" do
-    it "renders the admin application when opening configurations directly" do
+    it "renders the admin application when opening the data sync or segments tab directly" do
       sign_in(admin)
 
-      get "/admin/plugins/discourse-salesforce/configurations"
+      get "/admin/plugins/discourse-salesforce/data-sync"
 
       expect(response).to have_http_status(:ok)
       expect(response.headers["X-Discourse-Route"]).to eq("discourse_crm/sync_configuration/index")
-      get "/admin/plugins/discourse-salesforce/configurations"
+      get "/admin/plugins/discourse-salesforce/segments"
       expect(response).to have_http_status(:ok)
       expect(response.headers["X-Discourse-Route"]).to eq("discourse_crm/sync_configuration/index")
     end
@@ -92,11 +92,11 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
     it "renders the admin application when opening a new or edit page directly" do
       sign_in(admin)
 
-      %w[users-push users-pull topics-push segments].each do |type|
-        get "/admin/plugins/discourse-salesforce/configurations/#{type}/new"
+      %w[data-sync/users-push data-sync/users-pull data-sync/topics-push segments].each do |path|
+        get "/admin/plugins/discourse-salesforce/#{path}/new"
         expect(response).to have_http_status(:ok)
 
-        get "/admin/plugins/discourse-salesforce/configurations/#{type}/1/edit"
+        get "/admin/plugins/discourse-salesforce/#{path}/1/edit"
         expect(response).to have_http_status(:ok)
       end
     end
@@ -104,10 +104,10 @@ RSpec.describe DiscourseCrm::SyncConfigurationController do
     it "rejects non-admin users" do
       sign_in(user)
 
-      get "/admin/plugins/discourse-salesforce/configurations"
+      get "/admin/plugins/discourse-salesforce/data-sync"
       expect(response).to have_http_status(:not_found)
 
-      get "/admin/plugins/discourse-salesforce/configurations/users-pull/new"
+      get "/admin/plugins/discourse-salesforce/segments/new"
       expect(response).to have_http_status(:not_found)
     end
   end

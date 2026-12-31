@@ -5,6 +5,7 @@ import { action } from "@ember/object";
 import { service } from "@ember/service";
 import AdminConfigAreaEmptyList from "discourse/admin/components/admin-config-area-empty-list";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { escapeExpression } from "discourse/lib/utilities";
 import { not } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DPageSubheader from "discourse/ui-kit/d-page-subheader";
@@ -59,7 +60,7 @@ export default class CrmSegmentList extends Component {
     this.dialog.deleteConfirm({
       title: i18n("salesforce.guided_sync.segments.delete_title"),
       message: i18n("salesforce.guided_sync.segments.delete_message", {
-        name: row.name,
+        name: escapeExpression(row.name),
       }),
       confirmButtonLabel: "salesforce.guided_sync.segments.delete",
       didConfirm: async () => {

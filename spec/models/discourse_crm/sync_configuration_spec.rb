@@ -260,7 +260,7 @@ RSpec.describe DiscourseCrm::SyncConfiguration do
       }.to raise_error(Discourse::InvalidParameters, /group_ids/)
     end
 
-    it "stores the labels of the mapped properties when saved and refreshed" do
+    it "stores the labels and types of the mapped properties when saved and refreshed" do
       stub_request(:get, hubspot_url("properties/contacts")).to_return(
         body: {
           results: [
@@ -268,10 +268,11 @@ RSpec.describe DiscourseCrm::SyncConfiguration do
               name: "lifecyclestage",
               label: "Lifecycle stage",
               type: "enumeration",
+              fieldType: "radio",
               options: [{ value: "lead", label: "Lead" }, { value: "customer", label: "Customer" }],
             },
-            { name: "jobtitle", label: "Job title", type: "string" },
-            { name: "city", label: "City", type: "string" },
+            { name: "jobtitle", label: "Job title", type: "string", fieldType: "text" },
+            { name: "city", label: "City", type: "string", fieldType: "text" },
           ],
         }.to_json,
       )
@@ -300,11 +301,13 @@ RSpec.describe DiscourseCrm::SyncConfiguration do
               "lead" => "Lead",
               "customer" => "Customer",
             },
+            "type" => "picklist",
           },
           "jobtitle" => {
             "label" => "Job title",
             "options" => {
             },
+            "type" => "text",
           },
         },
       )
@@ -313,6 +316,8 @@ RSpec.describe DiscourseCrm::SyncConfiguration do
       expect(record.value_label("contact", "lifecyclestage", "lead")).to eq("Lead")
       expect(record.value_label("contact", "lifecyclestage", "other")).to eq("other")
       expect(record.value_label("contact", "jobtitle", "CTO")).to eq("CTO")
+      expect(record.property_type("contact", "lifecyclestage")).to eq("picklist")
+      expect(record.property_type("contact", "city")).to be_nil
 
       stub_request(:get, hubspot_url("properties/contacts")).to_return(status: 500)
       record.refresh_property_metadata!
@@ -322,8 +327,8 @@ RSpec.describe DiscourseCrm::SyncConfiguration do
       stub_request(:get, hubspot_url("properties/contacts")).to_return(
         body: {
           results: [
-            { name: "lifecyclestage", label: "Stage", type: "string" },
-            { name: "jobtitle", label: "Title", type: "string" },
+            { name: "lifecyclestage", label: "Stage", type: "string", fieldType: "text" },
+            { name: "jobtitle", label: "Title", type: "number", fieldType: "number" },
           ],
         }.to_json,
       )
@@ -334,13 +339,56 @@ RSpec.describe DiscourseCrm::SyncConfiguration do
             "label" => "Stage",
             "options" => {
             },
+            "type" => "text",
           },
           "jobtitle" => {
             "label" => "Title",
             "options" => {
             },
+            "type" => "number",
           },
         },
+      )
+    end
+
+    it "stores single checkboxes as booleans and single-choice properties as picklists" do
+      stub_request(:get, hubspot_url("properties/contacts")).to_return(
+        body: {
+          results: [
+            { name: "is_champion", label: "Champion", type: "bool", fieldType: "booleancheckbox" },
+            {
+              name: "opted_in",
+              label: "Opted in",
+              type: "enumeration",
+              fieldType: "booleancheckbox",
+            },
+            { name: "plan", label: "Plan", type: "enumeration", fieldType: "select" },
+            { name: "products", label: "Products", type: "enumeration", fieldType: "checkbox" },
+            { name: "renewal", label: "Renewal", type: "datetime", fieldType: "date" },
+          ],
+        }.to_json,
+      )
+      hubspot =
+        Fabricate(
+          :hubspot_sync_configuration,
+          mappings:
+            %w[is_champion opted_in plan products renewal].each_with_index.map do |source, index|
+              { "id" => index + 1, "object" => "contact", "source" => source }
+            end,
+        )
+
+      hubspot.refresh_property_metadata!(refresh: true)
+
+      expect(
+        %w[is_champion opted_in plan products renewal].index_with do |name|
+          hubspot.property_type("contact", name)
+        end,
+      ).to eq(
+        "is_champion" => "boolean",
+        "opted_in" => "boolean",
+        "plan" => "picklist",
+        "products" => "text",
+        "renewal" => "date",
       )
     end
 
@@ -397,6 +445,16 @@ RSpec.describe DiscourseCrm::SyncConfiguration do
       expect(group.reload.users).to eq([user])
     end
 
+    it "removes its card templates with the configuration" do
+      hubspot = Fabricate(:hubspot_sync_configuration)
+      card_template = Fabricate(:crm_card_template, configuration: hubspot)
+      Fabricate(:crm_segment, configuration: hubspot, card_template:)
+
+      described_class.remove!(hubspot.id, guardian: Fabricate(:admin).guardian)
+
+      expect(DiscourseCrm::CardTemplate.where(id: card_template.id)).to be_empty
+    end
+
     it "keeps links and records when the configuration is removed" do
       hubspot = Fabricate(:hubspot_sync_configuration)
       DiscourseCrm::RecordLink.link_many!(
@@ -416,6 +474,61 @@ RSpec.describe DiscourseCrm::SyncConfiguration do
 
       expect(DiscourseCrm::RecordLink.where(user_id: user.id).pluck(:external_id)).to eq(["501"])
       expect(DiscourseCrm::Record.where(id: record.id)).to exist
+    end
+  end
+
+  context "with salesforce pulls" do
+    include_context "with salesforce spec helper"
+
+    it "stores the labels and types of the mapped fields, keeping picklists apart from other text" do
+      stub_request(:get, "#{api_path}/Contact/describe").to_return(
+        body: {
+          fields: [
+            { name: "Title", label: "Job Title", type: "string", custom: false },
+            { name: "Level__c", label: "Level", type: "picklist", custom: true },
+            { name: "Products__c", label: "Products", type: "multipicklist", custom: true },
+            { name: "Champion__c", label: "Champion", type: "boolean", custom: true },
+            { name: "Seats__c", label: "Seats", type: "double", custom: true },
+          ],
+        }.to_json,
+      )
+      pull =
+        Fabricate(
+          :salesforce_pull_configuration,
+          mappings:
+            %w[Title Level__c Products__c Champion__c Seats__c]
+              .each_with_index
+              .map do |source, index|
+              { "id" => index + 1, "object" => "Contact", "source" => source }
+            end,
+        )
+
+      pull.refresh_property_metadata!(refresh: true)
+
+      expect(pull.reload.property_metadata).to eq(
+        "Contact" => {
+          "Title" => {
+            "label" => "Job Title",
+            "type" => "text",
+          },
+          "Level__c" => {
+            "label" => "Level",
+            "type" => "picklist",
+          },
+          "Products__c" => {
+            "label" => "Products",
+            "type" => "text",
+          },
+          "Champion__c" => {
+            "label" => "Champion",
+            "type" => "boolean",
+          },
+          "Seats__c" => {
+            "label" => "Seats",
+            "type" => "number",
+          },
+        },
+      )
     end
   end
 

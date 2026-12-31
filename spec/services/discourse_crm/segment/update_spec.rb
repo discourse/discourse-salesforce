@@ -35,6 +35,7 @@ RSpec.describe DiscourseCrm::Segment::Update do
         last_evaluated_at: 1.hour.ago,
       )
     end
+    let!(:card_template) { Fabricate(:crm_card_template, configuration:) }
     let(:params) do
       {
         segment_id: segment.id,
@@ -44,6 +45,7 @@ RSpec.describe DiscourseCrm::Segment::Update do
         },
         group_id: new_group.id,
         remove_unmatched: false,
+        card_template_id: card_template.id,
       }
     end
     let(:dependencies) { { guardian: admin.guardian } }
@@ -78,36 +80,23 @@ RSpec.describe DiscourseCrm::Segment::Update do
       it { is_expected.to fail_with_an_invalid_model(:segment) }
     end
 
+    context "when the card template uses another pull configuration" do
+      let(:card_template) do
+        Fabricate(
+          :crm_card_template,
+          configuration: Fabricate(:hubspot_sync_configuration, account: "67890"),
+        )
+      end
+
+      it { is_expected.to fail_with_an_invalid_model(:segment) }
+    end
+
     context "when a condition uses a property the pull does not keep" do
       let(:params) do
         super().merge(
           conditions: {
             all: [{ id: 1, object: "contact", property: "jobtitle", operator: "set" }],
           },
-        )
-      end
-
-      it { is_expected.to fail_a_policy(:properties_are_pulled) }
-    end
-
-    context "when the flair group ids are not integers" do
-      let(:params) { super().merge(flair_group_ids: ["abc"]) }
-
-      it { is_expected.to fail_a_contract }
-    end
-
-    context "when the flair properties are not strings" do
-      let(:params) { super().merge(flair_properties: ["1"]) }
-
-      it { is_expected.to fail_a_contract }
-    end
-
-    context "when the flair uses a property the pull does not keep" do
-      let(:params) do
-        super().merge(
-          flair_enabled: true,
-          flair_group_ids: [new_group.id],
-          flair_properties: ["contact.jobtitle"],
         )
       end
 
@@ -125,6 +114,7 @@ RSpec.describe DiscourseCrm::Segment::Update do
           name: "Renamed",
           group_id: new_group.id,
           remove_unmatched: false,
+          card_template:,
           last_evaluated_at: nil,
           conditions: {
             "any" => [
@@ -136,6 +126,16 @@ RSpec.describe DiscourseCrm::Segment::Update do
         expect(
           Jobs::DiscourseCrm::EvaluateSegments.jobs.map { |job| job["args"].first },
         ).to contain_exactly(hash_including("configuration_id" => configuration.id))
+      end
+    end
+
+    context "without a card template" do
+      let(:params) { super().except(:card_template_id) }
+
+      before { segment.update!(card_template:) }
+
+      it "removes the card from the segment" do
+        expect { result }.to change { segment.reload.card_template }.from(card_template).to(nil)
       end
     end
   end

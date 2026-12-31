@@ -143,7 +143,13 @@ RSpec.shared_context "with hubspot spec helper" do
       body: {
         results:
           names.map do |name|
-            { name: name, label: name.humanize, type: "string", groupName: "#{object}information" }
+            {
+              name: name,
+              label: name.humanize,
+              type: "string",
+              fieldType: "text",
+              groupName: "#{object}information",
+            }
           end,
       }.to_json,
     )

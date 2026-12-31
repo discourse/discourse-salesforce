@@ -11,7 +11,8 @@ export default {
 
     withPluginApi((api) => {
       api.setAdminPluginIcon("discourse-salesforce", "fab-salesforce");
-      if (!guidedSyncEnabled(container.lookup("service:site-settings"))) {
+      const siteSettings = container.lookup("service:site-settings");
+      if (!guidedSyncEnabled(siteSettings)) {
         return;
       }
       api.addAdminPluginConfigurationNav("discourse-salesforce", [
@@ -24,6 +25,10 @@ export default {
           label: "salesforce.guided_sync.segments.title",
           description: "salesforce.guided_sync.segments.list_description",
           route: "adminPlugins.show.salesforce-segments",
+        },
+        {
+          label: "salesforce.card_templates.nav_title",
+          route: "adminPlugins.show.crm-card-templates",
         },
         {
           label: "admin.plugins.change_settings_short",

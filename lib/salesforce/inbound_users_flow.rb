@@ -40,8 +40,15 @@ module ::Salesforce
     def self.property_metadata(object, names, refresh: false)
       pull_fields(object, refresh:)
         .select { |field| names.include?(field[:name]) }
-        .to_h { |field| [field[:name], { "label" => field[:label] }] }
+        .to_h do |field|
+          [field[:name], { "label" => field[:label], "type" => property_type(field) }]
+        end
     end
+
+    def self.property_type(field)
+      field[:type] == "picklist" ? "picklist" : field[:source_type]
+    end
+    private_class_method :property_type
 
     # The Salesforce fields a mapping source reads.
     def self.source_fields(source)

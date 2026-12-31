@@ -48,6 +48,7 @@ export default class CrmSegmentPage extends Component {
         </div>
       {{/if}}
       <CrmSegmentEditor
+        @cardTemplates={{model.segmentCardTemplates}}
         @configurations={{model.segmentConfigurations}}
         @groups={{model.segmentGroups}}
         @properties={{model.segmentProperties}}

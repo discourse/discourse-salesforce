@@ -6,6 +6,14 @@ module ::Salesforce
       "salesforce"
     end
 
+    def self.icon
+      "fab-salesforce"
+    end
+
+    def self.record_url(record)
+      "#{record.account.chomp("/")}/#{record.external_id}"
+    end
+
     def self.failure_reason_class
       FailureReason
     end

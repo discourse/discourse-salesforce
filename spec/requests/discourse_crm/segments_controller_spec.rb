@@ -36,11 +36,13 @@ RSpec.describe DiscourseCrm::SegmentsController do
             "label" => "Job title",
             "options" => {
             },
+            "type" => "text",
           },
         },
       },
     )
   end
+  let!(:card_template) { Fabricate(:crm_card_template, configuration:) }
 
   before do
     stub_hubspot_properties(%w[jobtitle])
@@ -49,8 +51,15 @@ RSpec.describe DiscourseCrm::SegmentsController do
   end
 
   describe "#index" do
-    it "lists segments with their state, the pull configurations, their properties and the syncable groups" do
-      segment = Fabricate(:crm_segment, configuration:, group_id: group.id, remove_unmatched: true)
+    it "lists segments with their state, the card templates, the pull configurations, their properties and the syncable groups" do
+      segment =
+        Fabricate(
+          :crm_segment,
+          configuration:,
+          group_id: group.id,
+          remove_unmatched: true,
+          card_template:,
+        )
       segment.members.create!(user:)
 
       get "/salesforce/admin/guided-sync/segments.json"
@@ -67,14 +76,25 @@ RSpec.describe DiscourseCrm::SegmentsController do
             "group_id" => group.id,
             "group_name" => "enterprise",
             "remove_unmatched" => true,
-            "flair_enabled" => false,
-            "flair_text_property" => nil,
-            "flair_properties" => [],
-            "flair_group_ids" => [],
+            "card_template_id" => card_template.id,
             "member_count" => 1,
             "last_evaluated_at" => nil,
             "connection_changed" => false,
             "missing_properties" => [],
+          },
+        ],
+      )
+      expect(
+        response.parsed_body["card_templates"].map do |listed|
+          listed.slice("id", "name", "configuration_id", "segment_count")
+        end,
+      ).to eq(
+        [
+          {
+            "id" => card_template.id,
+            "name" => "Enterprise card",
+            "configuration_id" => configuration.id,
+            "segment_count" => 1,
           },
         ],
       )
@@ -89,6 +109,7 @@ RSpec.describe DiscourseCrm::SegmentsController do
             "object" => "contact",
             "name" => "jobtitle",
             "label" => "Job title",
+            "type" => "text",
           },
           {
             "id" => "company.plan_tier",
@@ -96,21 +117,12 @@ RSpec.describe DiscourseCrm::SegmentsController do
             "object" => "company",
             "name" => "plan_tier",
             "label" => "plan_tier",
+            "type" => nil,
           },
         ],
       )
-      expect(response.parsed_body["groups"]).to include(
-        { "id" => group.id, "name" => "enterprise", "user_count" => 0, "automatic" => false },
-        {
-          "id" => Group::AUTO_GROUPS[:admins],
-          "name" => "admins",
-          "user_count" => 1,
-          "automatic" => true,
-        },
-      )
-      expect(response.parsed_body["groups"].map { |item| item["id"] }).not_to include(
-        Group::AUTO_GROUPS[:everyone],
-        Group::AUTO_GROUPS[:anonymous_users],
+      expect(response.parsed_body["groups"]).to eq(
+        [{ "id" => group.id, "name" => "enterprise", "user_count" => 0 }],
       )
       expect(a_request(:get, hubspot_url("properties/contacts"))).not_to have_been_made
     end
@@ -209,10 +221,7 @@ RSpec.describe DiscourseCrm::SegmentsController do
              conditions:,
              group_id: group.id,
              remove_unmatched: true,
-             flair_enabled: true,
-             flair_text_property: "company.plan_tier",
-             flair_properties: %w[contact.jobtitle company.plan_tier],
-             flair_group_ids: [group.id, Group::AUTO_GROUPS[:admins]],
+             card_template_id: card_template.id,
            },
            as: :json
 
@@ -221,10 +230,7 @@ RSpec.describe DiscourseCrm::SegmentsController do
         "name" => "Enterprise",
         "group_name" => "enterprise",
         "remove_unmatched" => true,
-        "flair_enabled" => true,
-        "flair_text_property" => "company.plan_tier",
-        "flair_properties" => %w[contact.jobtitle company.plan_tier],
-        "flair_group_ids" => [group.id, Group::AUTO_GROUPS[:admins]],
+        "card_template_id" => card_template.id,
         "member_count" => 0,
         "missing_properties" => [],
       )

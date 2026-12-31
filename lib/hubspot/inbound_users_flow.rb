@@ -74,9 +74,23 @@ module ::Hubspot
       pull_fields(object, refresh:)
         .select { |property| names.include?(property[:name]) }
         .to_h do |property|
-          [property[:name], { "label" => property[:label], "options" => property[:options] }]
+          [
+            property[:name],
+            {
+              "label" => property[:label],
+              "options" => property[:options],
+              "type" => property_type(property),
+            },
+          ]
         end
     end
+
+    def self.property_type(property)
+      return "boolean" if property[:field_type] == "booleancheckbox"
+      return "picklist" if property[:type] == "enumeration" && property[:field_type] != "checkbox"
+      property[:source_type]
+    end
+    private_class_method :property_type
 
     def self.configuration_job
       Jobs::Hubspot::SyncConfiguration

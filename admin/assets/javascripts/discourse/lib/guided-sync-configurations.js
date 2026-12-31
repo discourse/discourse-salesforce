@@ -23,6 +23,7 @@ export async function loadSegments() {
     segmentConfigurations: segments.configurations,
     segmentProperties: segments.properties,
     segmentGroups: segments.groups,
+    segmentCardTemplates: segments.card_templates,
   };
 }
 

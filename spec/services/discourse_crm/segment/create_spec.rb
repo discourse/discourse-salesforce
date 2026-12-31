@@ -24,6 +24,7 @@ RSpec.describe DiscourseCrm::Segment::Create do
         mappings: [{ "id" => 1, "object" => "company", "source" => "plan_tier" }],
       )
     end
+    let!(:card_template) { Fabricate(:crm_card_template, configuration:) }
     let(:params) do
       {
         configuration_id: configuration.id,
@@ -41,10 +42,7 @@ RSpec.describe DiscourseCrm::Segment::Create do
         },
         group_id: group.id,
         remove_unmatched: true,
-        flair_enabled: true,
-        flair_text_property: "company.plan_tier",
-        flair_properties: ["company.plan_tier"],
-        flair_group_ids: [group.id],
+        card_template_id: card_template.id,
       }
     end
     let(:dependencies) { { guardian: admin.guardian } }
@@ -87,36 +85,23 @@ RSpec.describe DiscourseCrm::Segment::Create do
       it { is_expected.to fail_with_an_invalid_model(:segment) }
     end
 
+    context "when the card template uses another pull configuration" do
+      let(:card_template) do
+        Fabricate(
+          :crm_card_template,
+          configuration: Fabricate(:hubspot_sync_configuration, account: "67890"),
+        )
+      end
+
+      it { is_expected.to fail_with_an_invalid_model(:segment) }
+    end
+
     context "when a condition uses a property the pull does not keep" do
       let(:params) do
         super().merge(
           conditions: {
             all: [{ id: 1, object: "contact", property: "jobtitle", operator: "set" }],
           },
-        )
-      end
-
-      it { is_expected.to fail_a_policy(:properties_are_pulled) }
-    end
-
-    context "when the flair group ids are not integers" do
-      let(:params) { super().merge(flair_group_ids: ["abc"]) }
-
-      it { is_expected.to fail_a_contract }
-    end
-
-    context "when the flair properties are not strings" do
-      let(:params) { super().merge(flair_properties: ["1"]) }
-
-      it { is_expected.to fail_a_contract }
-    end
-
-    context "when the flair uses a property the pull does not keep" do
-      let(:params) do
-        super().merge(
-          flair_enabled: true,
-          flair_group_ids: [group.id],
-          flair_properties: ["contact.jobtitle"],
         )
       end
 
@@ -133,10 +118,7 @@ RSpec.describe DiscourseCrm::Segment::Create do
           name: "Enterprise customers",
           group_id: group.id,
           remove_unmatched: true,
-          flair_enabled: true,
-          flair_text_property: "company.plan_tier",
-          flair_properties: ["company.plan_tier"],
-          flair_group_ids: [group.id],
+          card_template:,
           conditions: {
             "all" => [
               {
@@ -155,16 +137,11 @@ RSpec.describe DiscourseCrm::Segment::Create do
       end
     end
 
-    context "when the flair is off" do
-      let(:params) { super().merge(flair_enabled: false) }
+    context "without a card template" do
+      let(:params) { super().except(:card_template_id) }
 
-      it "stores no flair text or tooltip properties" do
-        expect(result[:segment]).to have_attributes(
-          flair_enabled: false,
-          flair_text_property: nil,
-          flair_properties: [],
-          flair_group_ids: [group.id],
-        )
+      it "creates the segment without a card" do
+        expect(result[:segment]).to have_attributes(persisted?: true, card_template: nil)
       end
     end
   end

@@ -23,7 +23,13 @@ module DiscourseCrm
           .order(:id)
       tag_names = Tag.where(id: records.flat_map(&:tag_ids).uniq).pluck(:id, :name).to_h
       render json: {
-               configurations: serialize_data(records, SyncConfigurationSerializer, tag_names:),
+               configurations:
+                 serialize_data(
+                   records,
+                   SyncConfigurationSerializer,
+                   tag_names:,
+                   card_template_counts: CardTemplate.group(:configuration_id).count,
+                 ),
                providers: SyncConfiguration.available_providers,
                targets: SyncConfiguration.available_targets(kind: "users"),
                topic_targets: SyncConfiguration.available_targets(kind: "topics"),

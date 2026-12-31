@@ -128,3 +128,65 @@ Fabricator(:crm_record, class_name: DiscourseCrm::Record) do
   external_id { sequence(:external_id) { |i| "contact-#{i}" } }
   data { { "lifecyclestage" => "customer" } }
 end
+
+Fabricator(:crm_card_template, class_name: DiscourseCrm::CardTemplate) { name "Enterprise card" }
+
+Fabricator(:crm_record_link, class_name: DiscourseCrm::RecordLink) do
+  provider "hubspot"
+  account { SiteSetting.hubspot_portal_id }
+  object "contact"
+  direction "inbound"
+end
+
+Fabricator(:hubspot_card_pull, from: :hubspot_sync_configuration) do
+  mappings do
+    [
+      { "id" => 1, "object" => "contact", "source" => "lifecyclestage" },
+      { "id" => 2, "object" => "contact", "source" => "jobtitle" },
+      { "id" => 3, "object" => "contact", "source" => "is_champion" },
+      { "id" => 4, "object" => "company", "source" => "name" },
+      { "id" => 5, "object" => "company", "source" => "plan_tier" },
+    ]
+  end
+  property_metadata do
+    {
+      "contact" => {
+        "lifecyclestage" => {
+          "label" => "Lifecycle stage",
+          "options" => {
+            "lead" => "Lead",
+            "customer" => "Customer",
+          },
+          "type" => "picklist",
+        },
+        "jobtitle" => {
+          "label" => "Job title",
+          "options" => {
+          },
+          "type" => "text",
+        },
+        "is_champion" => {
+          "label" => "Champion",
+          "options" => {
+          },
+          "type" => "boolean",
+        },
+      },
+      "company" => {
+        "name" => {
+          "label" => "Company name",
+          "options" => {
+          },
+          "type" => "text",
+        },
+        "plan_tier" => {
+          "label" => "Plan tier",
+          "options" => {
+            "enterprise" => "Enterprise",
+          },
+          "type" => "picklist",
+        },
+      },
+    }
+  end
+end

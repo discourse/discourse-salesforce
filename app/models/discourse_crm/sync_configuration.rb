@@ -29,6 +29,10 @@ module DiscourseCrm
              class_name: "DiscourseCrm::Segment",
              foreign_key: :configuration_id,
              dependent: :destroy
+    has_many :card_templates,
+             class_name: "DiscourseCrm::CardTemplate",
+             foreign_key: :configuration_id,
+             dependent: :destroy
 
     # Serialize dependent deletion with workers inserting sync states.
     before_destroy(prepend: true) { self.class.where(id: id).lock.pick(:id) }
@@ -84,6 +88,15 @@ module DiscourseCrm
 
     def self.enabled?
       enabled_providers.any?
+    end
+
+    def self.user_pull_choices
+      pulls = active.user_pulls.order(:id).to_a
+      {
+        configurations:
+          pulls.map { |pull| { id: pull.id, name: pull.name, provider: pull.provider } },
+        properties: pulls.flat_map(&:property_choices),
+      }
     end
 
     def self.active
@@ -532,6 +545,24 @@ module DiscourseCrm
 
     def value_label(object, name, value)
       property_metadata.dig(object, name, "options", value.to_s).presence || value
+    end
+
+    def property_type(object, name)
+      property_metadata.dig(object, name, "type")
+    end
+
+    def property_choices
+      pulled_properties.map do |property|
+        object, name = property.values_at(:object, :name)
+        {
+          id: "#{object}.#{name}",
+          configuration_id: id,
+          object:,
+          name:,
+          label: property_label(object, name),
+          type: property_type(object, name),
+        }
+      end
     end
 
     def record_link_for(user_id)

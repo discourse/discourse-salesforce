@@ -14,7 +14,7 @@ RSpec.describe "Define CRM segments" do
   let(:segments_page) { PageObjects::Pages::CrmSegments.new }
   let(:group_members_page) { PageObjects::Pages::GroupMembers.new }
   let(:topic_page) { PageObjects::Pages::Topic.new }
-  let(:flair) { PageObjects::Components::CrmFlair.new(enterprise_post) }
+  let(:badge) { PageObjects::Components::CrmBadge.new(enterprise_post) }
   let(:admins) { Group.find(Group::AUTO_GROUPS[:admins]) }
 
   let!(:configuration) do
@@ -136,7 +136,15 @@ RSpec.describe "Define CRM segments" do
     expect(page).to have_select("configuration_id", options: [configuration.name, salesforce.name])
   end
 
-  it "lets an admin edit a segment's removal and flair settings" do
+  it "lets an admin edit a segment's removal setting and pick its card template" do
+    template =
+      Fabricate(
+        :crm_card_template,
+        configuration:,
+        name: "Customer card",
+        badge_property: "company.plan_tier",
+        heading_property: "contact.jobtitle",
+      )
     segment =
       Fabricate(:crm_segment, configuration:, name: "Enterprise customers", group_id: group.id)
 
@@ -148,13 +156,18 @@ RSpec.describe "Define CRM segments" do
     expect(segments_page).to have_standalone_page
     expect(segments_page).to have_no_save_bar
 
-    segments_page
-      .enable_removal
-      .enable_flair
-      .choose_flair_text("company.plan_tier")
-      .choose_flair_property("Job title")
-      .choose_flair_group(admins)
-    expect(segments_page).to have_flair_preview("Plan tier")
+    segments_page.enable_removal.enable_card
+    expect(segments_page).to have_card_template_choices(template)
+    expect(segments_page).to have_manage_templates_link
+
+    segments_page.save
+    expect(segments_page).to have_error("Choose a contact template or turn off the badge and card.")
+
+    segments_page.choose_card_template(template)
+    expect(segments_page.card_preview).to have_sample(enterprise_user)
+    expect(segments_page.card_preview).to have_badge("Enterprise")
+    expect(segments_page.card_preview.card).to have_heading("CTO")
+    expect(segments_page.card_preview.card).to have_no_details_button
 
     segments_page.save
 
@@ -164,10 +177,8 @@ RSpec.describe "Define CRM segments" do
     segments_page.open_segment("Enterprise customers")
 
     expect(segments_page).to have_removal_enabled
-    expect(segments_page).to have_flair_enabled
-    expect(segments_page).to have_flair_text("company.plan_tier")
-    expect(segments_page).to have_flair_property("Job title")
-    expect(segments_page).to have_flair_group(admins)
+    expect(segments_page).to have_card_enabled
+    expect(segments_page).to have_card_template(template)
   end
 
   context "when a segment has been evaluated" do
@@ -177,10 +188,23 @@ RSpec.describe "Define CRM segments" do
         configuration:,
         name: "Enterprise customers",
         group_id: group.id,
-        flair_enabled: true,
-        flair_text_property: "company.plan_tier",
-        flair_properties: %w[contact.jobtitle],
-        flair_group_ids: [admins.id],
+        card_template:
+          Fabricate(
+            :crm_card_template,
+            configuration:,
+            badge_property: "company.plan_tier",
+            details: [{ "property" => "contact.jobtitle", "label" => "" }],
+            sections: [
+              {
+                "title" => "Account",
+                "fields" => [
+                  { "property" => "company.plan_tier" },
+                  { "property" => "contact.jobtitle" },
+                ],
+              },
+            ],
+            group_ids: [admins.id],
+          ),
       )
       Jobs::DiscourseCrm::EvaluateSegments.new.execute(configuration_id: configuration.id)
     end
@@ -196,24 +220,71 @@ RSpec.describe "Define CRM segments" do
       expect(group_members_page).to have_no_member(business_user)
     end
 
-    it "shows its flair on a member's posts only to the groups allowed to see it" do
+    it "shows its badge and card on a member's posts only to the groups allowed to see them" do
       topic_page.visit_topic(enterprise_post.topic)
 
-      expect(flair).to have_text("Enterprise")
+      expect(badge).to have_text("Enterprise")
 
-      flair.hover
+      badge.hover
 
-      expect(flair).to have_property("Job title", "CTO")
-      expect(flair).to have_crm_link(
+      expect(badge.card).to have_detail("Job title", "CTO")
+      expect(badge.card).to have_crm_link(
         "Open in HubSpot",
         "https://app.hubspot.com/contacts/12345/record/0-1/500",
       )
+      expect(badge.card).to have_details_button
+
+      badge.close_card
+
+      expect(badge).to have_no_card
+
+      badge.press(:enter)
+
+      expect(badge.card).to have_detail("Job title", "CTO")
+
+      badge.close_card
+
+      expect(badge).to have_no_card
+      expect(badge).to have_focus
 
       sign_in(business_user)
       topic_page.visit_topic(enterprise_post.topic)
 
       expect(topic_page).to have_post_number(enterprise_post.post_number)
-      expect(flair).to have_no_flair
+      expect(badge).to have_no_badge
+    end
+
+    it "opens the member's full details from the card with the sections of the template" do
+      DiscourseCrm::Record.where(external_id: "500").update_all(pulled_at: 2.hours.ago)
+      topic_page.visit_topic(enterprise_post.topic)
+
+      badge.hover.card.view_details
+
+      expect(badge).to have_no_card
+      expect(badge.panel.details).to have_section(
+        "Account",
+        "Plan tier" => "Enterprise",
+        "Job title" => "CTO",
+      )
+      expect(badge.panel).to have_synced("Synced 2 hours ago")
+      expect(badge.panel).to have_crm_link(
+        "Open in HubSpot",
+        "https://app.hubspot.com/contacts/12345/record/0-1/500",
+      )
+
+      badge.panel.close
+
+      expect(badge.panel).to be_closed
+    end
+
+    it "leaves the full details button out of the card for a template without sections" do
+      DiscourseCrm::CardTemplate.update_all(sections: [])
+      topic_page.visit_topic(enterprise_post.topic)
+
+      badge.hover
+
+      expect(badge.card).to have_detail("Job title", "CTO")
+      expect(badge.card).to have_no_details_button
     end
   end
 
@@ -243,13 +314,16 @@ RSpec.describe "Define CRM segments" do
   end
 
   it "lets an admin delete a segment from the list" do
-    Fabricate(:crm_segment, configuration:, name: "Churn risk", group_id: group.id)
+    Fabricate(:crm_segment, configuration:, name: "Churn <b>risk</b>", group_id: group.id)
 
     segments_page.visit
-    expect(segments_page).to have_segment("Churn risk")
+    expect(segments_page).to have_segment("Churn <b>risk</b>")
 
-    segments_page.delete_segment("Churn risk")
+    segments_page.delete_segment("Churn <b>risk</b>")
+    expect(segments_page).to have_delete_prompt("Churn <b>risk</b> will be removed.")
 
-    expect(segments_page).to have_no_segment("Churn risk")
+    segments_page.confirm_delete
+
+    expect(segments_page).to have_no_segment("Churn <b>risk</b>")
   end
 end

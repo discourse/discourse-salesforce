@@ -11,6 +11,13 @@ export default <template>
         }}</p>
     {{/if}}
 
+    {{#if @model.card_template_count}}
+      <p>{{i18n
+          "salesforce.guided_sync.delete_card_templates"
+          count=@model.card_template_count
+        }}</p>
+    {{/if}}
+
     <p>{{i18n "salesforce.guided_sync.delete_scope"}}</p>
   </div>
 </template>

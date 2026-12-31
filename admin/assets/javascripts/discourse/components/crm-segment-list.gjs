@@ -19,6 +19,7 @@ import {
 import {
   CONFIGURATIONS_ROUTE,
   SEGMENTS_ROUTE,
+  showProviderIcons,
   syncedStatus,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/guided-sync-configurations";
 import {
@@ -40,7 +41,12 @@ export default class CrmSegmentList extends Component {
   }
 
   get rows() {
-    return this.#segments.value.map((segment) => this.#row(segment));
+    const segments = this.#segments.value;
+    const providers = segments.map((segment) => this.#provider(segment));
+    const showIcons = showProviderIcons(this.args.providers, providers);
+    return segments.map((segment, index) =>
+      this.#row(segment, providers[index], showIcons)
+    );
   }
 
   @action
@@ -70,17 +76,20 @@ export default class CrmSegmentList extends Component {
     });
   }
 
-  #row(segment) {
-    const statusId = this.#statusId(segment);
-    const pull = this.args.configurations?.find(
+  #provider(segment) {
+    return this.args.configurations?.find(
       (configuration) =>
         String(configuration.id) === String(segment.configuration_id)
-    );
+    )?.provider;
+  }
+
+  #row(segment, provider, showIcon) {
+    const statusId = this.#statusId(segment);
     return {
       id: segment.id,
       name: segment.name,
-      providerIcon: providerIcon(pull?.provider),
-      providerLabel: providerLabel(pull?.provider),
+      providerIcon: showIcon ? providerIcon(provider) : null,
+      providerLabel: providerLabel(provider),
       status: this.#status(segment, statusId),
       statusId,
     };

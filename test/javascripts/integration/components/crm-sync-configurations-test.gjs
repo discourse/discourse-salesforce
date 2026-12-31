@@ -540,6 +540,48 @@ module("Integration | Component | CrmSyncConfigurations", function (hooks) {
       .hasText("Synced 2h", "says when a configuration last ran");
   });
 
+  test("shows CRM logos only when rows can belong to different CRMs", async function (assert) {
+    this.salesforceOnly = [
+      { ...createSyncConfiguration(), id: "lead", name: "Lead sync" },
+    ];
+    await render(
+      <template>
+        <CrmSyncConfigurations
+          @targets={{this.targets}}
+          @providers={{this.providers}}
+          @records={{this.salesforceOnly}}
+        />
+      </template>
+    );
+    assert
+      .dom('[data-test-configuration="lead"] .d-icon-fab-salesforce')
+      .doesNotExist("hides the logo when the only CRM owns every sync");
+
+    this.withLeftover = [
+      ...this.salesforceOnly,
+      {
+        ...createPullConfiguration({ provider: "hubspot", object: "contact" }),
+        id: "hubspot",
+        name: "Pull HubSpot contacts",
+      },
+    ];
+    await render(
+      <template>
+        <CrmSyncConfigurations
+          @targets={{this.targets}}
+          @providers={{this.providers}}
+          @records={{this.withLeftover}}
+        />
+      </template>
+    );
+    assert
+      .dom('[data-test-configuration="lead"] .d-icon-fab-salesforce')
+      .exists("shows the logo once a sync belongs to another CRM");
+    assert
+      .dom('[data-test-configuration="hubspot"] .d-icon-fab-hubspot')
+      .exists("shows the other CRM's logo too");
+  });
+
   test("requires configured plugin credentials before opening setup", async function (assert) {
     this.noCredentials = [
       { name: "salesforce", credentials_configured: false },

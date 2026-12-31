@@ -45,6 +45,13 @@ export function configurationPageType({ kind, direction }) {
   return direction === "inbound" ? "users-pull" : "users-push";
 }
 
+export function showProviderIcons(providers = [], rowProviders = []) {
+  return (
+    providers.length !== 1 ||
+    rowProviders.some((provider) => provider !== providers[0].name)
+  );
+}
+
 export function credentialsConfigured(providers = []) {
   return providers.some((provider) => provider.credentials_configured);
 }

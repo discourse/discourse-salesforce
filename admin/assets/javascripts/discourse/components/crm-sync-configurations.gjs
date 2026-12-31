@@ -22,6 +22,7 @@ import {
   CONFIGURATIONS_ROUTE,
   credentialsConfigured,
   pullTargetsWithStatus,
+  showProviderIcons,
   syncedStatus,
 } from "discourse/plugins/discourse-salesforce/discourse/lib/guided-sync-configurations";
 import {
@@ -53,7 +54,13 @@ export default class CrmSyncConfigurations extends Component {
   }
 
   get rows() {
-    return this.records.map((record) => this.#row(record));
+    const providers = this.records.map(
+      (record) => record.provider || "salesforce"
+    );
+    const showIcons = showProviderIcons(this.args.providers, providers);
+    return this.records.map((record, index) =>
+      this.#row(record, providers[index], showIcons)
+    );
   }
 
   get newOptions() {
@@ -136,12 +143,11 @@ export default class CrmSyncConfigurations extends Component {
     start();
   }
 
-  #row(record) {
-    const provider = record.provider || "salesforce";
+  #row(record, provider, showIcon) {
     return {
       id: record.id,
       name: record.name,
-      providerIcon: providerIcon(provider),
+      providerIcon: showIcon ? providerIcon(provider) : null,
       providerLabel: providerLabel(provider),
       record,
       status: this.#status(record),

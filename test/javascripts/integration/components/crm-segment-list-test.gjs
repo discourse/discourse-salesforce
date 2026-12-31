@@ -73,6 +73,42 @@ module("Integration | Component | CrmSegmentList", function (hooks) {
       .isNotDisabled("offers to define another segment");
   });
 
+  test("shows CRM logos only when segments can belong to different CRMs", async function (assert) {
+    this.segments = [{ ...this.segment, id: "hubspot", name: "Customers" }];
+    this.hubspotOnly = [{ name: "hubspot", credentials_configured: true }];
+    this.bothProviders = [
+      ...this.hubspotOnly,
+      { name: "salesforce", credentials_configured: true },
+    ];
+    await render(
+      <template>
+        <CrmSegmentList
+          @configurations={{this.configurations}}
+          @providers={{this.hubspotOnly}}
+          @segmentConfigurations={{this.pulls}}
+          @segments={{this.segments}}
+        />
+      </template>
+    );
+    assert
+      .dom(`${row("hubspot")} .d-icon-fab-hubspot`)
+      .doesNotExist("hides the logo when the only CRM owns every segment");
+
+    await render(
+      <template>
+        <CrmSegmentList
+          @configurations={{this.configurations}}
+          @providers={{this.bothProviders}}
+          @segmentConfigurations={{this.pulls}}
+          @segments={{this.segments}}
+        />
+      </template>
+    );
+    assert
+      .dom(`${row("hubspot")} .d-icon-fab-hubspot`)
+      .exists("shows the logo when a second CRM is set up");
+  });
+
   test("names a segment's missing property", async function (assert) {
     this.segments = [
       {

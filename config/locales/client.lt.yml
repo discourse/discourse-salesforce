@@ -35,11 +35,12 @@ lt:
         objects:
           contact: "Susisiekite"
       guided_sync:
-        configuration_type: "Tipas"
+        name: "Vardas"
+        status: "Statusas"
         pull:
           destination_groups:
             custom: "Vartotojo laukai"
-        scope: "Apimtis"
+        cancel_title: "Atmesti pakeitimus?"
         discard_changes: "Atmesti pakeitimus"
         discard_new: "Atmesti"
         keep_editing: "Tęskite redagavimą"
@@ -47,19 +48,13 @@ lt:
         edit: "Redaguoti"
         delete: "Pašalinti"
         segments:
+          name: "Vardas"
           conditions: "Sąlygos"
           value: "Reikšmė"
           objects:
             contact: "Susisiekite"
           preview_label: "Peržiūrėti"
           group: "Grupė"
-          no_group: "Nėra"
-          member_count:
-            one: "%{count} narys"
-            few: "%{count} nariai"
-            many: "%{count} narių"
-            other: "%{count} narių"
-        save_changes: "Išsaugoti konfigūraciją"
         email: "E. paštas"
         custom_field: "Pasirinktinis"
         overwrite: "Discourse"

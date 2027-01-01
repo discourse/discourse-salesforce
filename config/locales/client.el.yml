@@ -36,12 +36,12 @@ el:
         objects:
           contact: "Επικοινωνία"
       guided_sync:
-        all_users: "Όλοι οι χρήστες"
-        configuration_type: "Τύπος"
+        name: "Όνομα"
+        status: "Κατάσταση"
         pull:
           destination_groups:
             custom: "Πεδία χρήστη"
-        scope: "Πεδίο εφαρμογής"
+        cancel_title: "Απόρριψη αλλαγών?"
         discard_changes: "Απόρριψη αλλαγών"
         discard_new: "Απόρριψη"
         keep_editing: "Συνέχιση επεξεργασίας"
@@ -49,6 +49,7 @@ el:
         edit: "Επεξεργασία"
         delete: "Σβήσιμο"
         segments:
+          name: "Όνομα"
           conditions: "Συνθήκες"
           value: "Τιμή"
           choose_group: "Επιλέξτε μια ομάδα"
@@ -56,7 +57,6 @@ el:
             contact: "Επικοινωνία"
           preview_label: "Προεπισκόπηση"
           group: "Ομάδα"
-          no_group: "Κανένα"
         email: "Email"
         custom_field: "Προσαρμοσμένο"
         overwrite: "Discourse"

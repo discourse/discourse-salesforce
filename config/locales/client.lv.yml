@@ -26,16 +26,17 @@ lv:
           failed: "Neizdevies"
           skipped: "Izlaists"
       guided_sync:
-        configuration_type: "Tips"
+        name: "Vārds"
+        status: "Statuss"
         discard_new: "Izmest"
         new: "jauns"
         edit: "Rediģēt"
         delete: "Dzēst"
         segments:
+          name: "Vārds"
           value: "Vērtība"
           preview_label: "Priekšskatījums"
           group: "Grupa"
-          no_group: "Nav"
         email: "E-pasts"
         overwrite: "Discourse"
         source_groups:

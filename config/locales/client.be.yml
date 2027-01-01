@@ -28,17 +28,18 @@ be:
         objects:
           contact: "кантакт"
       guided_sync:
-        configuration_type: "Тып"
+        name: "імя"
+        status: "Статус"
         new: "Новае"
         edit: "рэдагаваць"
         delete: "выдаляць"
         segments:
+          name: "імя"
           value: "Значэнне"
           objects:
             contact: "кантакт"
           preview_label: "Перадпрагляд"
           group: "група"
-          no_group: "Няма"
         email: "Электронная пошта"
         overwrite: "гаворка"
         source_groups:

@@ -30,12 +30,12 @@ sk:
           failed: "Nepodarilo sa"
           skipped: "Preskočené"
       guided_sync:
-        all_users: "Všetci používatelia"
-        configuration_type: "Typ"
+        name: "Meno"
+        status: "Stav"
         pull:
           destination_groups:
             custom: "Používateľské polia"
-        scope: "Rozsah"
+        cancel_title: "Zahodenie zmien?"
         discard_changes: "Zahodenie zmien"
         discard_new: "Zahodiť"
         keep_editing: "Pokračujte v úpravách"
@@ -43,15 +43,10 @@ sk:
         edit: "Upraviť"
         delete: "Odstrániť"
         segments:
+          name: "Meno"
           value: "Hodnota"
           preview_label: "Náhľad"
           group: "Skupina"
-          no_group: "Žiadny"
-          member_count:
-            one: "%{count}/ člen"
-            few: "%{count} členovia"
-            many: "%{count} členov"
-            other: "%{count}/ členov"
         email: "Email"
         custom_field: "Vlastné"
         overwrite: "DIscourse"

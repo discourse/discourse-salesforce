@@ -35,12 +35,12 @@ hu:
         objects:
           contact: "Kapcsolat"
       guided_sync:
-        all_users: "Minden felhasználó"
-        configuration_type: "Típus"
+        name: "Név"
+        status: "Állapot"
         pull:
           destination_groups:
             custom: "Felhasználói mezők"
-        scope: "Hatókör"
+        cancel_title: "Változások elvetése?"
         discard_changes: "Változások elvetése"
         discard_new: "Elvetés"
         keep_editing: "Szerkesztés tovább"
@@ -48,16 +48,13 @@ hu:
         edit: "Szerkesztés"
         delete: "Törlés"
         segments:
+          name: "Név"
           conditions: "Feltételek"
           value: "Érték"
           objects:
             contact: "Kapcsolat"
           preview_label: "Előnézet"
           group: "Csoport"
-          no_group: "Egyik sem"
-          member_count:
-            one: "%{count} tag"
-            other: "%{count} tag"
         email: "E-mail"
         custom_field: "Egyéni"
         overwrite: "Discourse"

@@ -49,12 +49,13 @@ fi:
           lead: "Liidi"
       title: Salesforce
       guided_sync:
-        all_users: "Kaikki käyttäjät"
-        configuration_type: "Tyyppi"
+        name: "Nimi"
+        edit_name: "Muokkaa nimeä"
+        status: "Tila"
         pull:
           destination_groups:
             custom: "Käyttäjäkentät"
-        scope: "Soveltamisala"
+        cancel_title: "Hylkää muutokset?"
         discard_changes: "Hylkää muutokset"
         discard_new: "Hylkää"
         keep_editing: "Jatka muokkaamista"
@@ -62,16 +63,13 @@ fi:
         edit: "Muokkaa"
         delete: "Poista"
         segments:
+          name: "Nimi"
           value: "Arvo"
           choose_group: "Valitse ryhmä"
           objects:
             contact: "Yhteystiedot"
           preview_label: "Esikatselu"
           group: "Ryhmä"
-          no_group: "Ei valittu"
-          member_count:
-            one: "%{count} jäsen"
-            other: "%{count} jäsentä"
         email: "Sähköpostiosoite"
         custom_field: "Mukautettu"
         overwrite: "Discourse"

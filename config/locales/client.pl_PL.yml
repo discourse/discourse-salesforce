@@ -37,13 +37,14 @@ pl_PL:
           updated: "%{object} zaktualizowano"
           imported: "%{object} zaimportowano"
       guided_sync:
-        all_users: "Wszyscy użytkownicy"
+        name: "Nazwa"
+        edit_name: "Edytuj nazwę"
         case_backfill: "Uwzględnij istniejące tematy"
-        configuration_type: "Typ"
+        status: "Status"
         pull:
           destination_groups:
             custom: "Pola użytkownika"
-        scope: "Zakres"
+        cancel_title: "Odrzuć zmiany?"
         discard_changes: "Odrzuć zmiany"
         discard_new: "Odrzuć"
         keep_editing: "Kontynuuj edycję"
@@ -51,19 +52,13 @@ pl_PL:
         edit: "Edytuj"
         delete: "Delete"
         segments:
+          name: "Nazwa"
           conditions: "Warunki"
           value: "Wartość"
           objects:
             contact: "Dane kontaktowe"
           preview_label: "Podgląd"
           group: "Grupa"
-          no_group: "Brak"
-          member_count:
-            one: "%{count} członek"
-            few: "%{count} członków"
-            many: "%{count} członków"
-            other: "%{count} członków"
-        save_changes: "Zapisz konfigurację"
         email: "E-mail"
         custom_field: "Niestandardowy"
         overwrite: "Discourse"

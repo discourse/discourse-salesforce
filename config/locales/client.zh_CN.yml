@@ -53,12 +53,13 @@ zh_CN:
           imported: "%{object} 个已导入"
       title: Salesforce
       guided_sync:
-        all_users: "所有用户"
-        configuration_type: "类型"
+        name: "名称"
+        edit_name: "编辑名称"
+        status: "状态"
         pull:
           destination_groups:
             custom: "用户字段"
-        scope: "作用域"
+        cancel_title: "舍弃更改?"
         discard_changes: "舍弃更改"
         discard_new: "舍弃"
         keep_editing: "继续编辑"
@@ -66,16 +67,13 @@ zh_CN:
         edit: "编辑"
         delete: "删除"
         segments:
+          name: "名称"
           conditions: "条件"
           value: "值"
           objects:
             contact: "联系人"
           preview_label: "预览"
           group: "群组"
-          no_group: "无"
-          member_count:
-            other: "%{count} 个成员"
-        save_changes: "保存配置"
         email: "电子邮件"
         custom_field: "自定义"
         overwrite: "Discourse"

@@ -33,13 +33,11 @@ fr:
         quota: "Le quota quotidien de l'API du CRM est épuisé. Attendez la réinitialisation du quota avant de réessayer."
         ambiguous: "Plusieurs enregistrements du CRM correspondent à l'adresse e-mail de cet utilisateur. Résolvez les doublons avant de réessayer."
         conversion: "Discourse n'a pas pu confirmer les liens entre la piste et le contact Salesforce. Vérifiez les enregistrements liés de l'utilisateur avant de réessayer."
-        configuration: "La configuration de synchronisation n'est pas valide ou sa connexion a changé. Examinez la configuration, puis enregistrez-la."
         timeout: "La demande au CRM a expiré avant que le résultat ne soit confirmé."
         connection: "Impossible de se connecter au CRM."
         permissions: "Le CRM a refusé l'accès. Vérifiez les autorisations de l'intégration sur les objets et les champs."
         not_found: "L'enregistrement ou le point de terminaison demandé dans le CRM est introuvable."
         temporary: "Le CRM a renvoyé une erreur serveur."
-        topic_out_of_scope: "Aucune synchronisation n'a été mise en file d'attente. Vérifiez que la catégorie et les étiquettes du sujet correspondent à une configuration active pour ce CRM."
         case_private_message: "Ce sujet ne peut pas être synchronisé, car il s'agit d'un message privé."
         case_waiting_for_contact: "L'auteur du sujet doit être lié à un contact Salesforce. Si la création automatique de contacts est activée, l'auteur doit d'abord vérifier son adresse e-mail."
         missing_person_link: "Salesforce n'a pas pu trouver l'enregistrement lié ni confirmer sa suppression. Vérifiez l'enregistrement en tant qu'administrateur Salesforce. S'il a été supprimé, dissociez-le depuis le menu de la publication de l'auteur, puis relancez la synchronisation."
@@ -67,7 +65,6 @@ fr:
       loop: "Ces associations recopieraient sans cesse une valeur vers son point de départ : %{path}. Supprimez l'une de ces associations ou configurez-en une pour qu'elle conserve la valeur existante."
   site_settings:
     salesforce_leads_enabled: "Activer la recherche et la création de pistes Salesforce, la synchronisation des conversions, les éléments de fil et le nettoyage des associations. Désactivez cette option pour les organisations Salesforce dont l'utilisateur d'intégration n'a pas accès aux pistes. Les opérations sur les contacts se poursuivent et les liens existants avec les pistes sont conservés."
-    crm_segments_enabled: "Permet aux administrateurs de définir des segments d'utilisateurs à partir des données importées du CRM et de garder les groupes Discourse synchronisés avec ces segments. Nécessite une importation depuis le CRM configurée via {{setting:enable_guided_sync_configuration}}."
     crm_sync_activity_retention_days: "Nombre de jours de conservation de l'activité de synchronisation CRM. Les écritures Salesforce non confirmées restent dans le journal jusqu'à leur résolution. Définissez 0 pour conserver tout l'historique."
     salesforce_enabled: 'Activer l''extension discourse-salesforce'
     salesforce_login_enabled: 'Activer la connexion avec Salesforce'
@@ -140,7 +137,6 @@ fr:
         no_pull_configured: "Configurez une importation depuis le CRM avant de définir des segments."
         property_not_pulled: "%{property} n'est pas importé depuis le CRM. Ajoutez-le à l'importation ou supprimez la condition."
     error:
-      case_configuration_unavailable: "Impossible de créer un Case pour ce sujet. Demandez à un administrateur de vérifier la connexion à Salesforce et de s'assurer que la configuration de synchronisation est active."
       unlink_pending_reply: "Salesforce a peut-être enregistré une réponse. Demandez à un administrateur de résoudre les réponses en attente avant de dissocier ce Case."
       reconcile_conflict: "Impossible de résoudre cette tentative de synchronisation. Vérifiez qu'elle est toujours en attente. Si vous associez un enregistrement Salesforce, assurez-vous qu'il renvoie bien vers cette publication."
       connection:
@@ -179,8 +175,6 @@ fr:
       models:
         discourse_crm/segment:
           attributes:
-            configuration_id:
-              not_pull: "doit être une configuration d'importation"
             conditions:
               invalid: "doit comporter au moins une condition complète"
               too_many: "ne peut pas comporter plus de %{count} conditions"

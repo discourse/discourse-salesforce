@@ -29,17 +29,18 @@ et:
         objects:
           contact: "Kontakt"
       guided_sync:
-        configuration_type: "Tüüp"
+        name: "Nimi"
+        status: "Staatus"
         new: "Uus"
         edit: "Muuda"
         delete: "Kustuta"
         segments:
+          name: "Nimi"
           value: "Väärtus"
           objects:
             contact: "Kontakt"
           preview_label: "Eelvaade"
           group: "Rühm"
-          no_group: "Pole"
         email: "Meiliaadress"
         custom_field: "Individuaalne"
         overwrite: "Discourse"

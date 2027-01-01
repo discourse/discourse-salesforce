@@ -49,12 +49,13 @@ nl:
           lead: "Lead"
       title: Salesforce
       guided_sync:
-        all_users: "Alle gebruikers"
-        configuration_type: "Type"
+        name: "Naam"
+        edit_name: "Naam bewerken"
+        status: "Status"
         pull:
           destination_groups:
             custom: "Gebruikersvelden"
-        scope: "Bereik"
+        cancel_title: "Wijzigingen negeren?"
         discard_changes: "Wijzigingen negeren"
         discard_new: "Weggooien"
         keep_editing: "Blijven bewerken"
@@ -62,6 +63,7 @@ nl:
         edit: "Bewerken"
         delete: "Verwijderen"
         segments:
+          name: "Naam"
           conditions: "Voorwaarden"
           value: "Waarde"
           choose_group: "Kies een groep"
@@ -69,10 +71,6 @@ nl:
             contact: "Contact"
           preview_label: "Voorbeeld"
           group: "Groep"
-          no_group: "Geen"
-          member_count:
-            one: "%{count} lid"
-            other: "%{count} leden"
         email: "E-mail"
         custom_field: "Aangepast"
         overwrite: "Discourse"

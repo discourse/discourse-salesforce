@@ -27,16 +27,17 @@ th:
           failed: "ล้มเหลว"
           skipped: "ข้าม"
       guided_sync:
-        configuration_type: "ชนิด"
+        name: "ชื่อ"
+        status: "สถานะ"
         new: "ใหม่"
         edit: "แก้ไข"
         delete: "ลบ"
         segments:
+          name: "ชื่อ"
           conditions: "เงื่อนไข"
           value: "ค่า"
           preview_label: "แสดงตัวอย่าง"
           group: "กลุ่ม"
-          no_group: "ไม่มี"
         email: "อีเมล"
         overwrite: "ดิสคอส"
         source_groups:

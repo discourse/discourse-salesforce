@@ -49,12 +49,13 @@ ja:
           lead: "リード"
       title: Salesforce
       guided_sync:
-        all_users: "すべてのユーザー"
-        configuration_type: "タイプ"
+        name: "名前"
+        edit_name: "名前を編集する"
+        status: "ステータス"
         pull:
           destination_groups:
             custom: "ユーザーフィールド"
-        scope: "範囲"
+        cancel_title: "変更を破棄?"
         discard_changes: "変更を破棄"
         discard_new: "破棄"
         keep_editing: "編集を続ける"
@@ -62,15 +63,13 @@ ja:
         edit: "編集"
         delete: "削除"
         segments:
+          name: "名前"
           value: "値"
           choose_group: "グループを選択"
           objects:
             contact: "連絡先"
           preview_label: "プレビュー"
           group: "グループ"
-          no_group: "なし"
-          member_count:
-            other: "%{count} 人のメンバー"
         email: "メール"
         custom_field: "カスタム"
         overwrite: "Discourse"

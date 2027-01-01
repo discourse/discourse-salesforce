@@ -53,12 +53,13 @@ ar:
           imported: "تم استيراد %{object}"
       title: Salesforce
       guided_sync:
-        all_users: "جميع المستخدمين"
-        configuration_type: "النوع"
+        name: "الاسم"
+        edit_name: "تعديل الاسم"
+        status: "الحالة"
         pull:
           destination_groups:
             custom: "حقول المستخدم"
-        scope: "المجال"
+        cancel_title: "تجاهل التغييرين?"
         discard_changes: "تجاهل التغييرين"
         discard_new: "أهمِل"
         keep_editing: "الاستمرار في التعديل"
@@ -66,6 +67,7 @@ ar:
         edit: "تعديل"
         delete: "حذف"
         segments:
+          name: "الاسم"
           conditions: "الشروط"
           value: "القيمة"
           choose_group: "اختر مجموعة"
@@ -73,7 +75,6 @@ ar:
             contact: "تواصل معنا"
           preview_label: "معاينة"
           group: "المجموعة"
-          no_group: "لا يوجد"
         email: "البريد الإلكتروني"
         custom_field: "مخصَّصة"
         overwrite: "Discourse"

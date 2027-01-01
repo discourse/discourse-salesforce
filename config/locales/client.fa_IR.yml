@@ -39,24 +39,24 @@ fa_IR:
           contact: "تماس"
       title: سلزفورس
       guided_sync:
-        all_users: "همه کاربران"
-        configuration_type: "نوع"
+        name: "نام"
+        edit_name: "ویرایش نام"
+        status: "وضعیت"
         pull:
           destination_groups:
             custom: "فیلدهای کاربر"
-        scope: "دامنه"
         discard_new: "حذف"
         keep_editing: "ادامه ویرایش"
         new: "تازه"
         edit: "ویرایش"
         delete: "حذف"
         segments:
+          name: "نام"
           value: "مقدار"
           objects:
             contact: "تماس"
           preview_label: "پیش‌نمایش"
           group: "گروه"
-          no_group: "هیچ کدام"
         email: "ایمیل"
         custom_field: "سفارشی"
         overwrite: "Discourse"

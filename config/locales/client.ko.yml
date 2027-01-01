@@ -32,23 +32,20 @@ ko:
         objects:
           contact: "연락처"
       guided_sync:
-        all_users: "모든 사용자"
-        configuration_type: "유형"
-        scope: "범위"
+        name: "그룹명"
+        status: "상태"
         discard_new: "취소"
         keep_editing: "편집 유지"
         new: "신규"
         edit: "편집"
         delete: "삭제하기"
         segments:
+          name: "그룹명"
           value: "값"
           objects:
             contact: "연락처"
           preview_label: "미리 보기"
           group: "그룹"
-          no_group: "없음"
-          member_count:
-            other: "회원 %{count}명"
         email: "이메일"
         custom_field: "사용자 정의"
         overwrite: "Discourse"

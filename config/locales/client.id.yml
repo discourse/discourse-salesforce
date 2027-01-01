@@ -36,17 +36,16 @@ id:
           lead: "Prospek"
       title: Salesforce
       guided_sync:
-        configuration_type: "Tipe"
+        name: "Nama"
+        status: "Status"
         discard_new: "Batalkan"
         new: "New"
         edit: "Ubah"
         delete: "Hapus"
         segments:
+          name: "Nama"
           objects:
             contact: "Kontak"
-          no_group: "Tidak ada"
-          member_count:
-            other: "%{count} anggota"
         email: "Surel"
         overwrite: "Discourse"
         source_groups:

@@ -29,18 +29,19 @@ ca:
         objects:
           contact: "Contacte"
       guided_sync:
-        configuration_type: "Tipus"
+        name: "Nom"
+        status: "Estat"
         discard_new: "Descarta"
         new: "Nou"
         edit: "Edita"
         delete: "Suprimeix"
         segments:
+          name: "Nom"
           value: "Valor"
           objects:
             contact: "Contacte"
           preview_label: "Previsualitza"
           group: "Grup"
-          no_group: "Cap"
         email: "Correu electrònic"
         custom_field: "Personalitzat"
         overwrite: "Discourse"

@@ -28,19 +28,17 @@ sq:
           failed: "Dështoi"
           skipped: "Skipped"
       guided_sync:
-        configuration_type: "Lloji"
+        name: "Emri"
+        status: "Status"
         discard_new: "Harroni"
         new: "I Ri"
         edit: "Redaktoni"
         delete: "Fshij"
         segments:
+          name: "Emri"
           value: "Vlera"
           preview_label: "Parashikimi"
           group: "Grupi"
-          no_group: "Asnjë"
-          member_count:
-            one: "%{count} anëtar"
-            other: "%{count} anëtarët"
         email: "Email"
         custom_field: "Grupet e krijuara"
         overwrite: "Discourse"

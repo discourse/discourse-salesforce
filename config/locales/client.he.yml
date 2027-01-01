@@ -48,13 +48,13 @@ he:
           lead: "ליד"
       title: Salesforce
       guided_sync:
-        crm_object: "עצם CRM"
-        all_users: "כל המשתמשים"
-        configuration_type: "סוג"
+        name: "שם"
+        edit_name: "עריכת שם"
+        status: "מצב"
         pull:
           destination_groups:
             custom: "שדות משתמש"
-        scope: "היקף"
+        cancel_title: "התעלמות מהשינויים?"
         discard_changes: "התעלמות מהשינויים"
         discard_new: "להשליך"
         keep_editing: "להמשיך לערוך"
@@ -62,13 +62,13 @@ he:
         edit: "עריכה"
         delete: "מחיקה"
         segments:
+          name: "שם"
           conditions: "תנאים"
           value: "ערך"
           objects:
             contact: "איש/אשת קשר"
           preview_label: "תצוגה מקדימה"
           group: "קבוצה"
-          no_group: "ללא"
         email: "דוא״ל"
         custom_field: "מותאם"
         overwrite: "Discourse"

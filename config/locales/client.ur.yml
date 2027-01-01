@@ -33,12 +33,12 @@ ur:
         objects:
           contact: "رابطہ"
       guided_sync:
-        all_users: "تمام اراکین"
-        configuration_type: "قِسم"
+        name: "نام"
+        status: "حیثیت"
         pull:
           destination_groups:
             custom: "یوزر فیلڈز"
-        scope: "دائرہ کار"
+        cancel_title: "تبدیلیوں کو مسترد کریں?"
         discard_changes: "تبدیلیوں کو مسترد کریں"
         discard_new: "منسوخ"
         keep_editing: "ترمیم کرتے رہیں"
@@ -46,16 +46,13 @@ ur:
         edit: "ترمیم کریں"
         delete: "مٹائیں"
         segments:
+          name: "نام"
           conditions: "شرائط"
           value: "وَیلِیو"
           objects:
             contact: "رابطہ"
           preview_label: "جھلک دیکھیں"
           group: "گروپ"
-          no_group: "کوئی نہیں"
-          member_count:
-            one: "%{count} رکن"
-            other: "%{count} اراکین"
         email: "ای میل"
         custom_field: "اپنی مرضی کا"
         overwrite: "Discourse"

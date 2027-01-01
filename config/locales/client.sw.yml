@@ -29,17 +29,17 @@ sw:
         objects:
           contact: "Wasiliana"
       guided_sync:
-        configuration_type: "Aina"
+        name: "Jina"
         new: "Mpya"
         edit: "Hariri"
         delete: "Futa"
         segments:
+          name: "Jina"
           value: "Thamani"
           objects:
             contact: "Wasiliana"
           preview_label: "Kihakiki"
           group: "Kikundi"
-          no_group: "Hakuna"
         email: "Barua pepe"
         custom_field: "Binafsi"
         overwrite: "Discourse"

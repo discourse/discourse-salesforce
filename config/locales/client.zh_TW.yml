@@ -39,12 +39,12 @@ zh_TW:
           updated: "已更新 %{object} 個"
           imported: "已匯入 %{object} 個"
       guided_sync:
-        all_users: "所有使用者"
-        configuration_type: "類型"
+        name: "名字"
+        status: "狀態"
         pull:
           destination_groups:
             custom: "使用者欄位"
-        scope: "範圍"
+        cancel_title: "捨棄變更?"
         discard_changes: "捨棄變更"
         discard_new: "舍棄"
         keep_editing: "繼續編輯"
@@ -52,15 +52,13 @@ zh_TW:
         edit: "編輯"
         delete: "刪除"
         segments:
+          name: "名字"
           conditions: "條件"
           value: "值"
           objects:
             contact: "聯繫"
           preview_label: "預覽"
           group: "群組"
-          no_group: "無"
-          member_count:
-            other: "%{count} 位成員"
         email: "Email"
         custom_field: "客製"
         overwrite: "Discourse"

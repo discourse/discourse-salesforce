@@ -34,8 +34,8 @@ da:
         objects:
           contact: "Kontakt"
       guided_sync:
-        all_users: "Alle brugere"
-        configuration_type: "Type"
+        name: "Navn"
+        status: "Status"
         pull:
           destination_groups:
             custom: "Brugerfelter"
@@ -45,12 +45,12 @@ da:
         edit: "Rediger"
         delete: "Slet"
         segments:
+          name: "Navn"
           value: "værdi"
           objects:
             contact: "Kontakt"
           preview_label: "Forhåndsvisning"
           group: "Gruppe"
-          no_group: "Ingen"
         email: "E-mail"
         custom_field: "Tilpasset"
         overwrite: "Discourse"

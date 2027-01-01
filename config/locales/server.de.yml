@@ -33,13 +33,11 @@ de:
         quota: "Das tägliche API-Kontingent des CRM ist aufgebraucht. Warte, bis das Kontingent zurückgesetzt wird, bevor du es erneut versuchst."
         ambiguous: "Mehrere CRM-Datensätze passen zur E-Mail-Adresse dieses Benutzers. Bereinige die doppelten Datensätze, bevor du es erneut versuchst."
         conversion: "Discourse konnte die Verknüpfungen zu Salesforce-Lead und -Kontakt nicht bestätigen. Überprüfe die verknüpften Datensätze des Benutzers, bevor du es erneut versuchst."
-        configuration: "Die Synchronisierungskonfiguration ist ungültig oder ihre Verbindung hat sich geändert. Überprüfe und speichere die Konfiguration."
         timeout: "Bei der CRM-Anfrage ist eine Zeitüberschreitung aufgetreten, bevor das Ergebnis bestätigt wurde."
         connection: "Es konnte keine Verbindung zum CRM hergestellt werden."
         permissions: "Das CRM hat den Zugriff verweigert. Überprüfe die Objekt- und Feldberechtigungen der Integration."
         not_found: "Der angeforderte CRM-Datensatz oder Endpunkt wurde nicht gefunden."
         temporary: "Das CRM hat einen Serverfehler zurückgegeben."
-        topic_out_of_scope: "Es wurde keine Synchronisierung in die Warteschlange gestellt. Überprüfe, ob Kategorie und Schlagwörter des Themas einer aktiven Konfiguration für dieses CRM entsprechen."
         case_private_message: "Dieses Thema kann nicht synchronisiert werden, da es sich um eine persönliche Nachricht handelt."
         case_waiting_for_contact: "Der Verfasser des Themas benötigt einen verknüpften Salesforce-Kontakt. Wenn die automatische Kontakterstellung aktiviert ist, muss der Verfasser zuerst seine E-Mail-Adresse bestätigen."
         missing_person_link: "Salesforce konnte den verknüpften Datensatz nicht finden oder seine Löschung nicht bestätigen. Überprüfe den Datensatz als Salesforce-Administrator. Wenn er gelöscht wurde, hebe die Verknüpfung im Beitragsmenü des Verfassers auf und wiederhole die Synchronisierung."
@@ -67,7 +65,6 @@ de:
       loop: "Diese Zuordnungen würden einen Wert immer wieder dorthin zurückkopieren, woher er stammt: %{path}. Entferne eine dieser Zuordnungen oder stelle eine davon so ein, dass der vorhandene Wert beibehalten wird."
   site_settings:
     salesforce_leads_enabled: "Aktiviere für Salesforce-Leads die Suche, die Erstellung, die Synchronisierung von Konvertierungen, Feed-Elemente und die Bereinigung von Verknüpfungen. Deaktiviere diese Option für Salesforce-Organisationen, in denen der Integrationsbenutzer keinen Zugriff auf Leads hat. Kontaktvorgänge laufen weiter, und bestehende Lead-Verknüpfungen bleiben erhalten."
-    crm_segments_enabled: "Erlaube Administratoren, Benutzersegmente anhand abgerufener CRM-Daten festzulegen und Discourse-Gruppen mit ihnen synchron zu halten. Erfordert einen CRM-Abruf, der über {{setting:enable_guided_sync_configuration}} konfiguriert wurde."
     crm_sync_activity_retention_days: "Anzahl der Tage, für die die CRM-Synchronisierungsaktivität aufbewahrt wird. Unbestätigte Schreibvorgänge in Salesforce bleiben bis zu ihrer Klärung im Protokoll. Setze den Wert auf 0, um den gesamten Verlauf aufzubewahren."
     salesforce_enabled: '„discourse-salesforce“-Plug-in aktivieren'
     salesforce_login_enabled: 'Salesforce-Social-Log-in aktivieren'
@@ -140,7 +137,6 @@ de:
         no_pull_configured: "Richte einen Abruf aus dem CRM ein, bevor du Segmente festlegst."
         property_not_pulled: "%{property} wird nicht aus dem CRM abgerufen. Füge es dem Abruf hinzu oder entferne die Bedingung."
     error:
-      case_configuration_unavailable: "Für dieses Thema kann kein Kundenvorgang erstellt werden. Bitte einen Administrator, die Salesforce-Verbindung zu überprüfen und sicherzustellen, dass die Synchronisierungskonfiguration aktiv ist."
       unlink_pending_reply: "Salesforce hat möglicherweise eine Antwort gespeichert. Bitte einen Administrator, ausstehende Antworten zu klären, bevor du die Verknüpfung mit diesem Kundenvorgang aufhebst."
       reconcile_conflict: "Dieser Synchronisierungsversuch konnte nicht geklärt werden. Überprüfe, ob er noch aussteht. Wenn du einen Salesforce-Datensatz verknüpfst, stelle sicher, dass er auf diesen Beitrag zurückverweist."
       connection:
@@ -179,8 +175,6 @@ de:
       models:
         discourse_crm/segment:
           attributes:
-            configuration_id:
-              not_pull: "muss eine Abrufkonfiguration sein"
             conditions:
               invalid: "müssen mindestens eine vollständige Bedingung enthalten"
               too_many: "dürfen höchstens %{count} Bedingungen enthalten"

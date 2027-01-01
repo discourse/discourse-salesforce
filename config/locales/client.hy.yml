@@ -31,19 +31,20 @@ hy:
         objects:
           contact: "Կապ"
       guided_sync:
-        configuration_type: "Տիպը"
+        name: "Անուն"
+        status: "Ստատուս"
         discard_new: "Ջնջել"
         keep_editing: "Շարունակել խմբագրումը"
         new: "Նոր"
         edit: "Խմբագրել"
         delete: "Ջնջել"
         segments:
+          name: "Անուն"
           value: "Արժեք"
           objects:
             contact: "Կապ"
           preview_label: "Նախադիտում"
           group: "Խմբավորել"
-          no_group: "Ոչ մի"
         email: "Էլ. փոստ"
         custom_field: "Մասնավոր"
         overwrite: "Discourse"

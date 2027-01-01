@@ -31,19 +31,20 @@ gl:
         objects:
           contact: "Contacto"
       guided_sync:
-        configuration_type: "Tipo"
+        name: "Nome"
+        status: "Estado"
         discard_new: "Desbotar"
         keep_editing: "Seguir editando"
         new: "Novo"
         edit: "Editar"
         delete: "Eliminar"
         segments:
+          name: "Nome"
           value: "Valor"
           objects:
             contact: "Contacto"
           preview_label: "Visualizar"
           group: "Grupo"
-          no_group: "Ningunha"
         email: "Enderezo de correo"
         custom_field: "Personalizado"
         overwrite: "Discourse"

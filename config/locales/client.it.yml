@@ -49,12 +49,13 @@ it:
           lead: "Lead"
       title: Salesforce
       guided_sync:
-        all_users: "Tutti gli utenti"
-        configuration_type: "Tipo"
+        name: "Nome"
+        edit_name: "Modifica nome"
+        status: "Stato"
         pull:
           destination_groups:
             custom: "Campi utente"
-        scope: "Ambito"
+        cancel_title: "Annulla modifiche?"
         discard_changes: "Annulla modifiche"
         discard_new: "Elimina"
         keep_editing: "Continua modifica"
@@ -62,16 +63,13 @@ it:
         edit: "Modifica"
         delete: "Elimina"
         segments:
+          name: "Nome"
           value: "Valore"
           choose_group: "Scegli un gruppo"
           objects:
             contact: "Contatto"
           preview_label: "Anteprima"
           group: "Gruppo"
-          no_group: "Nessuna"
-          member_count:
-            one: "%{count} membro"
-            other: "%{count} membri"
         email: "E-mail"
         custom_field: "Personalizzato"
         overwrite: "Discourse"

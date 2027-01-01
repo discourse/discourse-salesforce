@@ -21,15 +21,16 @@ sr:
           failed: "Neuspešno"
           skipped: "Preskočeno"
       guided_sync:
-        configuration_type: "Tip"
+        name: "Ime foruma"
+        status: "Status"
         discard_new: "Odbaci"
         new: "Nova"
         edit: "Izmeni"
         delete: "Obriši"
         segments:
+          name: "Ime foruma"
           value: "Vriednost"
           group: "Grupa"
-          no_group: "Ništa"
         email: "Email"
         custom_field: "Posebna"
         overwrite: "Discourse"

@@ -33,13 +33,11 @@ pt_BR:
         quota: "A cota diária da API do CRM foi esgotada. Aguarde a redefinição da cota antes de tentar novamente."
         ambiguous: "Vários registros do CRM correspondem ao e-mail deste usuário. Resolva os registros duplicados antes de tentar novamente."
         conversion: "O Discourse não conseguiu confirmar os vínculos de lead e contato do Salesforce. Verifique os registros vinculados do usuário antes de tentar novamente."
-        configuration: "A configuração de sincronização é inválida ou sua conexão foi alterada. Revise e salve a configuração."
         timeout: "O pedido ao CRM excedeu o tempo limite antes de o resultado ser confirmado."
         connection: "Não foi possível conectar ao CRM."
         permissions: "O CRM negou o acesso. Verifique as permissões de objeto e de campo da integração."
         not_found: "O registro ou endpoint do CRM solicitado não foi encontrado."
         temporary: "O CRM retornou um erro de servidor."
-        topic_out_of_scope: "Nenhuma sincronização foi colocada na fila. Verifique se a categoria e as tags do tópico correspondem a uma configuração ativa para este CRM."
         case_private_message: "Este tópico não pode ser sincronizado porque é uma mensagem pessoal."
         case_waiting_for_contact: "O autor do tópico precisa de um contato do Salesforce vinculado. Se a criação automática de contatos estiver ativada, o autor deve primeiro verificar o endereço de e-mail."
         missing_person_link: "O Salesforce não conseguiu encontrar o registro vinculado nem confirmar sua exclusão. Verifique o registro como administrador do Salesforce. Se ele tiver sido excluído, desvincule-o no menu da postagem do autor e tente sincronizar novamente."
@@ -67,7 +65,6 @@ pt_BR:
       loop: "Estes mapeamentos ficariam copiando um valor de volta para sua origem: %{path}. Remova um desses mapeamentos ou configure um deles para manter o valor existente."
   site_settings:
     salesforce_leads_enabled: "Ativar pesquisas, criação, sincronização de conversão, itens de feed e limpeza de associações de Leads do Salesforce. Desative para organizações do Salesforce em que o(a) usuário(a) de integração não pode acessar Leads. As operações de Contact continuam e os vínculos de Leads existentes são mantidos."
-    crm_segments_enabled: "Permitir que administradores(as) definam segmentos de usuários(as) a partir de dados importados do CRM e mantenham os grupos do Discourse sincronizados com eles. Requer uma importação do CRM configurada por meio de {{setting:enable_guided_sync_configuration}}."
     crm_sync_activity_retention_days: "Número de dias para manter a atividade de sincronização do CRM. Gravações não confirmadas no Salesforce permanecem no registro até serem resolvidas. Defina como 0 para manter o histórico completo."
     salesforce_enabled: 'Ativar o plug-in discourse-salesforce'
     salesforce_login_enabled: 'Ativar o login social do Salesforce'
@@ -140,7 +137,6 @@ pt_BR:
         no_pull_configured: "Configure uma importação do CRM antes de definir segmentos."
         property_not_pulled: "%{property} não é importado do CRM. Adicione-o à importação ou remova a condição."
     error:
-      case_configuration_unavailable: "Não é possível criar um caso para este tópico. Peça a um administrador para verificar a conexão com o Salesforce e garantir que a configuração de sincronização esteja ativa."
       unlink_pending_reply: "O Salesforce pode ter salvado uma resposta. Peça a um administrador para resolver as respostas pendentes antes de desvincular este caso."
       reconcile_conflict: "Não foi possível resolver esta tentativa de sincronização. Verifique se ela ainda está pendente. Se você estiver vinculando um registro do Salesforce, certifique-se de que ele esteja vinculado de volta a esta postagem."
       connection:
@@ -179,8 +175,6 @@ pt_BR:
       models:
         discourse_crm/segment:
           attributes:
-            configuration_id:
-              not_pull: "deve ser uma configuração de importação"
             conditions:
               invalid: "deve ter pelo menos uma condição completa"
               too_many: "pode ter no máximo %{count} condições"

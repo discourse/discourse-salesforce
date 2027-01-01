@@ -37,12 +37,13 @@ uk:
           updated: "%{object} оновлено"
           imported: "%{object} імпортовано"
       guided_sync:
-        all_users: "Всі користувачі"
-        configuration_type: "Тип"
+        name: "Імʼя"
+        edit_name: "Редагувати назву"
+        status: "Статус"
         pull:
           destination_groups:
             custom: "Поля користувача"
-        scope: "Області використання"
+        cancel_title: "Скасувати зміни?"
         discard_changes: "Скасувати зміни"
         discard_new: "Відкинути"
         keep_editing: "Продовжити редагування"
@@ -50,19 +51,13 @@ uk:
         edit: "Редагувати"
         delete: "Видалити"
         segments:
+          name: "Імʼя"
           conditions: "Умови"
           value: "Значення"
           objects:
             contact: "Контакти"
           preview_label: "Попередній перегляд"
           group: "Група"
-          no_group: "Немає"
-          member_count:
-            one: "%{count} учасник"
-            few: "%{count} учасники"
-            many: "%{count} учасників"
-            other: "%{count} учасників"
-        save_changes: "Зберегти конфігурацію"
         email: "E-mail"
         custom_field: "Користувацька"
         overwrite: "Discourse"
